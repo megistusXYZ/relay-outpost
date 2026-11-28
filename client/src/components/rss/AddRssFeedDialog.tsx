@@ -127,7 +127,7 @@ export function PodcastArtwork({ src, size = "md", className = "" }: {
 function V4VPill({ compact = false }: { compact?: boolean }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-amber-400/10 border border-amber-400/30 px-1.5 py-0.5 text-[10px] text-amber-500/90"
+      className="inline-flex items-center gap-1 rounded-full bg-amber-400/10 border border-amber-400/30 px-1.5 py-0.5 text-xs text-amber-500/90"
       title="Supports Lightning (value for value)"
       data-testid="badge-v4v"
     >
@@ -144,7 +144,7 @@ function CategoryChips({ feed, max = 3 }: { feed: PodcastFeed; max?: number }) {
   return (
     <div className="flex flex-wrap gap-1">
       {names.map((n) => (
-        <span key={n} className="rounded-md bg-white/[0.04] border border-border/20 px-1.5 py-0.5 text-[10px] text-muted-foreground/60">
+        <span key={n} className="rounded-md bg-white/[0.04] border border-border/20 px-1.5 py-0.5 text-xs text-muted-foreground">
           {n}
         </span>
       ))}
@@ -196,18 +196,18 @@ function PodcastRow({ feed, onPreview, onAdd, isAdded, isMobile }: {
           {feedSupportsValue(feed) && <V4VPill compact />}
         </div>
         {feed.author && (
-          <p className={`${isMobile ? "text-[13px]" : "text-xs"} text-muted-foreground/60 mt-0.5 truncate`}>{feed.author}</p>
+          <p className={`${isMobile ? "text-[13px]" : "text-xs"} text-muted-foreground mt-0.5 truncate`}>{feed.author}</p>
         )}
         {feed.description && (
-          <p className="text-[11px] text-muted-foreground/40 mt-1 line-clamp-2 leading-relaxed">{feed.description}</p>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{feed.description}</p>
         )}
         <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-1.5">
           {feed.episodeCount > 0 && (
-            <span className="text-[10px] text-muted-foreground/40 font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               {feed.episodeCount.toLocaleString()} episodes
             </span>
           )}
-          {updated && <span className="text-[10px] text-muted-foreground/40">Updated {updated}</span>}
+          {updated && <span className="text-xs text-muted-foreground">Updated {updated}</span>}
           <CategoryChips feed={feed} max={2} />
         </div>
       </div>
@@ -277,7 +277,7 @@ function TrendingTile({ feed, onPreview, onAdd, isAdded }: {
       </div>
       <div className="px-0.5 min-w-0">
         <p className="text-xs font-medium line-clamp-2 leading-snug">{feed.title}</p>
-        {feed.author && <p className="text-[10px] text-muted-foreground/50 truncate mt-0.5">{feed.author}</p>}
+        {feed.author && <p className="text-xs text-muted-foreground truncate mt-0.5">{feed.author}</p>}
       </div>
     </div>
   );
@@ -292,7 +292,7 @@ function MomentumChip({ momentum }: { momentum: TrendMomentum }) {
   }[momentum];
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-medium ${styles}`}
+      className={`inline-flex w-fit items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-medium ${styles}`}
       data-testid={`chip-momentum-${momentum}`}
     >
       <Flame className="w-2.5 h-2.5" />
@@ -355,14 +355,14 @@ function RisingNowRow({ cat, onPreview, onAdd, existingUrls, enabled }: {
               <MomentumChip momentum={s.momentum} />
               {s.consistent && (
                 <span
-                  className="inline-flex w-fit items-center rounded-full border border-brand/30 bg-brand/10 px-1.5 py-0.5 text-[9px] font-medium text-brand/90"
+                  className="inline-flex w-fit items-center rounded-full border border-brand/30 bg-brand/10 px-1.5 py-0.5 text-xs font-medium text-brand/90"
                   title="Consistently strong — in the trending top 15 on 3+ recent days"
                   data-testid={`chip-consistent-${s.feedId}`}
                 >
                   Consistently strong
                 </span>
               )}
-              <p className="text-[11px] font-medium line-clamp-2 leading-snug">{feed.title}</p>
+              <p className="text-xs font-medium line-clamp-2 leading-snug">{feed.title}</p>
             </div>
           );
         })}
@@ -393,7 +393,7 @@ export function FeedPreviewPanel({ feed, isAdded, onBack, onAdd, addLabel = "Add
       <button
         type="button"
         onClick={onBack}
-        className="flex items-center gap-1.5 min-h-[36px] text-xs text-muted-foreground/70 hover:text-foreground transition-colors -ml-1 px-1"
+        className="flex items-center gap-1.5 min-h-[36px] text-xs text-muted-foreground hover:text-foreground transition-colors -ml-1 px-1"
         data-testid="button-preview-back"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
@@ -404,14 +404,14 @@ export function FeedPreviewPanel({ feed, isAdded, onBack, onAdd, addLabel = "Add
         <PodcastArtwork src={feed.image} size="xl" />
         <div className="min-w-0 flex-1">
           <p className="text-base font-semibold leading-snug">{feed.title}</p>
-          {feed.author && <p className="text-xs text-muted-foreground/60 mt-0.5 truncate">{feed.author}</p>}
+          {feed.author && <p className="text-xs text-muted-foreground mt-0.5 truncate">{feed.author}</p>}
           <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-1.5">
             {feed.episodeCount > 0 && (
-              <span className="text-[10px] text-muted-foreground/40 font-mono">
+              <span className="text-xs text-muted-foreground font-mono">
                 {feed.episodeCount.toLocaleString()} episodes
               </span>
             )}
-            {updated && <span className="text-[10px] text-muted-foreground/40">Updated {updated}</span>}
+            {updated && <span className="text-xs text-muted-foreground">Updated {updated}</span>}
             {feedSupportsValue(feed) && <V4VPill />}
           </div>
         </div>
@@ -435,11 +435,11 @@ export function FeedPreviewPanel({ feed, isAdded, onBack, onAdd, addLabel = "Add
       )}
 
       {cleanDescription && (
-        <p className="text-xs text-muted-foreground/60 leading-relaxed line-clamp-4">{cleanDescription}</p>
+        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-4">{cleanDescription}</p>
       )}
 
       <div className="space-y-1.5">
-        <p className="text-[12px] text-muted-foreground/60 px-0.5 font-medium">Latest episodes</p>
+        <p className="text-[12px] text-muted-foreground px-0.5 font-medium">Latest episodes</p>
         {isLoading && (
           <div className="space-y-1.5">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -447,9 +447,9 @@ export function FeedPreviewPanel({ feed, isAdded, onBack, onAdd, addLabel = "Add
             ))}
           </div>
         )}
-        {isError && <p className="text-xs text-muted-foreground/40 px-0.5 py-2">Couldn't load episodes — you can still add the feed.</p>}
+        {isError && <p className="text-xs text-muted-foreground px-0.5 py-2">Couldn't load episodes — you can still add the feed.</p>}
         {!isLoading && !isError && episodes.length === 0 && (
-          <p className="text-xs text-muted-foreground/40 px-0.5 py-2">No episodes found.</p>
+          <p className="text-xs text-muted-foreground px-0.5 py-2">No episodes found.</p>
         )}
         {episodes.map((ep, i) => {
           const track = toTrack(ep);
@@ -477,11 +477,11 @@ export function FeedPreviewPanel({ feed, isAdded, onBack, onAdd, addLabel = "Add
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium line-clamp-2 leading-snug">{ep.title}</p>
-                <p className="text-[10px] text-muted-foreground/40 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {ep.pubDate ? new Date(ep.pubDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : ""}
                   {dur ? ` · ${dur}` : ""}
                   {ep.transcriptUrl ? (
-                    <span className="ml-1.5 inline-flex items-center rounded border border-brand/20 bg-brand/5 px-1 py-px text-[9px] font-medium text-brand/70 align-middle" title="This episode has a transcript — open it from the player">
+                    <span className="ml-1.5 inline-flex items-center rounded border border-brand/20 bg-brand/5 px-1 py-px text-xs font-medium text-brand/70 align-middle" title="This episode has a transcript — open it from the player">
                       Transcript
                     </span>
                   ) : null}
@@ -512,7 +512,7 @@ function CategorySheet({ onPick, onClose }: {
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1.5 min-h-[36px] text-xs text-muted-foreground/70 hover:text-foreground transition-colors -ml-1 px-1"
+          className="flex items-center gap-1.5 min-h-[36px] text-xs text-muted-foreground hover:text-foreground transition-colors -ml-1 px-1"
           data-testid="button-categories-back"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back
@@ -520,7 +520,7 @@ function CategorySheet({ onPick, onClose }: {
         <span className="text-sm font-semibold ml-1">All categories</span>
       </div>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/40 pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
         <Input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
@@ -542,7 +542,7 @@ function CategorySheet({ onPick, onClose }: {
           </button>
         ))}
         {shown.length === 0 && (
-          <p className="col-span-full text-xs text-muted-foreground/40 py-4 text-center">No categories match.</p>
+          <p className="col-span-full text-xs text-muted-foreground py-4 text-center">No categories match.</p>
         )}
       </div>
     </div>
@@ -761,7 +761,7 @@ function AddFeedBody({
   // ── Pieces ──
   const searchInput = (
     <div className="relative">
-      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40 pointer-events-none" />
+      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
       <Input
         value={query}
         onChange={(e) => { setQuery(e.target.value); setMError(""); }}
@@ -781,7 +781,7 @@ function AddFeedBody({
       {hasQuery && !detecting && !searchFetching && (
         <button
           onClick={clearQuery}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors cursor-pointer"
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground hover:text-muted-foreground/70 transition-colors cursor-pointer"
           aria-label="Clear search"
         >
           <X className="w-4 h-4" />
@@ -821,7 +821,7 @@ function AddFeedBody({
               <button
                 type="button"
                 onClick={() => setShowCategorySheet(true)}
-                className="inline-flex items-center gap-1.5 text-[11px] text-brand/70 hover:text-brand transition-colors px-1"
+                className="inline-flex items-center gap-1.5 text-xs text-brand/70 hover:text-brand transition-colors px-1"
                 data-testid="button-more-categories"
               >
                 <LayoutGrid className="w-3 h-3" /> More categories
@@ -871,10 +871,10 @@ function AddFeedBody({
                 <TrendingSkeleton count={isMobileDrawer ? 6 : 6} isMobile={isMobileDrawer} />
               )}
               {!trendingFetching && trendingError && trendingFeeds.length === 0 && (
-                <p className="text-xs text-muted-foreground/40 px-0.5 py-2">Couldn't load trending — try another category.</p>
+                <p className="text-xs text-muted-foreground px-0.5 py-2">Couldn't load trending — try another category.</p>
               )}
               {!trendingError && !trendingFetching && trendingFeeds.length === 0 && (
-                <p className="text-xs text-muted-foreground/40 px-0.5 py-2">Nothing trending here right now — try another category.</p>
+                <p className="text-xs text-muted-foreground px-0.5 py-2">Nothing trending here right now — try another category.</p>
               )}
               {trendingFeeds.length > 0 && (
                 <>
@@ -894,7 +894,7 @@ function AddFeedBody({
                       type="button"
                       onClick={() => setTrendingMax((m) => Math.min(50, m + 12))}
                       disabled={trendingFetching}
-                      className="w-full h-10 rounded-xl bg-white/[0.03] border border-border/25 text-xs font-medium text-muted-foreground/80 hover:border-primary/30 hover:text-foreground transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                      className="w-full h-10 rounded-xl bg-white/[0.03] border border-border/25 text-xs font-medium text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                       data-testid="button-trending-load-more"
                     >
                       {trendingFetching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
@@ -907,7 +907,7 @@ function AddFeedBody({
           </>
         )
       ) : piConfigured === false ? (
-        <p className="text-xs text-muted-foreground/50 leading-relaxed px-0.5">
+        <p className="text-xs text-muted-foreground leading-relaxed px-0.5">
           Search any blog by name — or paste a site link and we'll find its feed.
         </p>
       ) : (
@@ -922,7 +922,7 @@ function AddFeedBody({
           <div className="flex items-center gap-2 px-0.5">
             <LayoutGrid className="w-3.5 h-3.5 text-brand/70" />
             <span className="text-sm font-semibold">Browse the library</span>
-            <span className="text-[10px] text-muted-foreground/30 ml-auto">{availableSuggested.length}</span>
+            <span className="text-xs text-muted-foreground ml-auto">{availableSuggested.length}</span>
           </div>
           {libraryGroups.map(([cat, feeds]) => (
             <div key={cat} className="space-y-1.5">
@@ -987,7 +987,7 @@ function AddFeedBody({
                   type="button"
                   onClick={() => setSearchMax((m) => Math.min(40, m + 20))}
                   disabled={searchFetching}
-                  className="w-full h-10 rounded-xl bg-white/[0.03] border border-border/25 text-xs font-medium text-muted-foreground/80 hover:border-primary/30 hover:text-foreground transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="w-full h-10 rounded-xl bg-white/[0.03] border border-border/25 text-xs font-medium text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                   data-testid="button-search-load-more"
                 >
                   {searchFetching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
@@ -1004,8 +1004,8 @@ function AddFeedBody({
         <div className="space-y-2">
           <div className="flex items-center gap-2 px-0.5">
             <Newspaper className="w-3.5 h-3.5 text-brand/70" />
-            <span className="text-[12px] text-muted-foreground/60 font-medium">News &amp; blogs</span>
-            <span className="text-[10px] text-muted-foreground/30 ml-auto">{filteredSuggested.length}</span>
+            <span className="text-[12px] text-muted-foreground font-medium">News &amp; blogs</span>
+            <span className="text-xs text-muted-foreground ml-auto">{filteredSuggested.length}</span>
           </div>
           <div className="grid grid-cols-1 gap-1.5">
             {filteredSuggested.map((sf) => (
@@ -1020,7 +1020,7 @@ function AddFeedBody({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium truncate">{sf.name}</p>
-                  <p className="text-[10px] text-muted-foreground/40 font-mono truncate">{sf.category}</p>
+                  <p className="text-xs text-muted-foreground font-mono truncate">{sf.category}</p>
                 </div>
                 <Plus className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-brand shrink-0 transition-colors" />
               </button>
@@ -1033,8 +1033,8 @@ function AddFeedBody({
       {!searchFetching && filteredSuggested.length === 0 &&
         (piConfigured !== true || (searchSearched && searchResults.length === 0)) && (
         <div className="text-center py-6 space-y-1">
-          <p className="text-xs text-muted-foreground/50">No matches for &ldquo;{query.trim()}&rdquo;</p>
-          <p className="text-[11px] text-muted-foreground/35">Paste a site URL, or add it manually below.</p>
+          <p className="text-xs text-muted-foreground">No matches for &ldquo;{query.trim()}&rdquo;</p>
+          <p className="text-xs text-muted-foreground">Paste a site URL, or add it manually below.</p>
         </div>
       )}
     </div>
@@ -1057,16 +1057,16 @@ function AddFeedBody({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium truncate">{f.title || "RSS feed"}</p>
-              <p className="text-[10px] text-muted-foreground/40 font-mono truncate">{f.url}</p>
+              <p className="text-xs text-muted-foreground font-mono truncate">{f.url}</p>
             </div>
             {added
-              ? <span className="text-[10px] text-success dark:text-emerald-400/70 shrink-0">Added</span>
+              ? <span className="text-xs text-success dark:text-emerald-400/70 shrink-0">Added</span>
               : <Plus className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-brand shrink-0 transition-colors" />}
           </button>
         );
       })}
       {detectSearched && detected.length === 0 && !detecting && (
-        <p className="text-[11px] text-muted-foreground/40 px-1 leading-relaxed">
+        <p className="text-xs text-muted-foreground px-1 leading-relaxed">
           No feed found there. Try the site's homepage, or add it manually below.
         </p>
       )}
@@ -1083,7 +1083,7 @@ function AddFeedBody({
         data-testid="button-toggle-manual-add"
       >
         <Rss className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-brand/70 transition-colors" />
-        <span className="text-[12px] text-muted-foreground/60 group-hover:text-muted-foreground/80 transition-colors font-medium">
+        <span className="text-[12px] text-muted-foreground group-hover:text-muted-foreground/80 transition-colors font-medium">
           Add manually
         </span>
         {manualOpen
@@ -1093,7 +1093,7 @@ function AddFeedBody({
       {manualOpen && (
         <div className="rounded-xl bg-white/[0.02] border border-border/20 p-4 space-y-3.5">
           <div>
-            <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1.5 block">RSS URL</label>
+            <label className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">RSS URL</label>
             <Input
               value={mUrl}
               onChange={(e) => { setMUrl(e.target.value); setMError(""); }}
@@ -1108,7 +1108,7 @@ function AddFeedBody({
             />
           </div>
           <div>
-            <label className="text-[12px] text-muted-foreground/60 mb-1.5 block font-medium">Feed name <span className="text-muted-foreground/30 normal-case">(optional)</span></label>
+            <label className="text-[12px] text-muted-foreground mb-1.5 block font-medium">Feed name <span className="text-muted-foreground normal-case">(optional)</span></label>
             <Input
               value={mName}
               onChange={(e) => { setMName(e.target.value); setMError(""); }}
@@ -1120,7 +1120,7 @@ function AddFeedBody({
             />
           </div>
           <div>
-            <label className="text-[12px] text-muted-foreground/60 mb-1.5 block font-medium">Category</label>
+            <label className="text-[12px] text-muted-foreground mb-1.5 block font-medium">Category</label>
             <Input
               value={mCategory}
               onChange={(e) => setMCategory(e.target.value)}
@@ -1154,7 +1154,7 @@ function AddFeedBody({
   const footer = (
     // Plain, NON-LINKING attribution — the directory forbids external links.
     <div className="flex items-center justify-center gap-1.5 pt-1" data-testid="pi-attribution">
-      <span className="text-[9px] text-muted-foreground/30">Powered by Podcast Index · Value for Value</span>
+      <span className="text-xs text-muted-foreground">Powered by Podcast Index · Value for Value</span>
     </div>
   );
 

@@ -34,15 +34,15 @@ export function ChapterSection({
   return (
     <div className="pt-2 md:pt-1.5 border-t border-border/15 dark:border-brand/10" data-testid="player-chapters">
       <button
-        className="w-full flex items-center gap-1.5 px-0.5 min-h-[36px] md:min-h-0 md:py-1 text-muted-foreground/60 hover:text-foreground transition-colors"
+        className="w-full flex items-center gap-1.5 px-0.5 min-h-[36px] md:min-h-0 md:py-1 text-muted-foreground hover:text-foreground transition-colors"
         onClick={() => setOpen((v) => !v)}
         data-testid="button-toggle-chapters"
       >
         <BookOpen className="w-4 h-4 md:w-3.5 md:h-3.5 shrink-0" />
-        <span className="text-xs md:text-[11px] font-medium shrink-0">Chapters</span>
-        <span className="text-[10px] text-muted-foreground/40 tabular-nums shrink-0">{chapters.length}</span>
+        <span className="text-xs font-medium shrink-0">Chapters</span>
+        <span className="text-xs text-muted-foreground tabular-nums shrink-0">{chapters.length}</span>
         {current && (
-          <span className="text-[11px] text-brand/80 truncate ml-1 min-w-0" data-testid="current-chapter-title">
+          <span className="text-xs text-brand/80 truncate ml-1 min-w-0" data-testid="current-chapter-title">
             {current.title || formatTranscriptTime(current.startTime)}
           </span>
         )}
@@ -60,10 +60,10 @@ export function ChapterSection({
               {ch.img && (
                 <img src={ch.img} alt="" loading="lazy" className="w-8 h-8 rounded object-cover shrink-0 border border-primary/10" />
               )}
-              <span className="text-[11px] text-muted-foreground/50 tabular-nums shrink-0 w-11">
+              <span className="text-xs text-muted-foreground tabular-nums shrink-0 w-11">
                 {formatTranscriptTime(ch.startTime)}
               </span>
-              <span className={`text-xs md:text-[12px] truncate leading-tight ${i === currentIdx ? "text-foreground font-medium" : "text-foreground/75"}`}>
+              <span className={`text-xs md:text-[12px] truncate leading-tight ${i === currentIdx ? "text-foreground font-medium" : "text-foreground"}`}>
                 {ch.title || `Chapter ${i + 1}`}
               </span>
             </button>
@@ -153,23 +153,23 @@ export function TranscriptSection({
   return (
     <div className="pt-2 md:pt-1.5 border-t border-border/15 dark:border-brand/10" data-testid="player-transcript">
       <button
-        className="w-full flex items-center gap-1.5 px-0.5 min-h-[36px] md:min-h-0 md:py-1 text-muted-foreground/60 hover:text-foreground transition-colors"
+        className="w-full flex items-center gap-1.5 px-0.5 min-h-[36px] md:min-h-0 md:py-1 text-muted-foreground hover:text-foreground transition-colors"
         onClick={() => setOpen((v) => !v)}
         data-testid="button-toggle-transcript"
       >
         <Captions className="w-4 h-4 md:w-3.5 md:h-3.5 shrink-0" />
-        <span className="text-xs md:text-[11px] font-medium">Transcript</span>
+        <span className="text-xs font-medium">Transcript</span>
         <ChevronDown className={`w-3.5 h-3.5 ml-auto shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="mt-1">
           {isLoading && (
-            <div className="flex items-center gap-2 px-1 py-3 text-[11px] text-muted-foreground/50">
+            <div className="flex items-center gap-2 px-1 py-3 text-xs text-muted-foreground">
               <RelayOutpostInlineLoader className="w-3.5 h-3.5" /> Loading transcript…
             </div>
           )}
           {!isLoading && (isError || segments.length === 0) && (
-            <p className="text-[11px] text-muted-foreground/40 px-1 py-2">Couldn't load the transcript for this episode.</p>
+            <p className="text-xs text-muted-foreground px-1 py-2">Couldn't load the transcript for this episode.</p>
           )}
           {!isLoading && segments.length > 0 && (
             <div className="max-h-64 md:max-h-56 overflow-y-auto -mx-1 px-1 relative" data-testid="transcript-list">
@@ -182,13 +182,13 @@ export function TranscriptSection({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search transcript"
-                    className="w-full h-8 md:h-7 pl-8 pr-8 rounded-lg bg-muted/20 border border-input text-xs md:text-[11px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary"
+                    className="w-full h-8 md:h-7 pl-8 pr-8 rounded-lg bg-muted/20 border border-input text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary"
                     style={{ fontSize: 16 }}
                     data-testid="input-transcript-search"
                   />
                   {query && (
                     <button
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-muted-foreground/40 hover:text-foreground"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-muted-foreground hover:text-foreground"
                       onClick={() => { setQuery(""); inputRef.current?.focus(); }}
                       title="Clear search"
                     >
@@ -197,7 +197,7 @@ export function TranscriptSection({
                   )}
                 </div>
                 {searching && (
-                  <p className="text-[10px] text-muted-foreground/40 px-0.5 pt-1 tabular-nums" data-testid="transcript-match-count">
+                  <p className="text-xs text-muted-foreground px-0.5 pt-1 tabular-nums" data-testid="transcript-match-count">
                     {visible.length === 0 ? "No matches" : `${visible.length} match${visible.length === 1 ? "" : "es"}`}
                   </p>
                 )}
@@ -216,7 +216,7 @@ export function TranscriptSection({
                       title="Jump to this moment"
                       data-testid={`transcript-segment-${i}`}
                     >
-                      <span className="text-[10px] text-brand/60 tabular-nums shrink-0 w-11 pt-0.5">
+                      <span className="text-xs text-brand/60 tabular-nums shrink-0 w-11 pt-0.5">
                         {formatTranscriptTime(seg.start)}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -225,7 +225,7 @@ export function TranscriptSection({
                             {seg.speaker}
                           </span>
                         )}
-                        <span className={`text-xs md:text-[12px] leading-relaxed ${isActive ? "text-foreground" : "text-foreground/75"}`}>
+                        <span className={`text-xs md:text-[12px] leading-relaxed ${isActive ? "text-foreground" : "text-foreground"}`}>
                           <HighlightedText text={seg.text} query={searching ? trimmedQuery : ""} />
                         </span>
                       </span>

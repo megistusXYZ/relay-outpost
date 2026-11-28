@@ -92,7 +92,7 @@ export function PodcastTrendingRail({ enabled = true }: { enabled?: boolean }) {
       <section className="mb-4" data-testid="podcast-rail-loading" aria-hidden>
         <div className="flex items-center gap-2 mb-2">
           <Podcast className="w-4 h-4 text-muted-foreground/50" />
-          <span className="text-sm font-semibold text-muted-foreground/50">Trending podcasts</span>
+          <span className="text-sm font-semibold text-muted-foreground">Trending podcasts</span>
         </div>
         <div className="flex gap-3 overflow-hidden">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -147,7 +147,7 @@ export function PodcastTrendingRail({ enabled = true }: { enabled?: boolean }) {
                 {current && <span className="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-black/40" />}
               </div>
               <span className="block mt-1.5 text-xs font-medium leading-snug line-clamp-2">{feed.title}</span>
-              {feed.author && <span className="block text-[11px] text-muted-foreground line-clamp-1">{feed.author}</span>}
+              {feed.author && <span className="block text-xs text-muted-foreground line-clamp-1">{feed.author}</span>}
             </button>
           );
         })}
