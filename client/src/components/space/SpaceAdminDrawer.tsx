@@ -106,11 +106,11 @@ export function SpaceAdminDrawer({
             </Avatar>
             <div className="min-w-0 flex-1">
               <SheetTitle className="text-base truncate">Manage</SheetTitle>
-              <SheetDescription className="text-[11px] truncate">{spaceName}</SheetDescription>
+              <SheetDescription className="text-xs truncate">{spaceName}</SheetDescription>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground/60">{backendLine}</p>
-          {ready && <p className="mt-0.5 text-[11px] text-foreground/70">{standingLine}</p>}
+          <p className="mt-2 text-xs text-muted-foreground">{backendLine}</p>
+          {ready && <p className="mt-0.5 text-xs text-foreground">{standingLine}</p>}
         </SheetHeader>
 
         {/* `!p-0` above opts out of the bottom sheet's baked-in safe-area padding,
@@ -129,7 +129,7 @@ export function SpaceAdminDrawer({
           ) : sections.length === 0 ? (
             // Genuinely nothing — the ⋯ item should not have offered this. Kept
             // as an honest terminal state rather than an empty panel.
-            <p className="text-xs text-muted-foreground/60" data-testid="space-admin-none">
+            <p className="text-xs text-muted-foreground" data-testid="space-admin-none">
               You don't run this space.
             </p>
           ) : (

@@ -17,7 +17,7 @@ import { Card } from "@/components/ui/card";
 export const OPS_LABEL_ACCENT =
   "text-foreground";
 export const OPS_ICON_ACCENT =
-  "text-foreground/70";
+  "text-foreground";
 
 /**
  * Operator card. Frosted `.glass-card` surface (reacts to Performance Full/Lite),

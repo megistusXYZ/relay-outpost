@@ -22,7 +22,7 @@ import type { ProfileInfo } from "./shared";
 const QUICK_KINDS = [1, 7, 9735, 6, 30023, 0, 1984];
 
 const pill = (on: boolean) =>
-  `min-h-[40px] px-3.5 rounded-full text-[13px] font-medium transition-colors ${on ? "bg-foreground text-background" :"bg-black/[0.05] dark:bg-white/[0.06] text-foreground/80 hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`;
+  `min-h-[40px] px-3.5 rounded-full text-[13px] font-medium transition-colors ${on ? "bg-foreground text-background" :"bg-black/[0.05] dark:bg-white/[0.06] text-foreground hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

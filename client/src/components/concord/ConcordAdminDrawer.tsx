@@ -151,7 +151,7 @@ export function ConcordAdminDrawer({
                   data-testid={`space-admin-channel-${c.id.slice(0, 8)}`}
                 >
                   <Hash className="w-3 h-3 shrink-0 text-muted-foreground" />
-                  <span className="truncate text-foreground/80">{c.name}</span>
+                  <span className="truncate text-foreground">{c.name}</span>
                   {c.isPrivate && <Lock className="w-3 h-3 shrink-0 text-muted-foreground" />}
                   <Settings2 className="w-3 h-3 ml-auto shrink-0 text-muted-foreground" />
                 </button>
@@ -171,7 +171,7 @@ export function ConcordAdminDrawer({
         return (
           <SpaceAdminSection can={caps.editMetadata} title={section.label} icon={DoorOpen}>
             <div className="space-y-2">
-              <p className="text-xs text-foreground/80">
+              <p className="text-xs text-foreground">
                 {invitesOpenToMembers ? "Any member can invite people." : "Only admins can invite people."}
               </p>
               <p className="text-xs text-muted-foreground">
@@ -195,7 +195,7 @@ export function ConcordAdminDrawer({
         return (
           <SpaceAdminSection can={caps.editMetadata} title={section.label} icon={Settings2}>
             <div className="space-y-2">
-              <p className="text-xs text-foreground/80 truncate">{community.name}</p>
+              <p className="text-xs text-foreground truncate">{community.name}</p>
               {community.about && <p className="text-xs text-muted-foreground line-clamp-2">{community.about}</p>}
               <SpaceAdminAction icon={Pencil} onClick={() => setEditOpen(true)} testId="space-admin-edit-details">
                 Edit name, image &amp; description

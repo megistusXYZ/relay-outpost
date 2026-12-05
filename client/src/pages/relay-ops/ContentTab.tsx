@@ -627,13 +627,13 @@ export function ContentTab({ relayUrl, nip11, initialLive = false, initialQuery 
       <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide -mx-3 px-3 sm:mx-0 sm:px-0" role="tablist" aria-label="What to show" data-testid="ops-content-views">
         {TYPE_VIEWS.filter((v) => v.id === "all" || chipCount(v.id) > 0 || view === v.id).map((v) => (
           <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} data-testid={`ops-content-view-${v.id}`}
-            className={`shrink-0 h-11 sm:h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${view === v.id ? "bg-foreground text-background" : "bg-black/[0.05] dark:bg-white/[0.06] text-foreground/80 hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`}>
+            className={`shrink-0 h-11 sm:h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${view === v.id ? "bg-foreground text-background" : "bg-black/[0.05] dark:bg-white/[0.06] text-foreground hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`}>
             {v.label}<span className="ml-1.5 tabular-nums">{chipCount(v.id)}</span>
           </button>
         ))}
         {canSeeRemoved && (
           <button type="button" role="tab" aria-selected={view === "removed"} onClick={() => { setView("removed"); endSelect(); }} data-testid="ops-content-view-removed"
-            className={`shrink-0 h-11 sm:h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${view === "removed" ? "bg-foreground text-background" : "bg-black/[0.05] dark:bg-white/[0.06] text-foreground/80 hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`}>
+            className={`shrink-0 h-11 sm:h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${view === "removed" ? "bg-foreground text-background" : "bg-black/[0.05] dark:bg-white/[0.06] text-foreground hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`}>
             Removed
           </button>
         )}

@@ -70,8 +70,8 @@ export function SpaceAdminAction({
 }) {
   const tones = {
     primary: "border-transparent bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
-    default: "border-border/50 bg-background/60 text-foreground/85 hover:bg-muted/40",
-    destructive: "border-destructive/30 text-destructive hover:bg-destructive/10",
+    default: "border-border/50 bg-background/60 text-foreground hover:bg-muted/40",
+    destructive: "border-destructive/30 text-danger hover:bg-destructive/10",
   } as const;
   return (
     <button

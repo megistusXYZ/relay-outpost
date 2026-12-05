@@ -113,55 +113,55 @@ export function getKindLabel(kind: number, tags?: string[][]): string {
 // spelled out with dark:), and dark:bg-transparent cancels the new light fill.
 export function getKindBadgeClasses(kind: number, tags?: string[][]): string {
   if (kind === 1 && tags && tags.some(t => t[0] === "r" && t[1] && /^wss?:\/\//.test(t[1]))) {
-    return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand/80 dark:bg-brand/5";
+    return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand dark:bg-brand/5";
   }
   switch (kind) {
     case 1:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-blue-400/20 dark:text-blue-400/80 dark:bg-blue-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-blue-400/20 dark:text-blue-400 dark:bg-blue-500/5";
     case 6:
     case 16:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-green-400/20 dark:text-green-400/80 dark:bg-green-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-green-400/20 dark:text-green-400 dark:bg-green-500/5";
     case 7:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-pink-400/20 dark:text-pink-400/80 dark:bg-pink-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-pink-400/20 dark:text-pink-400 dark:bg-pink-500/5";
     case 9735:
     case 9734:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-amber-400/20 dark:text-amber-400/80 dark:bg-amber-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-amber-400/20 dark:text-amber-400 dark:bg-amber-500/5";
     case 4:
     case 1059:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-rose-400/20 dark:text-rose-400/80 dark:bg-rose-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-rose-400/20 dark:text-rose-400 dark:bg-rose-500/5";
     case 5:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-red-400/20 dark:text-red-400/80 dark:bg-red-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-red-400/20 dark:text-red-400 dark:bg-red-500/5";
     case 0:
     case 3:
     case 10002:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-cyan-400/20 dark:text-cyan-400/80 dark:bg-cyan-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-cyan-400/20 dark:text-cyan-400 dark:bg-cyan-500/5";
     case 30023:
     case 30024:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand/80 dark:bg-brand/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand dark:bg-brand/5";
     case 30311:
     case 1311:
     case 9:
     case 10:
     case 42:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-red-400/20 dark:text-red-400/80 dark:bg-red-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-red-400/20 dark:text-red-400 dark:bg-red-500/5";
     case 1984:
     case 1985:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-orange-400/20 dark:text-orange-400/80 dark:bg-orange-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-orange-400/20 dark:text-orange-400 dark:bg-orange-500/5";
     case 1068:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand/80 dark:bg-brand/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand dark:bg-brand/5";
     case 1018:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-emerald-400/20 dark:text-emerald-400/80 dark:bg-emerald-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-emerald-400/20 dark:text-emerald-400 dark:bg-emerald-500/5";
     case 1111:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-sky-400/20 dark:text-sky-400/80 dark:bg-sky-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-sky-400/20 dark:text-sky-400 dark:bg-sky-500/5";
     case 9000: case 9001: case 9002: case 9003: case 9004: case 9005:
     case 9006: case 9007: case 9008: case 9009:
     case 9021: case 9022:
     case 11: case 12:
     case 39000: case 39001: case 39002:
     case 10009:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-teal-400/20 dark:text-teal-400/80 dark:bg-teal-500/5";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-teal-400/20 dark:text-teal-400 dark:bg-teal-500/5";
     default:
-      return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand/70 dark:bg-transparent";
+      return "border-border text-muted-foreground bg-muted/40 dark:border-brand/20 dark:text-brand dark:bg-transparent";
   }
 }
 
@@ -647,7 +647,7 @@ export function AudioPreviewCard({ url }: { url: string }) {
           <Music className="w-5 h-5 text-brand/70" />
         </div>
         <div className="flex-1 min-w-0 space-y-1">
-          <p className="text-[12px] font-medium text-foreground/80 truncate">{filename}</p>
+          <p className="text-[12px] font-medium text-foreground truncate">{filename}</p>
           <audio src={url} controls preload="metadata" className="w-full h-7 [&::-webkit-media-controls-panel]:bg-transparent" onClick={e => e.stopPropagation()} />
         </div>
       </div>
@@ -677,13 +677,13 @@ export function AudioPreviewCard({ url }: { url: string }) {
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <p className="text-[12px] font-medium text-foreground/90 truncate group-hover:text-brand transition-colors">{meta.title}</p>
+          <p className="text-[12px] font-medium text-foreground truncate group-hover:text-brand transition-colors">{meta.title}</p>
           {meta.description && (
             <p className="text-[12px] text-muted-foreground truncate mt-0.5">{meta.description.slice(0, 100)}</p>
           )}
           <div className="flex items-center gap-1.5 mt-1">
             <Music className="w-2.5 h-2.5 text-brand/50" />
-            <span className="text-[12px] text-foreground/70">{meta.siteName || platformName}</span>
+            <span className="text-[12px] text-foreground">{meta.siteName || platformName}</span>
             <ExternalLink className="w-2 h-2 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
         </div>
@@ -700,7 +700,7 @@ export function AudioPreviewCard({ url }: { url: string }) {
         <p className="text-[12px] text-brand truncate group-hover:underline">{url.replace(/^https?:\/\//, "").slice(0, 60)}</p>
         <div className="flex items-center gap-1.5 mt-1">
           <Music className="w-2.5 h-2.5 text-brand/50" />
-          <span className="text-[12px] text-foreground/70">{platformName}</span>
+          <span className="text-[12px] text-foreground">{platformName}</span>
           <ExternalLink className="w-2 h-2 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
       </div>
@@ -803,7 +803,7 @@ export function ReactionReferencePreview({ eventId, relayUrl, profiles }: { even
         )}
       </div>
       {refText && (
-        <p className="text-[12px] leading-relaxed text-foreground/80 whitespace-pre-wrap break-words px-3 py-2">{refText}</p>
+        <p className="text-[12px] leading-relaxed text-foreground whitespace-pre-wrap break-words px-3 py-2">{refText}</p>
       )}
       {refMedia.length > 0 && (
         <div className={`${refMedia.length === 1 ? "flex" : "grid grid-cols-2"} gap-px`}>
@@ -860,7 +860,7 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
           {meta.picture && <img src={meta.picture} alt="" className="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-primary/20" />}
           <div className="min-w-0">
             <p className="text-xs font-semibold text-foreground">{meta.display_name || meta.name || "Unknown"}</p>
-            {meta.nip05 && <p className="text-[12px] text-brand dark:text-brand/70">{meta.nip05}</p>}
+            {meta.nip05 && <p className="text-[12px] text-brand dark:text-brand">{meta.nip05}</p>}
             {meta.about && <p className="text-[12px] text-muted-foreground mt-1 line-clamp-2">{meta.about}</p>}
             {meta.lud16 && <p className="text-[12px] text-muted-foreground mt-1 flex items-center gap-1"><Zap className="w-2.5 h-2.5" />{meta.lud16}</p>}
           </div>
@@ -887,7 +887,7 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
         <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden p-3 space-y-2">
           <div className="flex items-center gap-2">
             <RefreshCw className="w-3.5 h-3.5 text-green-500/70 shrink-0" />
-            <span className="text-[12px] text-success dark:text-green-400/70 font-medium">
+            <span className="text-[12px] text-success dark:text-green-400 font-medium">
               {event.kind === 16 ? "Generic repost" : "Reposted"}
             </span>
             <span className="text-[12px] text-muted-foreground ml-auto">{timeAgo(event.created_at)}</span>
@@ -910,11 +910,11 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
             </div>
             {innerIsArticle && innerTitle && (
               <div className="px-3 pt-2">
-                <p className="text-[12px] font-medium text-foreground/90">{innerTitle}</p>
+                <p className="text-[12px] font-medium text-foreground">{innerTitle}</p>
               </div>
             )}
             {innerText && (
-              <p className="text-[12px] leading-relaxed text-foreground/80 whitespace-pre-wrap break-words px-3 py-2">{innerText}</p>
+              <p className="text-[12px] leading-relaxed text-foreground whitespace-pre-wrap break-words px-3 py-2">{innerText}</p>
             )}
             {innerMedia.length > 0 && (
               <div className={`${innerMedia.length === 1 ? "flex" : "grid grid-cols-2"} gap-px`}>
@@ -964,7 +964,7 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
       <div className="p-2.5 rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04]">
         <div className="flex items-center gap-2">
           <RefreshCw className="w-3 h-3 text-green-500/60 shrink-0" />
-          <span className="text-[12px] text-success dark:text-green-400/70 font-medium">Reposted</span>
+          <span className="text-[12px] text-success dark:text-green-400 font-medium">Reposted</span>
           <span className="text-[12px] text-muted-foreground ml-auto">{timeAgo(event.created_at)}</span>
         </div>
         {event.content && <p className="text-[12px] text-muted-foreground mt-1.5 line-clamp-2 break-all">{event.content.slice(0, 200)}</p>}
@@ -979,7 +979,7 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
       <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden p-3 space-y-2">
         <div className="flex items-center gap-2">
           <span className="text-lg leading-none">{emoji}</span>
-          <span className="text-[12px] text-pink-600/60 dark:text-pink-400/50 font-medium">Reaction</span>
+          <span className="text-[12px] text-pink-600 dark:text-pink-400 font-medium">Reaction</span>
           <span className="text-[12px] text-muted-foreground ml-auto">{timeAgo(event.created_at)}</span>
         </div>
         {reactedTo && relayUrl ? (
@@ -1015,10 +1015,10 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
         <div className="p-3 space-y-2">
           <div className="flex items-center gap-2">
             <ScrollText className="w-3.5 h-3.5 text-brand/70 shrink-0" />
-            <span className="text-[12px] text-foreground/70 font-medium">Long-form article</span>
+            <span className="text-[12px] text-foreground font-medium">Long-form article</span>
           </div>
           {title && (
-            <h3 className="text-sm font-semibold text-foreground/90 leading-snug">{title}</h3>
+            <h3 className="text-sm font-semibold text-foreground leading-snug">{title}</h3>
           )}
           {summary && (
             <p className="text-[12px] text-muted-foreground italic">{summary}</p>
@@ -1041,9 +1041,9 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
       <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden">
         <div className="px-3 pt-3 pb-2 border-b border-black/[0.04] dark:border-white/[0.04] flex items-center gap-2">
           <BarChart3 className="w-3.5 h-3.5 text-brand/70 shrink-0" />
-          <span className="text-[12px] text-foreground/70 font-medium">Poll</span>
+          <span className="text-[12px] text-foreground font-medium">Poll</span>
           {isExpired ? (
-            <span className="text-[12px] text-danger dark:text-red-500/70 font-medium ml-1">Expired</span>
+            <span className="text-[12px] text-danger dark:text-red-500 font-medium ml-1">Expired</span>
           ) : expTs ? (
             <span className="text-[12px] text-muted-foreground flex items-center gap-1 ml-1">
               <Clock className="w-2.5 h-2.5" />
@@ -1056,10 +1056,10 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
           <div className="flex items-start gap-2.5 mb-3">
             {profile?.picture && <img src={profile.picture} alt="" className="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-primary/20 mt-0.5" />}
             <div className="min-w-0">
-              <p className="text-[12px] font-medium text-foreground/70">
+              <p className="text-[12px] font-medium text-foreground">
                 <ProfileName pubkey={event.pubkey} profiles={profiles} showCopy />
               </p>
-              <p className="text-[12px] font-semibold text-foreground/90 mt-1 whitespace-pre-wrap break-words leading-snug">
+              <p className="text-[12px] font-semibold text-foreground mt-1 whitespace-pre-wrap break-words leading-snug">
                 {event.content || "—"}
               </p>
             </div>
@@ -1068,8 +1068,8 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
             <div className="space-y-1.5 mt-2">
               {optionTags.map((tag, i) => (
                 <div key={i} className="flex items-center gap-2.5 px-3 py-2 rounded-md bg-accent dark:bg-brand/10 border border-brand/20 dark:border-brand/15">
-                  <span className="text-[12px] font-mono font-bold text-brand/70 shrink-0 w-4 text-center">{String.fromCharCode(65 + i)}</span>
-                  <span className="text-[12px] text-foreground/80">{tag[2]}</span>
+                  <span className="text-[12px] font-mono font-bold text-brand shrink-0 w-4 text-center">{String.fromCharCode(65 + i)}</span>
+                  <span className="text-[12px] text-foreground">{tag[2]}</span>
                 </div>
               ))}
             </div>
@@ -1093,21 +1093,21 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
       <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden">
         <div className="px-3 pt-3 pb-2 border-b border-black/[0.04] dark:border-white/[0.04] flex items-center gap-2">
           <Vote className="w-3.5 h-3.5 text-emerald-500/70 shrink-0" />
-          <span className="text-[12px] text-success dark:text-emerald-400/70 font-medium">Poll vote</span>
+          <span className="text-[12px] text-success dark:text-emerald-400 font-medium">Poll vote</span>
           <span className="text-[12px] text-muted-foreground ml-auto">{timeAgo(event.created_at)}</span>
         </div>
         <div className="px-3 py-2.5 space-y-2">
           <div className="flex items-center gap-2">
             {profile?.picture && <img src={profile.picture} alt="" className="w-6 h-6 rounded-full object-cover shrink-0 ring-1 ring-emerald-400/20" />}
-            <span className="text-[12px] text-foreground/70">
+            <span className="text-[12px] text-foreground">
               <ProfileName pubkey={event.pubkey} profiles={profiles} showCopy />
             </span>
           </div>
           <div className="flex items-center gap-3 px-3 py-2 rounded-md bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-300/20 dark:border-emerald-400/15">
             <ListChecks className="w-3.5 h-3.5 text-emerald-500/60 shrink-0" />
             <div className="min-w-0">
-              <span className="text-[12px] text-success dark:text-emerald-400/50 font-medium">Selected option</span>
-              <p className="text-[12px] font-mono font-semibold text-foreground/80 mt-0.5">
+              <span className="text-[12px] text-success dark:text-emerald-400 font-medium">Selected option</span>
+              <p className="text-[12px] font-mono font-semibold text-foreground mt-0.5">
                 {optionIdx !== undefined && /^\d+$/.test(optionIdx) ? `Option ${String.fromCharCode(65 + Number(optionIdx))} (index ${optionIdx})` : optionIdx !== undefined ? `Response: ${optionIdx}` : "Unknown"}
               </p>
             </div>
@@ -1115,8 +1115,8 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
           {pollRef?.[1] && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-accent dark:bg-brand/10 border border-brand/15 dark:border-brand/10">
               <BarChart3 className="w-3 h-3 text-brand/50 shrink-0" />
-              <span className="text-[12px] text-foreground/70 font-medium shrink-0">Poll</span>
-              <span className="text-[12px] font-mono text-foreground/60 truncate">{(pollRef[1] ?? "").length > 20 ? `${pollRef[1].slice(0, 12)}…${pollRef[1].slice(-8)}` : pollRef[1] ?? ""}</span>
+              <span className="text-[12px] text-foreground font-medium shrink-0">Poll</span>
+              <span className="text-[12px] font-mono text-foreground truncate">{(pollRef[1] ?? "").length > 20 ? `${pollRef[1].slice(0, 12)}…${pollRef[1].slice(-8)}` : pollRef[1] ?? ""}</span>
             </div>
           )}
           <div className="flex items-center gap-3 pt-1">
@@ -1140,18 +1140,18 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
       <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden">
         <div className="px-3 pt-3 pb-2 border-b border-black/[0.04] dark:border-white/[0.04] flex items-center gap-2">
           <MessageSquare className="w-3.5 h-3.5 text-sky-500/70 shrink-0" />
-          <span className="text-[12px] text-sky-600 dark:text-sky-400/70 font-medium">Comment</span>
+          <span className="text-[12px] text-sky-600 dark:text-sky-400 font-medium">Comment</span>
           <span className="text-[12px] text-muted-foreground ml-auto">{timeAgo(event.created_at)}</span>
         </div>
         <div className="px-3 py-2.5 space-y-2">
           <div className="flex items-center gap-2">
             {profile?.picture && <img src={profile.picture} alt="" className="w-6 h-6 rounded-full object-cover shrink-0 ring-1 ring-sky-400/20" />}
-            <span className="text-[12px] text-foreground/70">
+            <span className="text-[12px] text-foreground">
               <ProfileName pubkey={event.pubkey} profiles={profiles} showCopy />
             </span>
           </div>
           {textContent && (
-            <p className="text-[12px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">{textContent}</p>
+            <p className="text-[12px] leading-relaxed text-foreground whitespace-pre-wrap break-words">{textContent}</p>
           )}
           {commentMedia.length > 0 && (
             <div className={`${commentMedia.length === 1 ? "flex" : "grid grid-cols-2"} gap-px rounded-md overflow-hidden`}>
@@ -1165,10 +1165,10 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
           {parentETag?.[1] && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-sky-500/5 dark:bg-sky-500/10 border border-sky-300/15 dark:border-sky-400/10">
               <MessageSquare className="w-3 h-3 text-sky-500/50 shrink-0" />
-              <span className="text-[12px] text-sky-600/60 dark:text-sky-400/50 font-medium shrink-0">
+              <span className="text-[12px] text-sky-600 dark:text-sky-400 font-medium shrink-0">
                 {parentKindLabel ? `Reply to ${parentKindLabel}` : "In reply to"}
               </span>
-              <span className="text-[12px] font-mono text-foreground/60 truncate">
+              <span className="text-[12px] font-mono text-foreground truncate">
                 {(parentETag[1] ?? "").length > 20 ? `${parentETag[1].slice(0, 12)}…${parentETag[1].slice(-8)}` : parentETag[1] ?? ""}
               </span>
             </div>
@@ -1190,15 +1190,15 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
       <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden p-3 space-y-2">
         <div className="flex items-center gap-2">
           <Megaphone className="w-3.5 h-3.5 text-brand/70 shrink-0" />
-          <span className="text-[12px] text-foreground/70 font-medium">Relay announcement</span>
+          <span className="text-[12px] text-foreground font-medium">Relay announcement</span>
         </div>
         {announcementText && (
-          <p className="text-[12px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">{announcementText}</p>
+          <p className="text-[12px] leading-relaxed text-foreground whitespace-pre-wrap break-words">{announcementText}</p>
         )}
         {relayUrl && (
           <div className="flex items-center gap-2 rounded-md bg-accent dark:bg-brand/10 border border-brand/20 dark:border-brand/15 px-2.5 py-1.5">
             <Radio className="w-3 h-3 text-brand/60 shrink-0" />
-            <span className="text-[12px] font-mono text-brand dark:text-brand/80">{relayUrl}</span>
+            <span className="text-[12px] font-mono text-brand dark:text-brand">{relayUrl}</span>
           </div>
         )}
       </div>
@@ -1313,21 +1313,21 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
       <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden p-3 space-y-2">
         <div className="flex items-center gap-2">
           <Users className="w-3.5 h-3.5 text-teal-500/70 shrink-0" />
-          <span className="text-[12px] text-teal-600 dark:text-teal-400/70 font-medium">
+          <span className="text-[12px] text-teal-600 dark:text-teal-400 font-medium">
             {actionDescriptions[event.kind] || `NIP-29 kind ${event.kind}`}
           </span>
           <span className="text-[12px] text-muted-foreground ml-auto">{timeAgo(event.created_at)}</span>
         </div>
         {event.content && (
-          <p className="text-[12px] leading-relaxed text-foreground/80 whitespace-pre-wrap break-words">{event.content}</p>
+          <p className="text-[12px] leading-relaxed text-foreground whitespace-pre-wrap break-words">{event.content}</p>
         )}
         {details.length > 0 && (
           <div className="space-y-1">
             {details.map((d, i) => (
               <div key={i} className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-teal-500/5 dark:bg-teal-500/10 border border-teal-300/15 dark:border-teal-400/10">
                 {d.icon || <Info className="w-3 h-3 text-teal-500/50 shrink-0" />}
-                <span className="text-[12px] text-teal-600/70 dark:text-teal-400/50 font-medium shrink-0">{d.label}</span>
-                <span className="text-[12px] font-mono text-foreground/70 truncate">{d.value}</span>
+                <span className="text-[12px] text-teal-600 dark:text-teal-400 font-medium shrink-0">{d.label}</span>
+                <span className="text-[12px] font-mono text-foreground truncate">{d.value}</span>
               </div>
             ))}
           </div>
@@ -1351,7 +1351,7 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
   return (
     <div className="rounded-lg bg-black/[0.03] dark:bg-white/[0.02] border border-black/[0.04] dark:border-white/[0.04] overflow-hidden">
       {textContent && (
-        <p className="text-[12px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words p-3 pb-2">{textContent}</p>
+        <p className="text-[12px] leading-relaxed text-foreground whitespace-pre-wrap break-words p-3 pb-2">{textContent}</p>
       )}
       {media.length > 0 && (
         <div className={`${media.length === 1 ? "flex" : "grid grid-cols-2"} gap-px`}>
@@ -1395,8 +1395,8 @@ export function RenderedEventPreview({ event, profiles, relayUrl }: { event: { i
           <div className="space-y-0.5">
             {meaningfulTags.slice(0, 8).map((t, i) => (
               <div key={i} className="flex items-baseline gap-1.5">
-                <span className="text-[12px] font-mono text-brand/60 shrink-0">{t[0]}</span>
-                <span className="text-[12px] font-mono text-foreground/60 truncate">{t.slice(1).join(" · ")}</span>
+                <span className="text-[12px] font-mono text-brand shrink-0">{t[0]}</span>
+                <span className="text-[12px] font-mono text-foreground truncate">{t.slice(1).join(" · ")}</span>
               </div>
             ))}
             {meaningfulTags.length > 8 && (
@@ -2189,7 +2189,7 @@ export function UserListToolbar({
         // is usually back within seconds.
         <button
           onClick={onLoadActivity}
-          className="h-7 text-[12px] px-2 rounded-md bg-accent hover:bg-accent border border-amber-400/30 text-amber-700 dark:text-amber-400/80"
+          className="h-7 text-[12px] px-2 rounded-md bg-accent hover:bg-accent border border-amber-400/30 text-amber-700 dark:text-amber-400"
           title="We couldn't reach the relay to read activity"
         >
           Couldn't reach relay — retry

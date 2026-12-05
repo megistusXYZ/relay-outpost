@@ -40,9 +40,9 @@ const sameRelay = (a: string, b: string) => host(a).toLowerCase() === host(b).to
 const pretty = (o: unknown) => JSON.stringify(o, null, 2);
 const DEFAULT_TEXT = pretty({ kinds: [1], since: "now-24h", limit: 50 });
 const TONE: Record<TranscriptLine["tone"], string> = {
-  plain: "text-foreground/90",
+  plain: "text-foreground",
   good: "text-success dark:text-emerald-400",
-  warn: "text-amber-600 dark:text-amber-400",
+  warn: "text-warning",
   bad: "text-danger dark:text-red-400",
 };
 
@@ -306,7 +306,7 @@ export function WireConsole({ initialRelays, initialText, initialTool = "ask", i
           <p className="mt-1.5 text-[12px] text-muted-foreground flex flex-wrap items-center gap-x-1">
             Add:
             {suggestions.map((u) => (
-              <button key={u} type="button" onClick={() => addRelay(u)} className="min-h-[32px] px-1.5 font-medium text-foreground/80 hover:text-brand underline-offset-4 hover:underline" data-testid="console-relay-suggestion">{host(u)}</button>
+              <button key={u} type="button" onClick={() => addRelay(u)} className="min-h-[32px] px-1.5 font-medium text-foreground hover:text-brand underline-offset-4 hover:underline" data-testid="console-relay-suggestion">{host(u)}</button>
             ))}
           </p>
         )}

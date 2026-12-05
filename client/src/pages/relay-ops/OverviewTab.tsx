@@ -147,7 +147,7 @@ function FeedbackSummaryCard({ inbox, onOpenFeedback }: { inbox: FeedbackInbox; 
           {CRASH_BREAKDOWN.map((c) => (
             <span key={c.key} className="inline-flex items-center gap-1 text-[12px] text-muted-foreground">
               <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
-              {c.label} <span className="tabular-nums font-medium text-foreground/80">{summary.crash[c.key]}</span>
+              {c.label} <span className="tabular-nums font-medium text-foreground">{summary.crash[c.key]}</span>
             </span>
           ))}
         </div>
@@ -165,7 +165,7 @@ function CallsRightNow() {
   return (
     <p className="px-1 text-sm text-muted-foreground" data-testid="overview-calls-right-now">
       {line.text}
-      {line.nearlyFull && <span className="ml-2 font-medium text-amber-600 dark:text-amber-400">Nearly full</span>}
+      {line.nearlyFull && <span className="ml-2 font-medium text-warning">Nearly full</span>}
     </p>
   );
 }
@@ -944,9 +944,9 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
             {(() => {
               const recent = uptimeHistory.slice(-5);
               const recentDown = recent.filter(e => !e.online).length;
-              if (recentDown >= 2) return <Badge variant="outline" className="text-[12px] border-red-400/40 dark:border-red-400/30 text-danger dark:text-red-400/70 animate-pulse">Downtime detected</Badge>;
-              if (recentDown === 1) return <Badge variant="outline" className="text-[12px] border-amber-400/30 dark:border-amber-400/20 text-amber-600 dark:text-amber-400/70">Intermittent</Badge>;
-              return recent.length > 0 ? <Badge variant="outline" className="text-[12px] border-green-400/25 dark:border-green-400/15 text-success dark:text-green-400/70">Stable</Badge> : null;
+              if (recentDown >= 2) return <Badge variant="outline" className="text-[12px] border-red-400/40 dark:border-red-400/30 text-danger dark:text-red-400 animate-pulse">Downtime detected</Badge>;
+              if (recentDown === 1) return <Badge variant="outline" className="text-[12px] border-amber-400/30 dark:border-amber-400/20 text-warning">Intermittent</Badge>;
+              return recent.length > 0 ? <Badge variant="outline" className="text-[12px] border-green-400/25 dark:border-green-400/15 text-success dark:text-green-400">Stable</Badge> : null;
             })()}
           </div>
         </div>
@@ -996,7 +996,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   <Info className="w-3 h-3 text-muted-foreground mt-0.5 shrink-0" />
                   <div>
                     <span className="text-[12px] text-muted-foreground block">Description</span>
-                    <span className="text-xs text-muted-foreground/80">{nip11.description}</span>
+                    <span className="text-xs text-muted-foreground">{nip11.description}</span>
                   </div>
                 </div>
               )}
@@ -1005,7 +1005,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   <Code className="w-3 h-3 text-muted-foreground mt-0.5 shrink-0" />
                   <div>
                     <span className="text-[12px] text-muted-foreground block">Software</span>
-                    <span className="text-xs font-mono text-brand dark:text-brand/70">{softwareDisplay}</span>
+                    <span className="text-xs font-mono text-brand dark:text-brand">{softwareDisplay}</span>
                   </div>
                 </div>
               )}
@@ -1015,7 +1015,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   <div className="flex items-center gap-1">
                     <div>
                       <span className="text-[12px] text-muted-foreground block">Contact</span>
-                      <span className="text-xs text-muted-foreground/80">{nip11.contact}</span>
+                      <span className="text-xs text-muted-foreground">{nip11.contact}</span>
                     </div>
                     <button className="h-5 w-5 inline-flex items-center justify-center rounded text-muted-foreground hover:text-muted-foreground transition-colors" onClick={() => handleCopy(nip11.contact!, "contact")} aria-label="Copy contact">
                       {copiedField === "contact" ? <Check className="w-2 h-2 text-green-800/70 dark:text-green-400/70" /> : <Copy className="w-2 h-2" />}
@@ -1044,7 +1044,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                     <span className="text-[12px] text-muted-foreground block">Supported NIPs <span className="text-muted-foreground">(relay protocol capabilities)</span></span>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {nip11.supported_nips.map(nip => (
-                        <Badge key={nip} variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand/70 px-1 py-0">{nip}</Badge>
+                        <Badge key={nip} variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand px-1 py-0">{nip}</Badge>
                       ))}
                     </div>
                   </div>
@@ -1062,7 +1062,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                         return (
                           <div key={server} className="flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/70 shrink-0" />
-                            <span className="text-xs font-mono text-success dark:text-emerald-400/80">{hostname}</span>
+                            <span className="text-xs font-mono text-success dark:text-emerald-400">{hostname}</span>
                           </div>
                         );
                       })}
@@ -1085,22 +1085,22 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                     <span className="text-[12px] text-muted-foreground block">Limitations</span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 mt-1">
                       {nip11.limitation.max_message_length != null && (
-                        <span className="text-[12px] text-muted-foreground">Max msg: <span className="text-brand dark:text-brand/70 font-mono">{nip11.limitation.max_message_length.toLocaleString()}</span></span>
+                        <span className="text-[12px] text-muted-foreground">Max msg: <span className="text-brand dark:text-brand font-mono">{nip11.limitation.max_message_length.toLocaleString()}</span></span>
                       )}
                       {nip11.limitation.max_subscriptions != null && (
-                        <span className="text-[12px] text-muted-foreground">Max subs: <span className="text-brand dark:text-brand/70 font-mono">{nip11.limitation.max_subscriptions}</span></span>
+                        <span className="text-[12px] text-muted-foreground">Max subs: <span className="text-brand dark:text-brand font-mono">{nip11.limitation.max_subscriptions}</span></span>
                       )}
                       {nip11.limitation.max_content_length != null && (
-                        <span className="text-[12px] text-muted-foreground">Max content: <span className="text-brand dark:text-brand/70 font-mono">{nip11.limitation.max_content_length.toLocaleString()}</span></span>
+                        <span className="text-[12px] text-muted-foreground">Max content: <span className="text-brand dark:text-brand font-mono">{nip11.limitation.max_content_length.toLocaleString()}</span></span>
                       )}
                       {nip11.limitation.max_event_tags != null && (
-                        <span className="text-[12px] text-muted-foreground">Max tags: <span className="text-brand dark:text-brand/70 font-mono">{nip11.limitation.max_event_tags}</span></span>
+                        <span className="text-[12px] text-muted-foreground">Max tags: <span className="text-brand dark:text-brand font-mono">{nip11.limitation.max_event_tags}</span></span>
                       )}
                       {nip11.limitation.auth_required != null && (
-                        <span className="text-[12px] text-muted-foreground">Auth required: <span className={`font-mono ${nip11.limitation.auth_required ? "text-amber-600 dark:text-amber-400/70" : "text-success dark:text-green-400/70"}`}>{nip11.limitation.auth_required ? "Yes" : "No"}</span></span>
+                        <span className="text-[12px] text-muted-foreground">Auth required: <span className={`font-mono ${nip11.limitation.auth_required ? "text-warning" : "text-success dark:text-green-400"}`}>{nip11.limitation.auth_required ? "Yes" : "No"}</span></span>
                       )}
                       {nip11.limitation.payment_required != null && (
-                        <span className="text-[12px] text-muted-foreground">Payment required: <span className={`font-mono ${nip11.limitation.payment_required ? "text-amber-600 dark:text-amber-400/70" : "text-success dark:text-green-400/70"}`}>{nip11.limitation.payment_required ? "Yes" : "No"}</span></span>
+                        <span className="text-[12px] text-muted-foreground">Payment required: <span className={`font-mono ${nip11.limitation.payment_required ? "text-warning" : "text-success dark:text-green-400"}`}>{nip11.limitation.payment_required ? "Yes" : "No"}</span></span>
                       )}
                     </div>
                   </div>
@@ -1131,7 +1131,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                     <span className="text-[12px] text-muted-foreground block">Tags</span>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {nip11.tags.map(tag => (
-                        <Badge key={tag} variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand/70 px-1 py-0">{tag}</Badge>
+                        <Badge key={tag} variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand px-1 py-0">{tag}</Badge>
                       ))}
                     </div>
                   </div>
@@ -1143,7 +1143,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   <div>
                     <span className="text-[12px] text-muted-foreground block">Posting policy</span>
                     {/^https?:\/\//i.test(nip11.posting_policy) ? (
-                      <a href={nip11.posting_policy} target="_blank" rel="noopener noreferrer" className="text-xs text-brand dark:text-brand/80 hover:underline flex items-center gap-1">
+                      <a href={nip11.posting_policy} target="_blank" rel="noopener noreferrer" className="text-xs text-brand dark:text-brand hover:underline flex items-center gap-1">
                         {(() => { try { return new URL(nip11.posting_policy).hostname; } catch { return nip11.posting_policy; } })()}
                         <ExternalLink className="w-2.5 h-2.5" />
                       </a>
@@ -1159,7 +1159,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   <div>
                     <span className="text-[12px] text-muted-foreground block">Payments</span>
                     {/^https?:\/\//i.test(nip11.payments_url) ? (
-                      <a href={nip11.payments_url} target="_blank" rel="noopener noreferrer" className="text-xs text-brand dark:text-brand/80 hover:underline flex items-center gap-1">
+                      <a href={nip11.payments_url} target="_blank" rel="noopener noreferrer" className="text-xs text-brand dark:text-brand hover:underline flex items-center gap-1">
                         {(() => { try { return new URL(nip11.payments_url).hostname; } catch { return nip11.payments_url; } })()}
                         <ExternalLink className="w-2.5 h-2.5" />
                       </a>
@@ -1251,29 +1251,29 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
               }
             >
               {nip45Supported === true && (
-                <Badge variant="outline" className="text-[12px] border-green-400/25 dark:border-green-400/15 text-success dark:text-green-400/70" title="Relay supports NIP-45 COUNT — exact totals.">NIP-45 COUNT</Badge>
+                <Badge variant="outline" className="text-[12px] border-green-400/25 dark:border-green-400/15 text-success dark:text-green-400" title="Relay supports NIP-45 COUNT — exact totals.">NIP-45 COUNT</Badge>
               )}
               {nip45Supported === false && (
                 <>
-                  <Badge variant="outline" className="text-[12px] border-amber-400/25 dark:border-amber-400/15 text-amber-700 dark:text-amber-400/70" title="Relay didn't respond to COUNT — using a 100-event sample.">Sample fallback</Badge>
-                  <Button variant="ghost" size="sm" className="text-[12px] h-5 px-1.5 shrink-0 text-amber-700/80 dark:text-amber-400/70 hover:text-amber-700 dark:hover:text-amber-300" onClick={recheckNip45} disabled={loadingCounts} title="Re-probe NIP-45 capability">
+                  <Badge variant="outline" className="text-[12px] border-amber-400/25 dark:border-amber-400/15 text-amber-700 dark:text-amber-400" title="Relay didn't respond to COUNT — using a 100-event sample.">Sample fallback</Badge>
+                  <Button variant="ghost" size="sm" className="text-[12px] h-5 px-1.5 shrink-0 text-amber-700 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300" onClick={recheckNip45} disabled={loadingCounts} title="Re-probe NIP-45 capability">
                     Recheck
                   </Button>
                 </>
               )}
             </OpsSectionHeader>
             {!countsReached && (
-              <p className="text-[12px] text-warning dark:text-amber-400/70 mb-2">Couldn't reach this relay on the last scan — the counts below are not a measurement of what it holds.</p>
+              <p className="text-[12px] text-warning dark:text-amber-400 mb-2">Couldn't reach this relay on the last scan — the counts below are not a measurement of what it holds.</p>
             )}
             {nip45Supported === false && countsReached && kindCounts.length > 0 && (
-              <p className="text-[12px] text-amber-700/80 dark:text-amber-400/60 mb-2">Relay didn't respond to COUNT — counts shown are sampled estimates (up to 100 per kind). Use Recheck after a relay upgrade.</p>
+              <p className="text-[12px] text-amber-700 dark:text-amber-400 mb-2">Relay didn't respond to COUNT — counts shown are sampled estimates (up to 100 per kind). Use Recheck after a relay upgrade.</p>
             )}
             {kindCounts.length > 0 ? (
               <div className="grid grid-cols-2 gap-2">
                 {kindCounts.map((k) => (
                   <div key={k.kind} className="flex items-center justify-between rounded-md bg-muted dark:bg-white/[0.02] border border-border dark:border-white/[0.06] px-2 py-1">
                     <span className="text-[12px] text-muted-foreground">{k.label}</span>
-                    <span className={`text-[12px] font-mono ${k.count > 0 ? "text-brand dark:text-brand/70" : "text-muted-foreground"}`}>
+                    <span className={`text-[12px] font-mono ${k.count > 0 ? "text-brand dark:text-brand" : "text-muted-foreground"}`}>
                       {nip45Supported ? k.count.toLocaleString() : `~${k.count}`}
                     </span>
                   </div>
@@ -1323,7 +1323,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-[12px] h-6 px-2 text-amber-600 dark:text-amber-400"
+                    className="text-[12px] h-6 px-2 text-warning"
                     onClick={cancelDeepScan}
                     aria-label="Cancel deep scan"
                   >
@@ -1358,7 +1358,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
             />
             {(deepScanRunning || deepScanSampled > 0) && (
               <div className="flex items-center gap-1.5 flex-wrap">
-                <Badge variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand/70">
+                <Badge variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand">
                   {deepScanSampled.toLocaleString()} events sampled
                 </Badge>
                 {deepScanOldestTs !== null && deepScanNewestTs !== null && (
@@ -1367,7 +1367,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   </Badge>
                 )}
                 {deepScanStatus === "running" && (
-                  <Badge variant="outline" className="text-[12px] border-amber-400/25 dark:border-amber-400/15 text-amber-700 dark:text-amber-400/70">
+                  <Badge variant="outline" className="text-[12px] border-amber-400/25 dark:border-amber-400/15 text-amber-700 dark:text-amber-400">
                     Scanning…
                   </Badge>
                 )}
@@ -1383,7 +1383,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   )
                 )}
                 {deepScanStatus === "completed" && (
-                  <Badge variant="outline" className="text-[12px] border-green-400/25 dark:border-green-400/15 text-success dark:text-green-400/70">
+                  <Badge variant="outline" className="text-[12px] border-green-400/25 dark:border-green-400/15 text-success dark:text-green-400">
                     Reached end of relay store
                   </Badge>
                 )}
@@ -1415,7 +1415,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
                   <span className="text-[12px] text-muted-foreground w-4 text-right shrink-0">{i + 1}.</span>
                   <ProfileName pubkey={pub.pubkey} profiles={topPublisherProfiles} showCopy />
                 </div>
-                <Badge variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand/70 shrink-0 ml-2">{pub.count} notes</Badge>
+                <Badge variant="outline" className="text-[12px] border-border dark:border-brand/15 text-brand dark:text-brand shrink-0 ml-2">{pub.count} notes</Badge>
               </div>
             ))}
           </div>
@@ -1438,7 +1438,7 @@ export function OverviewTab({ relayUrl, inbox, onOpenFeedback, onOpenConnection,
             </Badge>
           )}
           {nip45Supported === false && kindCounts.length > 0 && (
-            <Badge variant="outline" className="text-[12px] border-amber-400/25 dark:border-amber-400/15 text-amber-700 dark:text-amber-400/70" title="Relay didn't respond to COUNT — totals are sampled estimates.">Estimated — sample fallback</Badge>
+            <Badge variant="outline" className="text-[12px] border-amber-400/25 dark:border-amber-400/15 text-amber-700 dark:text-amber-400" title="Relay didn't respond to COUNT — totals are sampled estimates.">Estimated — sample fallback</Badge>
           )}
         </OpsSectionHeader>
         {storageTrendData.length > 1 ? (
@@ -1500,7 +1500,7 @@ function AcceptedKinds({ relayUrl }: { relayUrl: string }) {
     return () => { live = false; };
   }, [relayUrl]);
   return (
-    <p className="text-xs text-foreground/80 mt-0.5" data-testid="ops-accepted-kinds">
+    <p className="text-xs text-foreground mt-0.5" data-testid="ops-accepted-kinds">
       {line ?? "Asking…"}
       {line && <span className="block text-[12px] text-muted-foreground mt-0.5">Set in Settings › Who can post</span>}
     </p>

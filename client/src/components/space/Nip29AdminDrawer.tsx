@@ -98,11 +98,11 @@ export function Nip29AdminDrawer({
               // moderator gets a Waiting-to-join section backed by a list that is
               // never populated — an empty queue that means "nothing to do" and
               // an open door look identical.
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-xs text-muted-foreground">
                 Anyone can join this room, so nobody waits for approval.
               </p>
             ) : pendingCount === 0 ? (
-              <p className="text-[11px] text-muted-foreground/60">Nobody is waiting.</p>
+              <p className="text-xs text-muted-foreground">Nobody is waiting.</p>
             ) : (
               <SpaceAdminAction tone="primary" icon={Users} onClick={onOpenRequests} testId="nip29-admin-requests">
                 Review {pendingCount} waiting
@@ -114,7 +114,7 @@ export function Nip29AdminDrawer({
         return (
           <SpaceAdminSection can={caps.manageMembers} title={section.label} icon={Users}>
             <div className="space-y-2">
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-xs text-muted-foreground">
                 {memberCount} {memberCount === 1 ? "member" : "members"}
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -153,14 +153,14 @@ export function Nip29AdminDrawer({
         return (
           <SpaceAdminSection can={caps.editMetadata} title={section.label} icon={DoorOpen}>
             <div className="space-y-2">
-              <p className="text-xs text-foreground/80">
+              <p className="text-xs text-foreground">
                 {read === "public"
                   ? "Anyone can read what's posted here."
                   : read === "private"
                   ? "Only members can read what's posted here."
                   : "We couldn't tell who can read this room."}
               </p>
-              <p className="text-xs text-foreground/80">
+              <p className="text-xs text-foreground">
                 {join === "open"
                   ? "Anyone can join without asking."
                   : join === "closed"
@@ -168,12 +168,12 @@ export function Nip29AdminDrawer({
                   : "We couldn't tell how people join this room."}
               </p>
               {isRestricted && (
-                <p className="text-[11px] text-muted-foreground/60">
+                <p className="text-xs text-muted-foreground">
                   Only this relay's own members can post.
                 </p>
               )}
               {join === "unknown" || read === "unknown" ? (
-                <p className="text-[11px] text-muted-foreground/60">
+                <p className="text-xs text-muted-foreground">
                   Until we can read the current settings, they can't be changed from here.
                 </p>
               ) : (
@@ -188,8 +188,8 @@ export function Nip29AdminDrawer({
         return (
           <SpaceAdminSection can={caps.editMetadata} title={section.label} icon={Settings2}>
             <div className="space-y-2">
-              <p className="text-xs text-foreground/80 truncate">{groupName}</p>
-              {about && <p className="text-[11px] text-muted-foreground/60 line-clamp-2">{about}</p>}
+              <p className="text-xs text-foreground truncate">{groupName}</p>
+              {about && <p className="text-xs text-muted-foreground line-clamp-2">{about}</p>}
               <SpaceAdminAction icon={Pencil} onClick={onOpenSettings} testId="nip29-admin-edit-details">
                 Edit name, image &amp; description
               </SpaceAdminAction>
@@ -202,7 +202,7 @@ export function Nip29AdminDrawer({
             <div className="space-y-2">
               {/* Said plainly because it is true and easy to get wrong: on a relay
                   the deletion is a REQUEST (kind 9008). The relay decides. */}
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-xs text-muted-foreground">
                 Asks the relay to delete this room for everyone. If the relay declines, it stays.
               </p>
               <SpaceAdminAction tone="destructive" icon={Trash2} onClick={onDelete} testId="nip29-admin-delete">
