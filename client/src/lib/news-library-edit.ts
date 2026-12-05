@@ -4,7 +4,7 @@
  * every open page shows the change without a reload. Kept on this device.
  */
 import { addFeedToLibrary, loadCustomFeeds, loadHiddenDefaults, saveCustomFeeds, saveHiddenDefaults, type SavedFeed } from "./rss-feeds";
-import { removeFromLibrary, restoreSource, type NewsLane, type StoredLibrary } from "./news-library";
+import { laneFeeds, loadLibraryFeeds, removeFromLibrary, restoreSource, saveSourceOrder, type NewsLane, type StoredLibrary } from "./news-library";
 
 export const NEWS_LIBRARY_CHANGED = "relay-outpost:news-library-changed";
 
@@ -50,4 +50,23 @@ export function undoRemoveSource(before: StoredLibrary, url: string): void {
   saveCustomFeeds(restored.custom);
   saveHiddenDefaults(restored.hidden);
   announce();
+}
+
+/**
+ * Move one source a place up or down among the sources of its lane. False
+ * when it is already at that end (or not in the lane): nothing changes.
+ */
+export function moveSource(url: string, direction: "up" | "down", lane: NewsLane): boolean {
+  const library = loadLibraryFeeds();
+  const inLane = laneFeeds(library, lane);
+  const at = inLane.findIndex((f) => f.url === url);
+  const other = inLane[direction === "up" ? at - 1 : at + 1];
+  if (at < 0 || !other) return false;
+  const urls = library.map((f) => f.url);
+  const a = urls.indexOf(url);
+  const b = urls.indexOf(other.url);
+  [urls[a], urls[b]] = [urls[b], urls[a]];
+  saveSourceOrder(urls);
+  announce();
+  return true;
 }

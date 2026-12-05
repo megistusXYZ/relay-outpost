@@ -63,6 +63,13 @@ describe("starterStatus — the starter stays a suggestion until you settle it",
  * haven't decided on yet, your news sources, and the shows you follow.
  */
 describe("sourceSections — Suggested, News and Shows", () => {
+  it("lists News in the order you put your sources in", () => {
+    const stored = { custom: [], hidden: new Set<string>() };
+    const plain = urls(sourceSections(stored, "settled").news);
+    const yours = urls(sourceSections(stored, "settled", [plain[2], plain[0]]).news);
+    expect(yours).toEqual([plain[2], plain[0], plain[1], ...plain.slice(3)]);
+  });
+
   const blog: SavedFeed = { name: "A blog I like", url: "https://example.com/feed.xml", category: "Custom" };
   const show = ALL_PODCAST_FEEDS[0];
   const urls = (feeds: SavedFeed[]) => feeds.map((f) => f.url);
