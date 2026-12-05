@@ -148,8 +148,8 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
   const tabBtnClass = (t: TabId) =>
     `flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
       tab === t
-        ? "bg-brand/15 text-brand"
-        : "text-primary/50 hover:text-primary/70 hover:bg-brand/5"
+        ? "bg-foreground text-background"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted"
     }`;
 
   return (
@@ -173,7 +173,7 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
           className={cn(
-            "w-72 sm:w-80 p-0 border-brand/20 bg-[rgba(242,238,255,0.98)] dark:bg-[rgba(4,4,10,0.97)] z-[200]",
+            "w-72 sm:w-80 p-0 border-border bg-popover text-popover-foreground z-[200]",
             "rounded-md border shadow-md outline-none",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2"
           )}
@@ -190,7 +190,7 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
             }
           }}
         >
-        <div className="flex gap-1 p-1.5 border-b border-brand/10">
+        <div className="flex gap-1 p-1.5 border-b border-border">
           <button type="button" className={tabBtnClass("emoji")} onClick={() => setTab("emoji")}>
             😀 Emoji
           </button>
@@ -214,7 +214,7 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
                   value={emojiSearch}
                   onChange={(e) => setEmojiSearch(e.target.value)}
                   placeholder="Search emoji..."
-                  className="w-full pl-7 pr-2 py-1.5 text-xs rounded-md bg-brand/5 dark:bg-brand/10 border border-brand/10 focus:border-brand/30 focus:outline-none text-brand placeholder:text-brand/30"
+                  className="w-full pl-7 pr-2 py-1.5 text-xs rounded-md bg-muted border border-border focus:border-foreground/30 focus:outline-none text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             </div>
@@ -239,15 +239,15 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
             )}
             <div className="px-2 pb-2 max-h-52 overflow-y-auto">
               {!emojiSearch && !filteredEmojis.length && selectedCategory === "frequent" ? (
-                <p className="text-[10px] text-brand/30 text-center py-4">
+                <p className="text-xs text-muted-foreground text-center py-4">
                   Your frequently used emoji will appear here
                 </p>
               ) : filteredEmojis.length === 0 ? (
-                <p className="text-[10px] text-brand/30 text-center py-4">No emoji found</p>
+                <p className="text-xs text-muted-foreground text-center py-4">No emoji found</p>
               ) : (
                 <>
                   {!emojiSearch && (
-                    <p className="text-[10px] font-display text-brand/70 dark:text-brand/60 px-0.5 mb-1">
+                    <p className="text-xs font-display text-brand dark:text-brand px-0.5 mb-1">
                       {EMOJI_CATEGORIES.find((c) => c.id === selectedCategory)?.label}
                     </p>
                   )}
@@ -275,7 +275,7 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
             <div className="p-2 max-h-56 overflow-y-auto">
               {Array.from(grouped.entries()).map(([packName, packEmojis]: [string, CustomEmoji[]]) => (
                 <div key={packName} className="mb-2 last:mb-0">
-                  <p className="text-[10px] font-display text-brand/70 dark:text-brand/60 px-1 mb-1 truncate">{packName}</p>
+                  <p className="text-xs font-display text-brand dark:text-brand px-1 mb-1 truncate">{packName}</p>
                   <div className="grid grid-cols-6 sm:grid-cols-7 gap-1">
                     {packEmojis.map((emoji) => (
                       <button
@@ -303,7 +303,7 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
               href="https://emojiverse.shakespeare.wtf/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 px-2 py-1.5 text-[10px] text-brand/50 dark:text-brand/40 hover:text-brand-strong/80 dark:hover:text-brand-strong/70 transition-colors border-t border-brand/10"
+              className="flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs text-brand dark:text-brand hover:text-brand-strong/80 dark:hover:text-brand-strong/70 transition-colors border-t border-brand/10"
               onClick={(e) => e.stopPropagation()}
             >
               Explore more on EmojiVerse
@@ -322,17 +322,17 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
                   value={gifSearch}
                   onChange={(e) => setGifSearch(e.target.value)}
                   placeholder="Search GIFs..."
-                  className="w-full pl-7 pr-2 py-1.5 text-xs rounded-md bg-brand/5 dark:bg-brand/10 border border-brand/10 focus:border-brand/30 focus:outline-none text-brand placeholder:text-brand/30"
+                  className="w-full pl-7 pr-2 py-1.5 text-xs rounded-md bg-muted border border-border focus:border-foreground/30 focus:outline-none text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             </div>
             <div className="px-2 pb-1 max-h-56 overflow-y-auto">
               {gifError === "GIF search not configured" ? (
-                <p className="text-[10px] text-brand/30 text-center py-6">GIF search not configured</p>
+                <p className="text-xs text-muted-foreground text-center py-6">GIF search not configured</p>
               ) : gifError ? (
-                <p className="text-[10px] text-danger dark:text-red-400 text-center py-4">{gifError}</p>
+                <p className="text-xs text-danger dark:text-red-400 text-center py-4">{gifError}</p>
               ) : gifs.length === 0 && !gifLoading ? (
-                <p className="text-[10px] text-brand/30 text-center py-6">
+                <p className="text-xs text-brand text-center py-6">
                   {gifSearch ? "No GIFs found" : "Loading trending GIFs..."}
                 </p>
               ) : (
@@ -359,7 +359,7 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
                     <button
                       type="button"
                       onClick={() => loadMoreGifs(gifSearch, gifNext)}
-                      className="w-full py-2 text-[10px] text-brand/60 hover:text-brand-strong/90 transition-colors cursor-pointer"
+                      className="w-full py-2 text-xs text-brand hover:text-brand-strong/90 transition-colors cursor-pointer"
                     >
                       Load more
                     </button>
@@ -372,8 +372,8 @@ export function ComposeEmojiPicker({ onInsert, onGifSelect, disabled, hideSticke
                 </div>
               )}
             </div>
-            <div className="px-2 py-1 border-t border-brand/10">
-              <p className="text-[8px] text-brand/20 text-center">Powered by KLIPY</p>
+            <div className="px-2 py-1 border-t border-border">
+              <p className="text-xs text-muted-foreground text-center">Powered by KLIPY</p>
             </div>
           </div>
         )}

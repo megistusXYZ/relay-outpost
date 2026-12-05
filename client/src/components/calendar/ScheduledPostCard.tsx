@@ -156,7 +156,7 @@ function ContentRenderer({ content, expanded }: { content: string; expanded: boo
         )}
         {linkParts.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-xs text-sky-400/70 bg-sky-500/10 rounded-full px-2 py-0.5">
+            <span className="inline-flex items-center gap-1 text-xs text-sky-400 bg-sky-500/10 rounded-full px-2 py-0.5">
               <LinkIcon className="w-2.5 h-2.5" />
               {linkParts.length} link{linkParts.length > 1 ? "s" : ""}
             </span>
@@ -339,7 +339,7 @@ export function ScheduledPostCard({ post, onCancel, onReschedule, onRetry }: Sch
             {post.status === "failed" && (
               <div className="flex items-center gap-2 mt-1.5">
                 {post.failureReason && (
-                  <div className="flex items-center gap-1.5 text-xs text-danger dark:text-red-400/70 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-xs text-danger dark:text-red-400 min-w-0 flex-1">
                     <AlertCircle className="w-3 h-3 flex-shrink-0" />
                     <span className="break-words truncate">{post.failureReason}</span>
                   </div>
