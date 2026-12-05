@@ -600,8 +600,10 @@ function AddFeedBody({
   // ── Search path (podcasts). ──
   const [searchMax, setSearchMax] = useState(20);
   useEffect(() => { setSearchMax(20); }, [debouncedQuery]);
-  const searchEnabled = piConfigured === true && !isUrlQuery;
-  const { feeds: searchPage, isFetching: searchFetching, searched: searchSearched } =
+  // Search does not need Podcast Index to be set up: the server asks a second
+  // directory when the first cannot answer (server/show-directory.ts).
+  const searchEnabled = !isUrlQuery;
+  const { feeds: searchPage, isFetching: searchFetching, searched: searchSearched, isError: searchFailed } =
     usePodcastSearch(debouncedQuery, searchMax, searchEnabled);
   const searchResults = useMemo(() => mergeDedupeById([], searchPage), [searchPage]);
   const searchHasMore = searchPage.length >= searchMax && searchMax < 40;
@@ -958,8 +960,8 @@ function AddFeedBody({
 
   const searchResultsBlock = (
     <div className="space-y-4">
-      {/* Podcasts (Podcast Index). */}
-      {piConfigured === true && (searchResults.length > 0 || searchFetching) && (
+      {/* Shows, from the directories the server asks. */}
+      {(searchResults.length > 0 || searchFetching) && (
         <div className="space-y-2">
           <div className="px-0.5">
             <span className={TILE_TITLE}>Podcasts</span>
@@ -1030,10 +1032,10 @@ function AddFeedBody({
       )}
 
       {/* Nothing matched. */}
-      {!searchFetching && filteredSuggested.length === 0 &&
-        (piConfigured !== true || (searchSearched && searchResults.length === 0)) && (
-        <div className="text-center py-6 space-y-1">
-          <p className="text-xs text-muted-foreground">No matches for &ldquo;{query.trim()}&rdquo;</p>
+      {!searchFetching && filteredSuggested.length === 0 && searchSearched && searchResults.length === 0 && (
+        <div className="text-center py-6 space-y-1" data-testid={searchFailed ? "show-search-unreached" : "show-search-none"}>
+          {/* "No matches" is a claim: only make it when a directory answered. */}
+          <p className="text-xs text-muted-foreground">{searchFailed ? "We couldn't search for shows just now." : <>No matches for &ldquo;{query.trim()}&rdquo;</>}</p>
           <p className="text-xs text-muted-foreground">Paste a site URL, or add it manually below.</p>
         </div>
       )}

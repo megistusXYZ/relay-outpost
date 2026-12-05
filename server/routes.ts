@@ -55,6 +55,7 @@ import { nip19 } from "nostr-tools";
 import { verifyNip98 } from "./nip98-auth";
 
 import { TTLCache } from "./ttl-cache";
+import { fromSecondDirectory, searchShows, secondDirectoryUrl } from "./show-directory";
 import { clusterNews, type NewsInput, type NewsCluster } from "@shared/news-corroboration";
 import { NEWS_SOURCES, NEWS_TOPICS } from "@shared/news-sources";
 import { briefFeed } from "@shared/rss-brief";
@@ -1210,9 +1211,7 @@ export async function registerRoutes(
     if (!query || query.length < 2) {
       return res.status(400).json({ error: "Query too short" });
     }
-    if (!process.env.PODCAST_INDEX_API_KEY || !process.env.PODCAST_INDEX_API_SECRET) {
-      return res.status(503).json({ error: "Podcast Index not configured" });
-    }
+    const configured = !!process.env.PODCAST_INDEX_API_KEY && !!process.env.PODCAST_INDEX_API_SECRET;
     // Client-overridable result count for "Load more" (default 20, hard cap 40).
     const rawMax = parseInt(String(req.query.max ?? ""), 10);
     const max = Number.isFinite(rawMax) ? Math.min(40, Math.max(1, rawMax)) : 20;
@@ -1221,12 +1220,21 @@ export async function registerRoutes(
     if (cached) return res.json(cached);
 
     try {
-      const result = await fetchSearchUpstream(query, max);
+      // Podcast Index first; a second public directory when it finds nothing,
+      // cannot be reached or is not set up (server/show-directory.ts).
+      const result = await searchShows({
+        first: configured ? async () => (await fetchSearchUpstream(query, max)).feeds : null,
+        second: async () => {
+          const response = await fetch(secondDirectoryUrl(query, max), { signal: AbortSignal.timeout(8000) });
+          if (!response.ok) throw new Error(`second directory HTTP ${response.status}`);
+          return fromSecondDirectory(await response.json());
+        },
+      });
       podcastIndexCache.set(cacheKey, result);
       return res.json(result);
     } catch (err: any) {
-      console.error("Podcast Index search error:", err.message);
-      return res.status(502).json({ error: "Podcast Index search failed" });
+      console.error("Show search error:", err.message);
+      return res.status(502).json({ error: "Show search failed" });
     }
   });
 
