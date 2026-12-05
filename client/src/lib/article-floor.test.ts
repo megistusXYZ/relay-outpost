@@ -104,8 +104,7 @@ describe("articleFloor — who gets into Latest and Trending", () => {
    * Engagement and follower counts come from Primal. When Primal can't be
    * reached they're simply missing, so every stranger would fail the earned-
    * signal bar and Latest would go blank: an empty screen claiming there's
-   * nothing to read. Discover met the same trap (discover-data.ts floorTeaser)
-   * and steps down to a lighter floor; so does this. The checks that don't
+   * nothing to read. So this steps down to a lighter floor. The checks that don't
    * lean on Primal still apply.
    */
   it("steps down to the profile, flag and pace checks when engagement and follower counts can't be fetched", () => {
