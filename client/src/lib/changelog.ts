@@ -40,6 +40,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.24.0",
+    date: "2026-12-05",
+    title: "Today's edition",
+    changes: [
+      { type: "new", text: "Discover is now a daily edition: one page from your people, your sources and your communities, and it ends." },
+      { type: "new", text: "Every row on Discover opens the thing itself: the story, the episode, the post or the community." },
+      { type: "new", text: "Choose which sections you see from the button beside the title. Your choice stays on this device." },
+      { type: "improved", text: "The installed app now works the same as the app in your browser." },
+      { type: "improved", text: "Calendar, marketplace, badges and News: text is larger and easier to read." },
+    ],
+  },
+  {
     version: "1.23.0",
     date: "2026-11-24",
     title: "Your people first",
