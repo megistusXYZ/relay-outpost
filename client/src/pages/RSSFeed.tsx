@@ -9,7 +9,7 @@ import type { Event as NostrEvent } from "nostr-tools";
 import { createPortal } from "react-dom";
 import DOMPurify from "dompurify";
 import { sanitizeFeedHtml } from "@/lib/feed-html";
-import { useQuery, useQueries } from "@tanstack/react-query";
+import { useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageTabs } from "@/components/PageTabs";
@@ -2223,10 +2223,31 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
   // Handled once per param value, when the merged list has loaded enough to
   // resolve the id; the param is then stripped so back/refresh don't re-open.
   const itemParamHandledRef = useRef<string>("");
+  const queryClient = useQueryClient();
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const itemParam = params.get("item");
     if (!itemParam || itemParam === itemParamHandledRef.current) return;
+    // ?feed=<show>&item=<id>: one episode of one show. Shows are only loaded
+    // while Listen is open, so the merged map below never holds an episode;
+    // ask that show for it. The ?feed= effect has already opened the show, so
+    // an episode that is gone leaves the reader on its show, not a blank.
+    const showParam = params.get("feed");
+    if (showParam) {
+      itemParamHandledRef.current = itemParam;
+      queryClient
+        .fetchQuery({ queryKey: ["/api/rss", showParam], queryFn: () => fetchRssFeed(showParam), staleTime: 10 * 60 * 1000 })
+        .then((data) => {
+          const hit = data.items?.find((it) => rssItemId(it) === itemParam);
+          if (hit) handleOpenReader(hit);
+        })
+        .catch(() => { /* the show's own page reports that it couldn't be reached */ });
+      try {
+        params.delete("item");
+        window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+      } catch {}
+      return;
+    }
     // A persisted single-feed pick would leave the merged map empty (the
     // article can live in ANY saved feed) — force the All-feeds thread first.
     if (activeFeedUrl !== "") {
@@ -2247,7 +2268,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
     // OrbitMenu news card now points here instead of the search-embedded copy,
     // and window.location.search alone is read-once. Same dependency the
     // ?discuss= effect below has always carried.
-  }, [mergedItemById, handleOpenReader, activeFeedUrl, discussSearch]);
+  }, [mergedItemById, handleOpenReader, activeFeedUrl, discussSearch, queryClient]);
 
   // ?discuss=<anchor> deep-link (the Discuss-share funnel + reply-alert links):
   // open the link's Discussion tab directly. The param is validated (decode →

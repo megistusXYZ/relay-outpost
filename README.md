@@ -255,7 +255,7 @@ Relay Outpost implements a full X/Twitter-style DM experience built entirely on 
 - **Unified BTC Badge** — header badge showing BTC price or wallet balance with market stats, sparkline, mempool fees, and sats converter
 
 ### Search & Discovery
-- **Discover Bento** — a live-tile landing: news front page with trending corroboration, images wall, live streams with host facepiles, articles, events, and communities — every tile shows real content or honestly says it couldn't ask
+- **Discover, a daily edition** — one finite page built from your own people, sources and communities, and it ends: a lead story, posts from people you follow, your news and newest episode, what is new in your communities, and (with the wider network on) a few posts your network vouches for. Every row opens the thing itself, and every section shows real content or honestly says it couldn't ask
 - **Multi-Tab Search** — People, Posts, Hashtags, Live, RSS, and Vouches tabs with per-tab search
 - **Brainstorm Search Integration** — profile search powered by Brainstorm's MeiliSearch index of 2.7M+ Nostr profiles with WoT rank data
 - **WoT-Grouped Results** — non-followed profiles grouped by trust tier (Highly Trusted, Trusted, Neutral, Low Trust)
