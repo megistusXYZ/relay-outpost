@@ -131,7 +131,7 @@ export function VouchComposer({
         </DialogHeader>
 
         <div className="space-y-4">
-          <p className="text-xs text-muted-foreground/70">
+          <p className="text-xs text-muted-foreground">
             This publishes a public trust review to the network. Others will see it
             in {subjectName}'s Trust Reviews.
           </p>
@@ -151,7 +151,7 @@ export function VouchComposer({
                     className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 min-h-[44px] text-sm font-medium transition-colors border ${
                       selected
                         ? "bg-emerald-500/15 border-emerald-500/30 text-foreground"
-                        : "bg-white/[0.02] border-transparent text-foreground/70 hover:bg-white/[0.04]"
+                        : "bg-white/[0.02] border-transparent text-foreground hover:bg-white/[0.04]"
                     }`}
                     data-testid={`vouch-type-${value}`}
                   >
@@ -161,7 +161,7 @@ export function VouchComposer({
                 );
               })}
             </div>
-            <p className="text-[11px] text-muted-foreground/60 leading-snug">{activeHelper}</p>
+            <p className="text-xs text-muted-foreground leading-snug">{activeHelper}</p>
           </div>
 
           {/* Review text */}
@@ -177,14 +177,14 @@ export function VouchComposer({
               aria-label="Vouch review text"
             />
             <div className="flex justify-end mt-1">
-              <span className="text-[10px] text-muted-foreground/50">
+              <span className="text-xs text-muted-foreground">
                 {text.length}/{MAX_LEN}
               </span>
             </div>
           </div>
 
           {error && (
-            <p className="text-xs text-danger dark:text-red-400/90" role="alert">
+            <p className="text-xs text-danger dark:text-red-400" role="alert">
               {error}
             </p>
           )}

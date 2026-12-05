@@ -40,7 +40,7 @@ const PRESETS: { key: RelayPreset; label: string; icon: React.ReactNode; activeC
   {
     key: "private", label: "Private Only", icon: <Lock className="w-3.5 h-3.5" />,
     activeClasses: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 shadow-[0_0_12px_-3px_rgba(245,158,11,0.25)]",
-    checkBg: "bg-amber-500/20", checkIcon: "text-amber-800", iconActive: "text-amber-600 dark:text-amber-400",
+    checkBg: "bg-amber-500/20", checkIcon: "text-amber-800", iconActive: "text-warning",
   },
   {
     key: "public", label: "Public Only", icon: <Globe className="w-3.5 h-3.5" />,

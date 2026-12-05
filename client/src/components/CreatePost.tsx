@@ -41,10 +41,10 @@ import { Calendar, Clock } from "lucide-react";
 
 function getRelayModeStyle(preset: string): { text: string; icon: string; dot: string } {
   switch (preset) {
-    case "private": return { text: "text-warning", icon: "text-amber-500/70", dot: "bg-amber-400" };
-    case "public": return { text: "text-success", icon: "text-success dark:text-green-500/70", dot: "bg-green-400" };
-    case "all": return { text: "text-brand", icon: "text-brand/70", dot: "bg-brand" };
-    default: return { text: "text-muted-foreground", icon: "text-muted-foreground/50", dot: "bg-muted-foreground/40" };
+    case "private": return { text: "text-warning", icon: "text-amber-500", dot: "bg-amber-400" };
+    case "public": return { text: "text-success", icon: "text-success dark:text-green-500", dot: "bg-green-400" };
+    case "all": return { text: "text-brand", icon: "text-brand", dot: "bg-brand" };
+    default: return { text: "text-muted-foreground", icon: "text-muted-foreground", dot: "bg-muted-foreground/40" };
   }
 }
 
@@ -1193,7 +1193,7 @@ export function CreatePostFAB() {
 
                 {willBeProtected && (
                   <span
-                    className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 shrink-0"
+                    className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 shrink-0"
                     title="This post will be tagged protected (NIP-70). It will only be sent to the selected relay(s) and other clients shouldn't rebroadcast it."
                     data-testid="hint-will-be-protected"
                   >
@@ -1207,7 +1207,7 @@ export function CreatePostFAB() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`shrink-0 h-9 w-9 p-0 ${showSchedule ? "text-brand" : "text-muted-foreground/40 hover:text-foreground"}`}
+                  className={`shrink-0 h-9 w-9 p-0 ${showSchedule ? "text-brand" : "text-muted-foreground hover:text-foreground"}`}
                   onClick={() => setShowSchedule(!showSchedule)}
                   title="Schedule for later"
                   data-testid="button-toggle-schedule"
@@ -1295,19 +1295,19 @@ export function CreatePostFAB() {
                           key={p.label}
                           type="button"
                           onClick={() => setScheduleDateTime(p.value())}
-                          className="shrink-0 px-2 py-1 rounded-md text-[10px] bg-accent text-brand hover:bg-accent/70 dark:bg-brand/10 dark:hover:bg-brand/20 transition-colors"
+                          className="shrink-0 px-2 py-1 rounded-md text-xs bg-accent text-brand hover:bg-accent/70 dark:bg-brand/10 dark:hover:bg-brand/20 transition-colors"
                         >
                           {p.label}
                         </button>
                       ))}
-                      <span className="shrink-0 text-[9px] text-muted-foreground/40 pl-1">{tzAbbr}{tzAbbr !== utcLabel ? ` · ${utcLabel}` : ""}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground pl-1">{tzAbbr}{tzAbbr !== utcLabel ? ` · ${utcLabel}` : ""}</span>
                     </div>
                     <div className="flex items-center gap-2 p-2 rounded-lg bg-accent/50 border border-border dark:bg-brand/5 dark:border-brand/15">
                       <Clock className="w-3.5 h-3.5 text-brand shrink-0" />
                       {friendlyTime ? (
                         <span className="flex-1 text-xs text-foreground truncate">{friendlyTime}</span>
                       ) : (
-                        <span className="flex-1 text-xs text-muted-foreground/50">Pick a time above or choose custom</span>
+                        <span className="flex-1 text-xs text-muted-foreground">Pick a time above or choose custom</span>
                       )}
                       <div className="shrink-0 relative">
                         <input
@@ -1315,13 +1315,13 @@ export function CreatePostFAB() {
                           value={scheduleDateTime}
                           onChange={(e) => setScheduleDateTime(e.target.value)}
                           min={new Date(Date.now() + 5 * 60000).toISOString().slice(0, 16)}
-                          className="w-[5.5rem] text-[10px] bg-transparent border-none outline-none text-brand/70 cursor-pointer [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-60 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                          className="w-[5.5rem] text-xs bg-transparent border-none outline-none text-brand cursor-pointer [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-60 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                           title="Pick custom date & time"
                           data-testid="input-schedule-datetime"
                         />
                       </div>
                       <button
-                        className="text-muted-foreground/40 hover:text-foreground shrink-0"
+                        className="text-muted-foreground hover:text-foreground shrink-0"
                         onClick={() => { setShowSchedule(false); setScheduleDateTime(""); }}
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1333,7 +1333,7 @@ export function CreatePostFAB() {
                         <button
                           type="button"
                           onClick={() => chooseBackend("server")}
-                          className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${scheduleBackend === "server" ? "bg-accent text-accent-foreground border-brand/20 dark:bg-brand/15 dark:border-brand/40 dark:text-brand" : "border-border/30 text-muted-foreground/60 hover:text-foreground"}`}
+                          className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${scheduleBackend === "server" ? "bg-accent text-accent-foreground border-brand/20 dark:bg-brand/15 dark:border-brand/40 dark:text-brand" : "border-border/30 text-muted-foreground hover:text-foreground"}`}
                           data-testid="button-schedule-backend-server"
                           title="Reliable — publishes even when the app is closed. Your scheduled post is stored on the server (operator-readable) until it publishes."
                         >
@@ -1342,7 +1342,7 @@ export function CreatePostFAB() {
                         <button
                           type="button"
                           onClick={() => chooseBackend("device")}
-                          className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${scheduleBackend === "device" ? "bg-emerald-500/15 border-emerald-500/40 text-success dark:text-emerald-300" : "border-border/30 text-muted-foreground/60 hover:text-foreground"}`}
+                          className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${scheduleBackend === "device" ? "bg-emerald-500/15 border-emerald-500/40 text-success dark:text-emerald-300" : "border-border/30 text-muted-foreground hover:text-foreground"}`}
                           data-testid="button-schedule-backend-device"
                           title="Private — stays on this device and publishes when due, only while the app is open."
                         >
@@ -1351,10 +1351,10 @@ export function CreatePostFAB() {
                       </div>
                     )}
                     {!editingPost && scheduleBackend === "device" && (
-                      <p className="text-[8px] text-success dark:text-emerald-400/60 pl-1">Publishes from this device when the app is open — nothing is sent to a server.</p>
+                      <p className="text-xs text-success dark:text-emerald-400 pl-1">Publishes from this device when the app is open — nothing is sent to a server.</p>
                     )}
                     {utcTime && (
-                      <p className="text-[8px] text-muted-foreground/40 pl-6">{utcTime}</p>
+                      <p className="text-xs text-muted-foreground pl-6">{utcTime}</p>
                     )}
                   </div>
                 );
@@ -1362,7 +1362,7 @@ export function CreatePostFAB() {
 
               {isUploading && (
                 <div className="px-4 pb-1.5 -mt-1">
-                  <span className="text-[11px] text-brand/60 flex items-center gap-1.5" data-testid="text-uploading">
+                  <span className="text-xs text-brand flex items-center gap-1.5" data-testid="text-uploading">
                     <RelayOutpostInlineLoader className="w-3 h-3" />
                     {uploadStatus}
                   </span>
@@ -1376,13 +1376,13 @@ export function CreatePostFAB() {
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                   Photo privacy is on
                 </div>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   Images are scrubbed before leaving your device. GPS, device info, timestamps, and camera data are stripped automatically.
                 </p>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   Audio files (MP3, WAV, FLAC) are scrubbed of ID3 tags, recording metadata, and embedded info before upload.
                 </p>
-                <p className="text-[11px] leading-relaxed text-muted-foreground/60">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   Phone videos (MP4, MOV) have their location and device data removed before upload. Other video formats can't be cleaned here; strip them first with a free tool like{" "}
                   <a href="https://handbrake.fr" target="_blank" rel="noopener noreferrer" className="text-success dark:text-green-400 underline underline-offset-2 hover:text-green-500">HandBrake</a>.
                 </p>
@@ -1391,12 +1391,12 @@ export function CreatePostFAB() {
 
             {pendingDraft && (
               <div className="relative z-20 mx-3 mt-1 rounded-lg bg-amber-500/[0.08] border border-amber-500/20 p-3 space-y-2" data-testid="container-draft-confirm">
-                <p className="text-[12px] text-amber-200/80">You have unsaved content. Replace it with this draft?</p>
+                <p className="text-[12px] text-amber-200">You have unsaved content. Replace it with this draft?</p>
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-7 text-[11px] text-amber-800 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-500/10"
+                    className="h-7 text-xs text-amber-800 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-500/10"
                     onClick={() => {
                       handleSaveDraft();
                       applyDraft(pendingDraft);
@@ -1408,7 +1408,7 @@ export function CreatePostFAB() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-7 text-[11px] text-foreground/60 hover:text-foreground"
+                    className="h-7 text-xs text-foreground hover:text-foreground"
                     onClick={() => { applyDraft(pendingDraft); setPendingDraft(null); }}
                   >
                     Discard & restore
@@ -1416,7 +1416,7 @@ export function CreatePostFAB() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-7 text-[11px] text-muted-foreground/40 hover:text-muted-foreground"
+                    className="h-7 text-xs text-muted-foreground hover:text-muted-foreground"
                     onClick={() => setPendingDraft(null)}
                   >
                     Cancel
@@ -1428,14 +1428,14 @@ export function CreatePostFAB() {
             {showDrafts && (
               <div className="relative z-10 mx-3 sm:mx-3 mt-1 rounded-lg bg-accent/40 border border-border dark:bg-brand/[0.04] dark:border-brand/15 overflow-hidden" data-testid="container-drafts-panel">
                 <div className="flex items-center justify-between px-3 py-2 border-b border-border dark:border-brand/10">
-                  <span className="text-[12px] font-medium text-brand/80">Saved drafts</span>
+                  <span className="text-[12px] font-medium text-brand">Saved drafts</span>
                   <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground/40 hover:text-muted-foreground" onClick={() => setShowDrafts(false)} aria-label="Close drafts" title="Close drafts">
                     <X className="w-3 h-3" />
                   </Button>
                 </div>
                 <div className="max-h-[200px] overflow-y-auto divide-y divide-border/20">
                   {getDrafts().length === 0 ? (
-                    <div className="px-3 py-4 text-center text-[11px] text-muted-foreground/50">No drafts saved</div>
+                    <div className="px-3 py-4 text-center text-xs text-muted-foreground">No drafts saved</div>
                   ) : (
                     getDrafts().map((draft) => {
                       const preview = getDraftPreview(draft);
@@ -1448,9 +1448,9 @@ export function CreatePostFAB() {
                           className={`flex items-start gap-2.5 px-3 py-2.5 hover:bg-accent/40 dark:hover:bg-white/[0.02] transition-colors group ${isActive ? "bg-accent dark:bg-brand/[0.06]" : ""}`}
                         >
                           <div className="flex-1 min-w-0 cursor-pointer" onClick={() => handleRestoreDraft(draft)}>
-                            <p className="text-[12px] text-foreground/80 truncate leading-snug">{preview}</p>
+                            <p className="text-[12px] text-foreground truncate leading-snug">{preview}</p>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-[10px] text-muted-foreground/40">{age}</span>
+                              <span className="text-xs text-muted-foreground">{age}</span>
                               {draft.relayLabel && (
                                 <span className={`text-xs ${ms.text} flex items-center gap-1`}>
                                   <span className={`w-1.5 h-1.5 rounded-full ${ms.dot}`} />
@@ -1458,13 +1458,13 @@ export function CreatePostFAB() {
                                 </span>
                               )}
                               {draft.mediaAttachments.length > 0 && (
-                                <span className="text-[10px] text-muted-foreground/40 flex items-center gap-0.5">
+                                <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                                   <Image className="w-2.5 h-2.5" />
                                   {draft.mediaAttachments.length}
                                 </span>
                               )}
                               {draft.audioAttachment && (
-                                <span className="text-[10px] text-muted-foreground/40 flex items-center gap-0.5">
+                                <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                                   <Music className="w-2.5 h-2.5" />
                                 </span>
                               )}
@@ -1514,11 +1514,11 @@ export function CreatePostFAB() {
                       value={audioAttachment.title}
                       onChange={(e) => setAudioAttachment(prev => prev ? { ...prev, title: e.target.value } : prev)}
                       placeholder="Track title"
-                      className="w-full bg-transparent border-0 outline-none text-sm font-medium text-foreground/80 placeholder:text-muted-foreground/40 p-0"
+                      className="w-full bg-transparent border-0 outline-none text-sm font-medium text-foreground placeholder:text-muted-foreground/40 p-0"
                       style={{ fontSize: 16 }}
                       data-testid="input-audio-title"
                     />
-                    <p className="text-[10px] text-muted-foreground/50 truncate mt-0.5">{audioAttachment.fileName}</p>
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">{audioAttachment.fileName}</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {audioAttachment.metadataStripped && (
@@ -1585,17 +1585,17 @@ export function CreatePostFAB() {
                         type="button"
                         onClick={() => setPostAsPicture((v) => !v)}
                         aria-pressed={isPictureMode}
-                        className={`flex items-center gap-1.5 px-3 h-9 rounded-full border text-[11px] font-medium transition-colors ${
+                        className={`flex items-center gap-1.5 px-3 h-9 rounded-full border text-xs font-medium transition-colors ${
                           isPictureMode
                             ? "bg-accent text-brand border-brand/40 dark:bg-brand/15 dark:border-brand/40"
-                            : "border-border/40 text-muted-foreground/70 hover:text-foreground hover:border-border"
+                            : "border-border/40 text-muted-foreground hover:text-foreground hover:border-border"
                         }`}
                         title="Publish as a picture-first post (NIP-68)"
                         data-testid="button-toggle-picture-post"
                       >
                         <Images className="w-3.5 h-3.5" />
                         Post as picture
-                        {isPictureMode && <span className="text-[12px] opacity-70 font-medium">on</span>}
+                        {isPictureMode && <span className="text-[12px] font-medium">on</span>}
                       </button>
                       {isPictureMode && (
                         <div className="rounded-lg border border-border dark:border-brand/20 bg-accent/40 dark:bg-brand/[0.03] p-2.5 space-y-1.5">
@@ -1604,12 +1604,12 @@ export function CreatePostFAB() {
                             value={pictureTitle}
                             onChange={(e) => setPictureTitle(e.target.value)}
                             placeholder="Title (optional)"
-                            className="w-full bg-transparent border-0 outline-none text-sm font-medium text-foreground/80 placeholder:text-muted-foreground/40 p-0"
+                            className="w-full bg-transparent border-0 outline-none text-sm font-medium text-foreground placeholder:text-muted-foreground/40 p-0"
                             style={{ fontSize: 16 }}
                             maxLength={120}
                             data-testid="input-picture-title"
                           />
-                          <p className="text-[10px] leading-relaxed text-muted-foreground/60">
+                          <p className="text-xs leading-relaxed text-muted-foreground">
                             Publishes as a picture post (kind 20) — native in photo apps like Olas and Amethyst. Text-only clients may not show it.
                           </p>
                         </div>
@@ -1665,11 +1665,11 @@ export function CreatePostFAB() {
                     <div className="mt-3 space-y-2 rounded-lg border border-border dark:border-brand/20 bg-accent/40 dark:bg-brand/[0.03] p-3" data-testid="container-poll-options">
                       <div className="flex items-center gap-1.5 mb-2">
                         <BarChart3 className="w-3.5 h-3.5 text-brand/60" />
-                        <span className="text-[12px] font-medium text-brand/80">Poll options</span>
+                        <span className="text-[12px] font-medium text-brand">Poll options</span>
                       </div>
                       {pollOptions.map((opt, i) => (
                         <div key={i} className="flex items-center gap-2">
-                          <span className="text-[11px] text-muted-foreground/40 w-4 text-center shrink-0">{i + 1}</span>
+                          <span className="text-xs text-muted-foreground w-4 text-center shrink-0">{i + 1}</span>
                           <input
                             type="text"
                             value={opt}
@@ -1702,7 +1702,7 @@ export function CreatePostFAB() {
                         <button
                           type="button"
                           onClick={() => setPollOptions(prev => [...prev, ""])}
-                          className="flex items-center gap-1.5 text-[11px] text-brand/60 hover:text-brand transition-colors py-1"
+                          className="flex items-center gap-1.5 text-xs text-brand hover:text-brand transition-colors py-1"
                           data-testid="button-add-poll-option"
                         >
                           <Plus className="w-3 h-3" />
@@ -1710,11 +1710,11 @@ export function CreatePostFAB() {
                         </button>
                       )}
                       <div className="flex items-center gap-2 pt-1 border-t border-border/15 mt-2">
-                        <span className="text-[11px] text-muted-foreground/50">Closes:</span>
+                        <span className="text-xs text-muted-foreground">Closes:</span>
                         <select
                           value={pollExpiration}
                           onChange={(e) => setPollExpiration(e.target.value)}
-                          className="bg-transparent border border-border/30 rounded-md px-2 py-1 text-xs text-foreground/70 outline-none focus:border-brand/40 cursor-pointer"
+                          className="bg-transparent border border-border/30 rounded-md px-2 py-1 text-xs text-foreground outline-none focus:border-brand/40 cursor-pointer"
                           data-testid="select-poll-expiration"
                         >
                           <option value="1h">1 hour</option>

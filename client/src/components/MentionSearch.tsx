@@ -176,21 +176,21 @@ export function MentionSearch({ query, visible, onSelect, onClose, position = "a
       ref={containerRef}
       className={`${
         position === "static"
-          ? "relative z-[60] max-h-[240px] overflow-y-auto rounded-lg border border-white/10 bg-[#1a1625]/95 backdrop-blur-xl shadow-xl"
-          : `absolute left-0 right-0 z-[60] max-h-[240px] overflow-y-auto rounded-lg border border-white/10 bg-[#1a1625]/95 backdrop-blur-xl shadow-xl ${
+          ? "relative z-[60] max-h-[240px] overflow-y-auto rounded-lg border border-border bg-popover text-popover-foreground shadow-xl"
+          : `absolute left-0 right-0 z-[60] max-h-[240px] overflow-y-auto rounded-lg border border-border bg-popover text-popover-foreground shadow-xl ${
               position === "above" ? "bottom-full mb-1" : "top-full mt-1"
             }`
       }`}
       data-testid="container-mention-search"
     >
       {results.length === 0 && !isSearching && query.length > 0 && (
-        <div className="px-3 py-3 text-xs text-white/30 text-center" data-testid="text-mention-no-results">
+        <div className="px-3 py-3 text-xs text-muted-foreground text-center" data-testid="text-mention-no-results">
           No users found for "{query}"
         </div>
       )}
 
       {results.length === 0 && isSearching && (
-        <div className="px-3 py-3 flex items-center justify-center gap-2 text-xs text-white/40">
+        <div className="px-3 py-3 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <RelayOutpostInlineLoader className="w-3 h-3" />
           Searching...
         </div>
@@ -202,8 +202,8 @@ export function MentionSearch({ query, visible, onSelect, onClose, position = "a
           type="button"
           className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors cursor-pointer ${
             idx === selectedIndex
-              ? "bg-brand/20 text-white"
-              : "text-white/80 hover:bg-white/[0.06]"
+              ? "bg-muted text-foreground"
+              : "text-foreground hover:bg-muted/60"
           }`}
           onMouseDown={(e) => {
             e.preventDefault();
@@ -212,7 +212,7 @@ export function MentionSearch({ query, visible, onSelect, onClose, position = "a
           onMouseEnter={() => setSelectedIndex(idx)}
           data-testid={`button-mention-result-${idx}`}
         >
-          <Avatar className="w-7 h-7 border border-white/10 shrink-0">
+          <Avatar className="w-7 h-7 border border-border shrink-0">
             <AvatarImage src={result.avatarUrl} alt={result.displayName} />
             <AvatarFallback className="bg-foreground/[0.08] text-foreground/80 text-[10px]">
               {result.displayName.slice(0, 2).toUpperCase()}
@@ -221,22 +221,22 @@ export function MentionSearch({ query, visible, onSelect, onClose, position = "a
           <div className="flex-1 min-w-0">
             <div className="text-sm font-medium truncate">{result.displayName}</div>
             {result.nip05 && (
-              <div className="text-[11px] text-brand/60 truncate">{result.nip05}</div>
+              <div className="text-xs text-muted-foreground truncate">{result.nip05}</div>
             )}
           </div>
-          <AtSign className="w-3 h-3 text-white/20 shrink-0" />
+          <AtSign className="w-3 h-3 text-muted-foreground shrink-0" aria-hidden="true" />
         </button>
       ))}
 
       {isSearching && results.length > 0 && (
-        <div className="px-3 py-1.5 flex items-center gap-1.5 text-[10px] text-white/25 border-t border-white/5">
+        <div className="px-3 py-1.5 flex items-center gap-1.5 text-xs text-muted-foreground border-t border-border">
           <RelayOutpostInlineLoader className="w-2.5 h-2.5" />
           Searching more...
         </div>
       )}
 
       {results.length > 0 && (
-        <div className="px-3 py-1 text-[10px] text-white/15 border-t border-white/5 hidden md:block">
+        <div className="px-3 py-1 text-xs text-muted-foreground border-t border-border hidden md:block">
           <span className="mr-2">↑↓ navigate</span>
           <span className="mr-2">↵ select</span>
           <span>esc dismiss</span>
