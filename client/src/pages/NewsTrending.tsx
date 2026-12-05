@@ -43,7 +43,7 @@ function proxied(url: string): string {
 function CorroborationBadge({ count, className = "" }: { count: number; className?: string }) {
   if (count < 2) return null;
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-medium text-brand/80 ${className}`} data-testid="corroboration-badge">
+    <span className={`inline-flex items-center gap-1 text-xs font-medium text-brand/80 ${className}`} data-testid="corroboration-badge">
       <Users className="w-3 h-3" />
       {count} outlets
     </span>
@@ -54,7 +54,7 @@ function CorroborationBadge({ count, className = "" }: { count: number; classNam
 function NetworkBadge({ network, className = "" }: { network: NetworkSignal | null; className?: string }) {
   if (!network || network.count < 1) return null;
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-medium text-primary ${className}`} data-testid="network-badge">
+    <span className={`inline-flex items-center gap-1 text-xs font-medium text-primary ${className}`} data-testid="network-badge">
       <Sparkles className="w-3 h-3" />
       {network.count} you follow shared
     </span>
@@ -219,7 +219,7 @@ export function NewsTrending({ embedded = false }: { embedded?: boolean }) {
             )}
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium leading-snug line-clamp-2">{s.title}</span>
-              <span className="mt-1 flex items-center gap-1.5 flex-wrap text-[11px] text-muted-foreground">
+              <span className="mt-1 flex items-center gap-1.5 flex-wrap text-xs text-muted-foreground">
                 <span>{s.source}</span>
                 {timeAgo(s.pubDate) && <span>· {timeAgo(s.pubDate)}</span>}
                 <CorroborationBadge count={s.outletCount} className="ml-0.5" />

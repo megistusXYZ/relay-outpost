@@ -516,7 +516,7 @@ function ShareToNostrDialog({ item, onClose, feedTitle, feedImage }: { item: RSS
                 <Headphones className="w-3 h-3 text-foreground/60 flex-shrink-0" />
                 <p className="text-[13px] text-muted-foreground font-medium">Podcast episode</p>
               </div>
-              <p className="text-sm font-medium text-foreground/90 line-clamp-2 break-words leading-snug">{item.title}</p>
+              <p className="text-sm font-medium text-foreground line-clamp-2 break-words leading-snug">{item.title}</p>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 {feedTitle && (
                   <span className="text-[12px] text-muted-foreground">{feedTitle}</span>
@@ -545,7 +545,7 @@ function ShareToNostrDialog({ item, onClose, feedTitle, feedImage }: { item: RSS
         ) : (
           <>
             <p className="text-[13px] text-muted-foreground mb-1.5 font-medium">Sharing article</p>
-            <p className="text-sm font-medium text-foreground/90 line-clamp-2 break-words">{item.title}</p>
+            <p className="text-sm font-medium text-foreground line-clamp-2 break-words">{item.title}</p>
             {feedTitle && (
               <p className="text-[12px] text-muted-foreground mt-1">{feedTitle}</p>
             )}
@@ -616,18 +616,18 @@ function HNCommentThread({ comment, depth = 0, isMobile = false }: { comment: HN
     <div className={`${indent} min-w-0`} data-testid={`hn-comment-${comment.id}`}>
       <div className="py-2.5">
         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-          <span className="text-xs font-semibold text-foreground/80" data-testid={`text-hn-author-${comment.id}`}>{comment.by}</span>
+          <span className="text-xs font-semibold text-foreground" data-testid={`text-hn-author-${comment.id}`}>{comment.by}</span>
           <span className="text-[12px] text-muted-foreground">{timeAgo}</span>
         </div>
         <div
-          className="text-[14px] text-foreground/75 leading-relaxed break-words [&_a]:text-foreground/90 [&_a]:underline [&_a]:underline-offset-2 [&_a]:break-all [&_p]:mb-2 [&_p]:break-words [&_pre]:bg-muted/30 [&_pre]:p-2 [&_pre]:rounded [&_pre]:text-[11px] [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_code]:text-[11px] [&_code]:break-all"
+          className="text-[14px] text-foreground leading-relaxed break-words [&_a]:text-foreground/90 [&_a]:underline [&_a]:underline-offset-2 [&_a]:break-all [&_p]:mb-2 [&_p]:break-words [&_pre]:bg-muted/30 [&_pre]:p-2 [&_pre]:rounded [&_pre]:text-xs [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_code]:text-xs [&_code]:break-all"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment.text, { ALLOWED_TAGS: ['a', 'p', 'i', 'b', 'em', 'strong', 'code', 'pre', 'br'], ALLOWED_ATTR: ['href', 'rel'] }) }}
           data-testid={`text-hn-comment-body-${comment.id}`}
         />
         {comment.replies && comment.replies.length > 0 && (
           <button
             onClick={() => setExpanded(!expanded)}
-            className="flex items-center gap-1 mt-1.5 text-[12px] text-muted-foreground/80 font-medium"
+            className="flex items-center gap-1 mt-1.5 text-[12px] text-muted-foreground font-medium"
             data-testid={`button-toggle-replies-${comment.id}`}
           >
             {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -673,7 +673,7 @@ function NostrCommentRow({ comment }: { comment: NostrEvent }) {
           </Avatar>
         </Link>
         <Link href={`/profile/${npub}`}>
-          <span className="text-xs font-semibold text-foreground/80 truncate cursor-pointer hover:underline" data-testid={`text-nostr-author-${comment.id}`}>
+          <span className="text-xs font-semibold text-foreground truncate cursor-pointer hover:underline" data-testid={`text-nostr-author-${comment.id}`}>
             {name}
           </span>
         </Link>
@@ -685,7 +685,7 @@ function NostrCommentRow({ comment }: { comment: NostrEvent }) {
       {/* Rich body — same shared renderer the feed uses: nostr: refs become
           clickable profiles, #hashtags become searchable, links/media embed.
           `compact` keeps it at the dense comment-row text size. */}
-      <div className="text-[14px] text-foreground/75 leading-relaxed break-words" data-testid={`text-nostr-comment-body-${comment.id}`}>
+      <div className="text-[14px] text-foreground leading-relaxed break-words" data-testid={`text-nostr-comment-body-${comment.id}`}>
         <OutpostContentRenderer event={comment} compact />
       </div>
     </div>
@@ -866,7 +866,7 @@ function NostrDiscussion({ url, isMobile, onCountChange }: { url: string; isMobi
           value={text}
           onChange={handleTextChange}
           placeholder="Share your take on this…"
-          className="w-full rounded-xl px-3.5 py-3 bg-muted/40 border border-input text-sm text-foreground/90 placeholder:text-muted-foreground/50 resize-none min-h-[76px] focus-visible:ring-0 focus-visible:border-primary focus-visible:bg-muted/50 transition-colors"
+          className="w-full rounded-xl px-3.5 py-3 bg-muted/40 border border-input text-sm text-foreground placeholder:text-muted-foreground/50 resize-none min-h-[76px] focus-visible:ring-0 focus-visible:border-primary focus-visible:bg-muted/50 transition-colors"
           data-testid="input-nostr-comment"
         />
         <div className="flex items-center justify-between gap-2 mt-2 flex-wrap">
@@ -921,7 +921,7 @@ function NostrDiscussion({ url, isMobile, onCountChange }: { url: string; isMobi
           ))}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground/70 py-4" data-testid="text-nostr-empty">
+        <p className="text-xs text-muted-foreground py-4" data-testid="text-nostr-empty">
           No comments yet — be the first to discuss this link.
         </p>
       )}
@@ -930,7 +930,7 @@ function NostrDiscussion({ url, isMobile, onCountChange }: { url: string; isMobi
         <div className="mt-3">
           <button
             onClick={() => setShowFiltered((v) => !v)}
-            className="flex items-center gap-1 text-[12px] text-muted-foreground/80 font-medium"
+            className="flex items-center gap-1 text-[12px] text-muted-foreground font-medium"
             data-testid="button-nostr-show-filtered"
           >
             {showFiltered ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -1335,7 +1335,7 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
                   <SkipForward className="w-3 h-3" />
                 </Button>
                 <button
-                  className="h-7 px-1.5 text-[12px] font-semibold tabular-nums text-foreground/70 hover:text-foreground transition-colors rounded"
+                  className="h-7 px-1.5 text-[12px] font-semibold tabular-nums text-foreground hover:text-foreground transition-colors rounded"
                   onClick={() => {
                     const rates = [1, 1.25, 1.5, 1.75, 2];
                     const idx = rates.indexOf(tts.rate);
@@ -1438,7 +1438,7 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
                   : (<><Play className="w-5 h-5" /> Play episode</>)}
               </Button>
               {podcastTrack.description && (
-                <p className="text-sm text-foreground/70 max-w-md leading-relaxed text-left">
+                <p className="text-sm text-foreground max-w-md leading-relaxed text-left">
                   {stripHtml(podcastTrack.description).slice(0, 500)}
                 </p>
               )}
@@ -1446,7 +1446,7 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-muted-foreground/70 underline underline-offset-2"
+                className="text-xs text-muted-foreground underline underline-offset-2"
                 data-testid="link-episode-page"
               >
                 Open the episode page
@@ -1486,20 +1486,20 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
                         />
                       )}
                       <div
-                        className="text-[15px] text-foreground/85 leading-relaxed mb-4 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 [&_a]:break-words"
+                        className="text-[15px] text-foreground leading-relaxed mb-4 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 [&_a]:break-words"
                         onClick={handleEmbedClick}
                         onKeyDown={handleEmbedKeyDown}
                         dangerouslySetInnerHTML={{ __html: enrichedDescriptionHtml }}
                       />
                       <div className="border-t border-border/30 pt-4 flex flex-col items-center gap-2">
-                        <p className="text-xs text-muted-foreground/70">Full article available on the original site</p>
+                        <p className="text-xs text-muted-foreground">Full article available on the original site</p>
                       </div>
                     </div>
                   ) : (
                     <>
                       {item.title && <h2 className="text-lg font-bold text-center max-w-lg mb-1" data-testid="text-fallback-title">{item.title}</h2>}
                       <p className="text-sm text-muted-foreground text-center">This article can’t be shown here.</p>
-                      <p className="text-xs text-muted-foreground/70 text-center max-w-xs">The site doesn’t allow in-app reading — but the conversation lives on Relay Outpost.</p>
+                      <p className="text-xs text-muted-foreground text-center max-w-xs">The site doesn’t allow in-app reading — but the conversation lives on Relay Outpost.</p>
                     </>
                   )}
                   <div className="flex items-center gap-2 mt-1">
@@ -1518,7 +1518,7 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
               ) : articleData ? (
                 <div data-testid="container-article-content">
                   {articleData.siteName && (
-                    <p className="text-[12px] text-muted-foreground/70 mb-2 font-medium">{articleData.siteName}</p>
+                    <p className="text-[12px] text-muted-foreground mb-2 font-medium">{articleData.siteName}</p>
                   )}
                   <h1 className="text-lg sm:text-xl font-bold leading-snug mb-3" data-testid="text-article-title">
                     {articleData.title || item.title}
@@ -1537,7 +1537,7 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
                     </div>
                   )}
                   <div
-                    className="rss-article-content prose prose-sm dark:prose-invert max-w-none text-foreground/80 leading-relaxed [&_img]:rounded-md [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:block [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 [&_a]:break-words [&_h1]:text-lg [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-3 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:mt-5 [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_p]:mb-3 [&_p]:text-sm [&_p]:break-words [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:text-sm [&_li]:mb-1 [&_blockquote]:border-l-2 [&_blockquote]:border-border/50 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_pre]:bg-muted/30 [&_pre]:p-3 [&_pre]:rounded-md [&_pre]:overflow-x-auto [&_pre]:text-xs [&_pre]:max-w-full [&_code]:text-xs [&_code]:break-words [&_figure]:my-4 [&_figure]:max-w-full [&_figcaption]:text-xs [&_figcaption]:text-muted-foreground/80 [&_figcaption]:mt-2 [&_table]:w-full [&_table]:text-xs [&_table]:block [&_table]:overflow-x-auto [&_th]:text-left [&_th]:p-2 [&_th]:border-b [&_th]:border-border/40 [&_td]:p-2 [&_td]:border-b [&_td]:border-border/20 [&_iframe]:max-w-full [&_iframe]:rounded-md [&_video]:max-w-full [&_video]:rounded-md"
+                    className="rss-article-content prose prose-sm dark:prose-invert max-w-none text-foreground leading-relaxed [&_img]:rounded-md [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:block [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 [&_a]:break-words [&_h1]:text-lg [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-3 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:mt-5 [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_p]:mb-3 [&_p]:text-sm [&_p]:break-words [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:text-sm [&_li]:mb-1 [&_blockquote]:border-l-2 [&_blockquote]:border-border/50 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_pre]:bg-muted/30 [&_pre]:p-3 [&_pre]:rounded-md [&_pre]:overflow-x-auto [&_pre]:text-xs [&_pre]:max-w-full [&_code]:text-xs [&_code]:break-words [&_figure]:my-4 [&_figure]:max-w-full [&_figcaption]:text-xs [&_figcaption]:text-muted-foreground [&_figcaption]:mt-2 [&_table]:w-full [&_table]:text-xs [&_table]:block [&_table]:overflow-x-auto [&_th]:text-left [&_th]:p-2 [&_th]:border-b [&_th]:border-border/40 [&_td]:p-2 [&_td]:border-b [&_td]:border-border/20 [&_iframe]:max-w-full [&_iframe]:rounded-md [&_video]:max-w-full [&_video]:rounded-md"
                     onClick={handleEmbedClick}
                     onKeyDown={handleEmbedKeyDown}
                     dangerouslySetInnerHTML={{ __html: enrichedArticleHtml }}
@@ -1561,7 +1561,7 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
               ) : hnData && hnData.comments.length > 0 ? (
                 <div className="mb-8" data-testid="container-hn-comments">
                   <div className="flex items-center gap-3 mb-4 pb-3 border-b border-border/30 flex-wrap">
-                    <span className="text-[12px] text-muted-foreground/70 font-medium">On Hacker News · read-only</span>
+                    <span className="text-[12px] text-muted-foreground font-medium">On Hacker News · read-only</span>
                     <div className="flex items-center gap-1.5">
                       <ArrowUp className="w-3.5 h-3.5 text-muted-foreground/80" />
                       <span className="text-xs font-semibold">{hnData.points} points</span>
@@ -1572,7 +1572,7 @@ function ArticleReaderDialog({ item, onClose, onShare, isMobile: isMobileProp, i
                     </div>
                     {hnData.hnUrl && (
                       <a href={hnData.hnUrl} target="_blank" rel="noopener noreferrer" className="ml-auto shrink-0">
-                        <Badge variant="outline" className="text-[11px] no-default-active-elevate gap-1">
+                        <Badge variant="outline" className="text-xs no-default-active-elevate gap-1">
                           <ExternalLink className="w-2.5 h-2.5" />
                           View on HN
                         </Badge>
@@ -1645,7 +1645,7 @@ function PlaylistEpisodeRow({ item, index, feedImage, feedTitle, isPodcast, read
           {isCurrent && isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
         </span>
       ) : (
-        <span className="shrink-0 w-9 text-right text-xs tabular-nums text-muted-foreground/40 pr-1">{index + 1}</span>
+        <span className="shrink-0 w-9 text-right text-xs tabular-nums text-muted-foreground pr-1">{index + 1}</span>
       )}
       <span className="flex-1 min-w-0">
         <span className={`block text-sm leading-snug line-clamp-2 ${read ? "" : "font-medium"}`}>{item.title || "Untitled"}</span>
@@ -2534,7 +2534,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
               aria-label="Search news, blogs & podcasts"
               data-testid="button-open-feed-search"
             >
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <span className="truncate">Search news, blogs &amp; podcasts…</span>
             </button>
           }
@@ -2669,7 +2669,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
                     </div>
                     <span className="truncate">Saved articles</span>
                     {rssBookmarks.length > 0 && (
-                      <span className="text-xs text-muted-foreground/70 tabular-nums shrink-0" data-testid="text-saved-articles-count">{rssBookmarks.length}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums shrink-0" data-testid="text-saved-articles-count">{rssBookmarks.length}</span>
                     )}
                     <ChevronRight className="w-4 h-4 text-muted-foreground/40 shrink-0 ml-auto" />
                   </button>
@@ -2706,7 +2706,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
                                   data-testid={`input-edit-feed-category-mobile-${feed.url}`}
                                 />
                                 <div className="flex items-center justify-end gap-2">
-                                  <button onClick={handleCancelEdit} className="h-11 px-4 rounded-lg text-sm text-muted-foreground/70 hover:text-foreground hover:bg-muted/50 transition-colors flex items-center gap-1.5" data-testid={`button-cancel-edit-mobile-${feed.url}`}>
+                                  <button onClick={handleCancelEdit} className="h-11 px-4 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors flex items-center gap-1.5" data-testid={`button-cancel-edit-mobile-${feed.url}`}>
                                     <X className="w-4 h-4" /> Cancel
                                   </button>
                                   <button onClick={handleSaveEdit} className="h-11 px-4 rounded-lg text-sm text-brand hover:bg-brand/10 transition-colors flex items-center gap-1.5" data-testid={`button-save-edit-mobile-${feed.url}`}>
@@ -2737,7 +2737,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
                                 />
                                 <span className={`truncate ${isActive ? "font-medium" : ""}`}>{feed.name}</span>
                                 {isActive && visibleUnreadCount > 0 && (
-                                  <span className="text-xs text-muted-foreground/70 tabular-nums shrink-0">{visibleUnreadCount}</span>
+                                  <span className="text-xs text-muted-foreground tabular-nums shrink-0">{visibleUnreadCount}</span>
                                 )}
                                 {isActive && (
                                   <Check className="w-4 h-4 text-foreground shrink-0 ml-auto" />
@@ -2749,7 +2749,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
                                     e.stopPropagation();
                                     handleStartEdit(feed);
                                   }}
-                                  className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors"
+                                  className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                                   aria-label="Edit feed"
                                   data-testid={`button-edit-feed-mobile-${feed.url}`}
                                 >
@@ -2760,7 +2760,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
                                     e.stopPropagation();
                                     handleRemoveFeed(feed.url);
                                   }}
-                                  className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground/60 hover:text-destructive hover:bg-muted/50 transition-colors"
+                                  className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted/50 transition-colors"
                                   aria-label="Remove feed"
                                   data-testid={`button-remove-feed-mobile-${feed.url}`}
                                 >
@@ -3059,7 +3059,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
           {feedData && !isLoading && feedData.items.length === 0 && (
             <Card className="glass-card p-6">
               <div className="flex flex-col items-center gap-3 text-center">
-                <OttoEmpty mood="looking" size={72} className="text-foreground/70" />
+                <OttoEmpty mood="looking" size={72} className="text-foreground" />
                 <p className="text-sm font-medium">No articles found</p>
                 <p className="text-xs text-muted-foreground">This feed appears to be empty.</p>
               </div>
