@@ -1196,16 +1196,25 @@ function AddFeedBody({
 
 // ── Outer shell: desktop Dialog + mobile full-screen portal (+ Esc/keyboard). ─
 export function AddRssFeedDialog({
-  onAdd, existingUrls, trigger, autoFocusSearch = false, onOpenFeed,
+  onAdd, existingUrls, trigger, autoFocusSearch = false, onOpenFeed, open: openProp, onOpenChange,
 }: {
   onAdd: (feed: SavedFeed) => void;
   existingUrls: Set<string>;
+  /** The button that opens it. Omit for the default; pass null when `open` is driven from outside. */
   trigger?: React.ReactNode;
+  /** Drive it from outside: a caller that opens it from another surface (Discover's sheet). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   autoFocusSearch?: boolean;
   onOpenFeed?: (feedUrl: string) => void;
 }) {
   const isMobile = useIsMobile();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = useCallback((next: boolean) => {
+    if (openProp === undefined) setOwnOpen(next);
+    onOpenChange?.(next);
+  }, [openProp, onOpenChange]);
   // The mobile panel is a hand-rolled full-screen portal (no Radix root), so
   // it must join the modal-back contract itself: Back closes the panel, not
   // the News page under it. The desktop <Dialog> path inherits this from the
@@ -1231,7 +1240,7 @@ export function AddRssFeedDialog({
     onOpenFeed: onOpenFeed ? (feedUrl: string) => { setOpen(false); onOpenFeed(feedUrl); } : undefined,
   };
 
-  const triggerButton = trigger ?? (
+  const triggerButton = trigger !== undefined ? trigger : (
     <Button
       variant="outline"
       size="sm"
@@ -1249,7 +1258,7 @@ export function AddRssFeedDialog({
   if (isMobile) {
     return (
       <>
-        <span style={{ display: "contents" }} onClick={() => setOpen(true)}>{triggerButton}</span>
+        {triggerButton && <span style={{ display: "contents" }} onClick={() => setOpen(true)}>{triggerButton}</span>}
         {open && createPortal(
           <div
             className="fixed inset-0 z-[70] flex flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top,0px)] animate-in fade-in-0 duration-150"
@@ -1284,7 +1293,7 @@ export function AddRssFeedDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{triggerButton}</DialogTrigger>
+      {triggerButton && <DialogTrigger asChild>{triggerButton}</DialogTrigger>}
       <DialogContent className="max-w-[640px] w-[95vw] h-[min(680px,85vh)] overflow-hidden border-border/20 bg-background/95 backdrop-blur-xl p-0 flex flex-col">
         {/* Backing layer against the iOS/iPadOS scroll-in-transform compositing bug (PRs #321/#322);
             mirrors the shell's translucent blurred look. */}

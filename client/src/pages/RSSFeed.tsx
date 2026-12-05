@@ -138,6 +138,7 @@ import { stripHtml, formatDuration, type PodcastFeed } from "@/lib/podcast-index
 import { clusterStories, type StoryCluster } from "@/lib/story-cluster";
 import { useNewsAlertPrefs } from "@/lib/news-alert-settings";
 import { AddRssFeedDialog, FeedPreviewPanel } from "@/components/rss/AddRssFeedDialog";
+import { NEWS_LIBRARY_CHANGED } from "@/lib/news-library-edit";
 import { TILE_TITLE } from "@/components/discover-tile-title";
 import { GuestWall } from "@/components/GuestWall";
 import { NewsStoryRow } from "@/components/news/NewsStoryRow";
@@ -1767,6 +1768,12 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
   const { isRead, markRead, markAllRead } = useRssReadState();
   useDocumentTitle("News");
   const [feeds, setFeeds] = useState<SavedFeed[]>(loadAllFeeds);
+  // Sources can be changed from Discover's sheet too (lib/news-library-edit.ts).
+  useEffect(() => {
+    const onChange = () => setFeeds(loadAllFeeds());
+    window.addEventListener(NEWS_LIBRARY_CHANGED, onChange);
+    return () => window.removeEventListener(NEWS_LIBRARY_CHANGED, onChange);
+  }, []);
   // "" = the merged "All feeds" thread (the default view); a url = single-source drill-in.
   const [activeFeedUrl, setActiveFeedUrl] = useState<string>(() => {
     try {

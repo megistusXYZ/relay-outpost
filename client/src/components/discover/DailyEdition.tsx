@@ -42,7 +42,12 @@ import { loadEdition } from "@/lib/news-edition";
 import { loadRssReadLedger, rssItemKey, type RssCachedItemLite } from "@/lib/orbit-stories";
 import { loadNewsAlertPrefs } from "@/lib/news-alert-settings";
 import { stripHtml } from "@/lib/podcast-index";
-import { laneFeeds, loadLibraryFeeds } from "@/lib/news-library";
+import { laneFeeds } from "@/lib/news-library";
+import { addFeedToLibrary } from "@/lib/rss-feeds";
+import { announceLibraryChanged } from "@/lib/news-library-edit";
+import { useLibraryFeeds } from "@/hooks/use-news-library";
+import { AddRssFeedDialog } from "@/components/rss/AddRssFeedDialog";
+import { EditionSources, EDITION_SHOWS } from "@/components/discover/EditionSources";
 import { getOutpostRelays, getOutpostMeta, type OutpostRelay } from "@/lib/outpost-relays";
 import { fetchCommunityActivity } from "@/lib/community-activity";
 import { normalizeUrl } from "@/lib/pinned-feeds";
@@ -135,7 +140,8 @@ const ago = (ms: number) => formatDistanceToNowStrict(new Date(ms), { addSuffix:
 // ── News: the lead and "From your sources" ───────────────────────────────────
 
 function useEditionNews() {
-  const feeds = useMemo(() => discoverNewsFeeds(), []);
+  const library = useLibraryFeeds();
+  const feeds = useMemo(() => discoverNewsFeeds(library), [library]);
   // The News page's own keys and brief answers (shared/rss-brief.ts), so the
   // two pages share one cache. Throws on an HTTP error: caching an error body
   // as a success would leave News silently empty for the whole stale time.
@@ -208,7 +214,8 @@ function storyHref(item: FrontItem, showUrl?: string): string {
 
 /** The newest episode from the shows the reader keeps in News. */
 function useNewestEpisode() {
-  const shows = useMemo(() => laneFeeds(loadLibraryFeeds(), "listen").slice(0, 3), []);
+  const library = useLibraryFeeds();
+  const shows = useMemo(() => laneFeeds(library, "listen").slice(0, EDITION_SHOWS), [library]);
   const queries = useQueries({
     queries: shows.map((f) => ({
       queryKey: ["/api/rss", f.url],
@@ -573,8 +580,9 @@ const SECTION_COPY: Record<EditionSection, [string, string]> = {
   wider: ["From the wider network", "Three at most, at the end"],
 };
 
-function EditionSheet({ open, onOpenChange, pubkey, hidden, widerOn }: {
+function EditionSheet({ open, onOpenChange, pubkey, hidden, widerOn, onAddSource }: {
   open: boolean; onOpenChange: (o: boolean) => void; pubkey: string | null; hidden: ReadonlySet<EditionSection>; widerOn: boolean;
+  onAddSource: () => void;
 }) {
   const isMobile = useIsMobile();
   return (
@@ -608,11 +616,7 @@ function EditionSheet({ open, onOpenChange, pubkey, hidden, widerOn }: {
             );
           })}
         </div>
-        <div className="mt-5 space-y-1">
-          <p className="text-[13px] font-semibold text-foreground">Your sources</p>
-          <p className="text-[13px] text-muted-foreground">The edition reads the outlets and shows you keep in News.</p>
-          <Link href="/news" className={`${ACTION} inline-flex items-center min-h-[44px]`} onClick={() => onOpenChange(false)}>Choose sources in News</Link>
-        </div>
+        <EditionSources onAdd={onAddSource} />
         <div className="mt-3 space-y-1">
           <p className="text-[13px] font-semibold text-foreground">The wider network</p>
           <p className="text-[13px] text-muted-foreground">{widerOn ? "On. It adds one short section at the end, never the lead." : "Off. Your edition is built only from what you chose."}</p>
@@ -642,6 +646,12 @@ export function DailyEdition() {
   const shown = useMemo(() => shownSections(hidden, widerOn).filter((s) => pubkey || s === "lead" || s === "sources"), [hidden, widerOn, pubkey]);
   const has = (s: EditionSection) => shown.includes(s);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Adding a source is its own full surface (search, preview). An open sheet
+  // makes everything outside it untouchable, so the sheet steps aside for it
+  // and comes back when it closes, with the new source in the list.
+  const [addOpen, setAddOpen] = useState(false);
+  const library = useLibraryFeeds();
+  const libraryUrls = useMemo(() => new Set(library.map((f) => f.url)), [library]);
 
   // The offer is decided once per visit, then the visit is counted.
   const [offerWider] = useState(() => offersWiderNetwork(pubkey));
@@ -756,7 +766,15 @@ export function DailyEdition() {
 
       {pubkey && !widerOn && <div className="mt-4"><WiderNetworkDoor compact testId="wider-network-door-discover" /></div>}
 
-      <EditionSheet open={sheetOpen} onOpenChange={setSheetOpen} pubkey={pubkey} hidden={hidden} widerOn={widerOn} />
+      <EditionSheet open={sheetOpen} onOpenChange={setSheetOpen} pubkey={pubkey} hidden={hidden} widerOn={widerOn} onAddSource={() => { setSheetOpen(false); setAddOpen(true); }} />
+      <AddRssFeedDialog
+        trigger={null}
+        open={addOpen}
+        onOpenChange={(o) => { setAddOpen(o); if (!o) setSheetOpen(true); }}
+        onAdd={(feed) => { if (addFeedToLibrary(feed)) announceLibraryChanged(); }}
+        existingUrls={libraryUrls}
+        autoFocusSearch
+      />
     </div>
   );
 }
