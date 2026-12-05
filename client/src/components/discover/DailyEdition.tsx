@@ -38,6 +38,7 @@ import { fetchPeoplePosts } from "@/lib/discover-edition-data";
 import { discoverNewsFeeds, feedSnippet } from "@/lib/discover-data";
 import { freshCount, loadSeen, stampTiles } from "@/lib/discover-freshness";
 import { mergeFeedItems, pickHero, sortMergedItems, capPerSource, type MergedItem } from "@/lib/rss-merge";
+import { AGREED_MIN_SOURCES, pickAgreedLead } from "@/lib/edition-lead";
 import { loadEdition } from "@/lib/news-edition";
 import { loadRssReadLedger, rssItemKey, type RssCachedItemLite } from "@/lib/orbit-stories";
 import { loadNewsAlertPrefs } from "@/lib/news-alert-settings";
@@ -184,14 +185,19 @@ function useEditionNews() {
     };
     // The remembered front page only ever shows content: it proves nothing about now.
     const pool = (live ? merged : (loadEdition() as MergedItem<FrontItem>[])).filter(allowed);
-    const lead = pickHero(pool, isRead);
+    // The story two or more of your sources are running leads; else the newest.
+    const story = pickAgreedLead(pool, isRead);
+    const lead = story?.lead ?? pickHero(pool, isRead);
+    const agreedBy = story ? story.agreed.map((m) => m.source.name || hostOf(m.source.url)) : [];
+    // Every source's version of the lead story is the lead: none repeats below it.
+    const told = new Set<MergedItem<FrontItem>>(story ? story.agreed : lead ? [lead] : []);
     const rest = capPerSource(
-      sortMergedItems(pool.filter((m) => m !== lead), "unread-first", isRead),
+      sortMergedItems(pool.filter((m) => !told.has(m)), "unread-first", isRead),
       (m) => m.source.url,
       1,
     ).slice(0, 3);
     return {
-      lead, rest, isRead, live, settled, noFeeds,
+      lead, agreedBy, rest, isRead, live, settled, noFeeds,
       allFailed: settled && !live && !noFeeds,
       hasBaseline: ledger.size > 0,
       retry: () => queries.forEach((q) => q.refetch()),
@@ -242,9 +248,18 @@ function useNewestEpisode() {
   }, [updKey, shows]);
 }
 
+function hostOf(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
+}
+
+/** "A and B", "A, B and C". */
+function listNames(names: string[]): string {
+  return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 function Lead({ news }: { news: EditionNews }) {
   const [, setLocation] = useLocation();
-  const { lead, settled, noFeeds, allFailed } = news;
+  const { lead, agreedBy, settled, noFeeds, allFailed } = news;
   const item = lead?.item;
   const img = item?.thumbnail || lead?.source.feedImage;
   const [broken, setBroken] = useState(false);
@@ -273,7 +288,9 @@ function Lead({ news }: { news: EditionNews }) {
           {item ? (
             <>
               <p className="text-[13px] text-muted-foreground line-clamp-1" data-testid="edition-lead-kicker">
-                Newest from {lead?.source.name}{Number.isFinite(when) ? ` · ${ago(when)}` : ""}
+                {agreedBy.length >= AGREED_MIN_SOURCES
+                  ? <>{agreedBy.length} of your sources are running this<span className="hidden md:inline">: {listNames(agreedBy)}</span></>
+                  : <>Newest from {lead?.source.name}{Number.isFinite(when) ? ` · ${ago(when)}` : ""}</>}
               </p>
               <h2 className="mt-1 md:mt-2 text-xl md:text-[30px] md:leading-[1.14] font-semibold tracking-tight text-balance line-clamp-3" data-testid="edition-lead-title">{item.title}</h2>
               {dek && <div className="hidden md:block mt-2"><p className="text-[15px] text-muted-foreground line-clamp-2">{dek}</p></div>}
@@ -573,7 +590,7 @@ function Wider({ wider }: { wider: ReturnType<typeof useWider> }) {
 // ── The sheet ────────────────────────────────────────────────────────────────
 
 const SECTION_COPY: Record<EditionSection, [string, string]> = {
-  lead: ["Lead story", "The newest story from your sources"],
+  lead: ["Lead story", "The story your sources agree on, or the newest one"],
   people: ["From your people", "Posts by people you follow"],
   sources: ["From your sources", "News and shows you chose"],
   communities: ["Your communities", "What is new where you belong"],

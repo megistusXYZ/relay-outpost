@@ -3,7 +3,8 @@
 // everything is a deterministic function over parsed feed items, so it is
 // fully unit-testable with synthetic fixtures (see news-corroboration.test.ts).
 // The routes layer owns the /api/rss fan-out, the periodic cache, and the
-// endpoint; this module owns the RULES: how near-duplicate coverage across
+// endpoint; Discover runs the same rules over the reader's own sources
+// (client/src/lib/edition-lead.ts). This module owns the RULES: how near-duplicate coverage across
 // outlets is grouped and how the resulting stories are ranked.
 //
 // THE SIGNAL. A story that many independent outlets are running RIGHT NOW is

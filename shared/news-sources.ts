@@ -2,7 +2,7 @@
 // This is the SUBSTRATE of the corroboration signal —
 // the invisible ingredients, never shown to a user as "your subscriptions."
 // The server aggregation job fans this out, clusters near-duplicate coverage,
-// and ranks by outlet consensus (server/news-corroboration.ts).
+// and ranks by outlet consensus (shared/news-corroboration.ts).
 //
 // Lives in shared/ so the server owns the pool without importing the client's
 // rich rss-feeds.ts. Every URL here also appears in that curated, fetch-verified

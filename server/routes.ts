@@ -55,7 +55,7 @@ import { nip19 } from "nostr-tools";
 import { verifyNip98 } from "./nip98-auth";
 
 import { TTLCache } from "./ttl-cache";
-import { clusterNews, type NewsInput, type NewsCluster } from "./news-corroboration";
+import { clusterNews, type NewsInput, type NewsCluster } from "@shared/news-corroboration";
 import { NEWS_SOURCES, NEWS_TOPICS } from "@shared/news-sources";
 import { briefFeed } from "@shared/rss-brief";
 import { isPrivateIp, validateHostSafety } from "./net-safety";
@@ -1849,7 +1849,7 @@ export async function registerRoutes(
   // ── Trending news front page ─────────────────────────────────────────────────
   // ONE cached job computes the universal trending front page: fan out the
   // shared news pool, cluster near-duplicate coverage across outlets, rank by
-  // consensus × recency (server/news-corroboration.ts). Every client fetches
+  // consensus × recency (shared/news-corroboration.ts). Every client fetches
   // this one payload instead of fanning out ~30 feeds itself — the structural
   // speed win. Request-driven rebuild (same posture as podcast trends: the
   // deployment can sleep, so a background timer is unreliable), guarded by a
