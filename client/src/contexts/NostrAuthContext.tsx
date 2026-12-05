@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { ExtensionSigner, NostrConnectSigner, PrivateKeySigner, type ISigner } from "applesauce-signers";
 import { loadSettingsFromRelay, initSettingsSync, scheduleSyncToRelay, teardownSettingsSync, handleAccountSwitch, hasKnownSettings } from "@/lib/nip78-settings";
 import { privateModeOnSignIn } from "@/lib/private-mode";
+import { initDiscoverSync, teardownDiscoverSync } from "@/lib/discover-sync";
 import { loadReadStateFromRelay, initReadStateSync, scheduleReadStateSync, teardownReadStateSync } from "@/lib/read-state-sync";
 import { READSTATE_CHANGED_EVENT } from "@/lib/dm-read";
 import { Observable } from "rxjs";
@@ -1184,6 +1185,14 @@ export function NostrAuthProvider({ children }: { children: ReactNode }) {
       teardownSettingsSync();
       settingsSyncInitRef.current = false;
     };
+  }, [pubkey, signer]);
+
+  // Discover, the same on your devices: off until turned on in Discover's
+  // sheet. With it off this only looks, once, for a saved copy to offer.
+  useEffect(() => {
+    if (!pubkey || !signer) { teardownDiscoverSync(); return; }
+    initDiscoverSync(pubkey, signer);
+    return () => teardownDiscoverSync();
   }, [pubkey, signer]);
 
   // Cross-device READ/SEEN state sync (notif last-seen + per-DM last-read).

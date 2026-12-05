@@ -56,6 +56,12 @@ export function setSectionShown(pubkey: string | null | undefined, section: Edit
   write(pubkey, { ...now, off: EDITION_SECTIONS.filter((s) => off.has(s)) });
 }
 
+/** Set every switch at once (a setup arriving from another device). Never publishes. */
+export function setHiddenSections(pubkey: string | null | undefined, off: readonly string[]): void {
+  if (!pubkey) return;
+  write(pubkey, { ...read(pubkey), off: EDITION_SECTIONS.filter((s) => off.includes(s)) });
+}
+
 /** The sections on the page, in order. The wider network shows only while it is on. */
 export function shownSections(hidden: ReadonlySet<EditionSection>, widerNetworkOn: boolean): EditionSection[] {
   return EDITION_SECTIONS.filter((s) => !hidden.has(s) && (s !== "wider" || widerNetworkOn));

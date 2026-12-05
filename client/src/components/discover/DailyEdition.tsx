@@ -49,6 +49,8 @@ import { announceLibraryChanged } from "@/lib/news-library-edit";
 import { useLibraryFeeds } from "@/hooks/use-news-library";
 import { AddRssFeedDialog } from "@/components/rss/AddRssFeedDialog";
 import { EditionSources, EDITION_SHOWS } from "@/components/discover/EditionSources";
+import { EditionSync } from "@/components/discover/EditionSync";
+import { acceptDiscoverSyncOffer, dismissDiscoverSyncOffer, useDiscoverSync } from "@/lib/discover-sync";
 import { getOutpostRelays, getOutpostMeta, type OutpostRelay } from "@/lib/outpost-relays";
 import { fetchCommunityActivity } from "@/lib/community-activity";
 import { normalizeUrl } from "@/lib/pinned-feeds";
@@ -611,7 +613,7 @@ function EditionSheet({ open, onOpenChange, pubkey, hidden, widerOn, onAddSource
       >
         <SheetHeader className="text-left">
           <SheetTitle>What's on your Discover</SheetTitle>
-          <SheetDescription>Turn off anything you don't want in your edition. Kept on this device.</SheetDescription>
+          <SheetDescription>Turn off anything you don't want in your edition. Kept on this device unless you choose otherwise below.</SheetDescription>
         </SheetHeader>
         <div className="mt-3 divide-y divide-border">
           {EDITION_SECTIONS.map((s) => {
@@ -634,6 +636,7 @@ function EditionSheet({ open, onOpenChange, pubkey, hidden, widerOn, onAddSource
           })}
         </div>
         <EditionSources onAdd={onAddSource} />
+        {pubkey && <EditionSync />}
         <div className="mt-3 space-y-1">
           <p className="text-[13px] font-semibold text-foreground">The wider network</p>
           <p className="text-[13px] text-muted-foreground">{widerOn ? "On. It adds one short section at the end, never the lead." : "Off. Your edition is built only from what you chose."}</p>
@@ -658,11 +661,14 @@ const LANES_GUEST: [string, string][] = [["News", "/news"]];
 export function DailyEdition() {
   const { pubkey, follows } = useNostrAuth();
   const widerOn = useWiderNetwork(pubkey);
+  const sync = useDiscoverSync();
   const hidden = useHiddenSections(pubkey);
   // A visitor who is not signed in reads the news; the rest needs an account.
   const shown = useMemo(() => shownSections(hidden, widerOn).filter((s) => pubkey || s === "lead" || s === "sources"), [hidden, widerOn, pubkey]);
   const has = (s: EditionSection) => shown.includes(s);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // "Use it" on a device with its own changes needs an answer: the sheet has the choices.
+  useEffect(() => { if (sync.phase === "choose") setSheetOpen(true); }, [sync.phase]);
   // Adding a source is its own full surface (search, preview). An open sheet
   // makes everything outside it untouchable, so the sheet steps aside for it
   // and comes back when it closes, with the new source in the list.
@@ -751,6 +757,16 @@ export function DailyEdition() {
             ? "Your people, your communities and your sources come first. The wider network adds one short section at the end."
             : <>Built from your people, your communities and the sources you chose. The wider network is off.{offerWider && <> <button type="button" className={`${ACTION} py-3`} onClick={openWiderNetworkSheet} data-testid="edition-turn-on">Turn it on</button></>}</>}
         </p>
+      )}
+
+      {pubkey && sync.offer !== undefined && !sync.on && sync.phase !== "choose" && (
+        <div className="mt-2 text-sm text-muted-foreground" data-testid="edition-sync-offer">
+          <p>You have a saved setup from another device ({sync.offer} {sync.offer === 1 ? "source" : "sources"}). Use it here?</p>
+          <div className="flex items-center gap-x-5">
+            <button type="button" className={`${ACTION} inline-flex items-center min-h-[44px]`} disabled={sync.phase === "working"} onClick={() => void acceptDiscoverSyncOffer()} data-testid="edition-sync-offer-use">Use it</button>
+            <button type="button" className={`${ACTION} inline-flex items-center min-h-[44px]`} onClick={dismissDiscoverSyncOffer} data-testid="edition-sync-offer-no">Not now</button>
+          </div>
+        </div>
       )}
 
       <div className="mt-4 flex flex-col gap-4 md:gap-5">

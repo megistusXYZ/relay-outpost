@@ -294,7 +294,7 @@ export function isReadStateDoc(parsed: unknown): parsed is ReadState {
 // ---------------------------------------------------------------------------
 
 /** Your relays for this data: written to yours only, read from yours then your communities (lib/app-data-relays.ts). */
-async function appDataRelaysFor(mode: "read" | "write"): Promise<string[]> {
+export async function appDataRelaysFor(mode: "read" | "write"): Promise<string[]> {
   const { filterBlockedRelays } = await import("@/lib/nostr");
   const { appDataRelays } = await import("@/lib/app-data-relays");
   try {
