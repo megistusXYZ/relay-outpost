@@ -1,15 +1,16 @@
 /**
  * "Your sources" in Discover's sheet: the news sources and shows the edition
  * is built from, changed right here instead of on another page. Add, remove
- * (with undo), bring a list in from another reader or podcast app, and take
- * yours with you. The same library News uses, kept on this device.
+ * (with undo), put them in your own order, bring a list in from another reader
+ * or podcast app, and take yours with you. The same library News uses, kept on this device.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { FOCUS_RING } from "@/lib/a11y";
 import { laneFeeds, type NewsLane } from "@/lib/news-library";
-import { addSources, removeSource, undoRemoveSource } from "@/lib/news-library-edit";
+import { addSources, moveSource, removeSource, undoRemoveSource } from "@/lib/news-library-edit";
 import { parseOpml, toOpml } from "@/lib/source-list-file";
 import { useLibraryFeeds } from "@/hooks/use-news-library";
 
@@ -21,6 +22,8 @@ export const EDITION_SHOWS = 3;
 
 /** The largest file we will read as a list. A list of hundreds of sources is a few hundred KB. */
 const MAX_LIST_BYTES = 2 * 1024 * 1024;
+
+const MOVE = `inline-flex items-center justify-center w-11 h-11 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted ${FOCUS_RING}`;
 
 const LANES: { lane: NewsLane; label: string }[] = [{ lane: "news", label: "News" }, { lane: "listen", label: "Listen" }];
 
@@ -38,6 +41,25 @@ export function EditionSources({ onAdd }: { onAdd: () => void }) {
   const list = laneFeeds(library, lane);
   const laneLabel = lane === "news" ? "News" : "Listen";
   const read = lane === "news" ? EDITION_NEWS_SOURCES : EDITION_SHOWS;
+
+  // A move re-draws the row, and at either end the button that was pressed is
+  // gone: put the keyboard back on the source that moved, not on the page.
+  const listRef = useRef<HTMLUListElement>(null);
+  const refocus = useRef<{ url: string; direction: "up" | "down" } | null>(null);
+  useEffect(() => {
+    const want = refocus.current;
+    if (!want) return;
+    refocus.current = null;
+    const row = Array.from(listRef.current?.children ?? []).find((li) => li.getAttribute("data-url") === want.url);
+    const other = want.direction === "up" ? "down" : "up";
+    (row?.querySelector<HTMLElement>(`[data-move="${want.direction}"]`) ?? row?.querySelector<HTMLElement>(`[data-move="${other}"]`))?.focus();
+  }, [library]);
+
+  const move = (url: string, name: string, direction: "up" | "down", from: number) => {
+    refocus.current = { url, direction };
+    if (!moveSource(url, direction, lane)) { refocus.current = null; return; }
+    setSaid(`Moved ${name} ${direction}. It is now ${direction === "up" ? from : from + 2} of ${list.length}.`);
+  };
 
   const remove = (url: string, name: string) => {
     const before = removeSource(url);
@@ -100,18 +122,32 @@ export function EditionSources({ onAdd }: { onAdd: () => void }) {
           {lane === "news" ? "No news sources yet. Add one, or bring a list in below." : "No shows yet. Add one, or bring a list in below."}
         </p>
       ) : (
-        <ul className="divide-y divide-border" data-testid="edition-sources-list">
-          {list.map((f) => (
-            <li key={f.url} className="flex items-center gap-3 min-h-[52px]" data-testid="edition-sources-item">
+        <ul ref={listRef} className="divide-y divide-border" data-testid="edition-sources-list">
+          {list.map((f, i) => (
+            <li key={f.url} data-url={f.url} className="flex items-center gap-1 min-h-[52px]" data-testid="edition-sources-item">
               <span className="min-w-0 flex-1 py-1.5">
                 <span className="block text-[15px] text-foreground truncate">{f.name}</span>
                 <span className="block text-[13px] text-muted-foreground truncate">{hostOf(f.url)}</span>
               </span>
+              {list.length > 1 && (
+                <span className="flex shrink-0">
+                  {i > 0 ? (
+                    <button type="button" data-move="up" onClick={() => move(f.url, f.name, "up", i)} aria-label={`Move ${f.name} up`} className={MOVE} data-testid="edition-sources-up">
+                      <ChevronUp className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                  ) : <span className="w-11" aria-hidden="true" />}
+                  {i < list.length - 1 ? (
+                    <button type="button" data-move="down" onClick={() => move(f.url, f.name, "down", i)} aria-label={`Move ${f.name} down`} className={MOVE} data-testid="edition-sources-down">
+                      <ChevronDown className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                  ) : <span className="w-11" aria-hidden="true" />}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => remove(f.url, f.name)}
                 aria-label={`Remove ${f.name}`}
-                className={`${ACTION} inline-flex items-center min-h-[44px] px-1 text-sm shrink-0`}
+                className={`${ACTION} inline-flex items-center min-h-[44px] pl-2 pr-1 text-sm shrink-0`}
                 data-testid="edition-sources-remove"
               >
                 Remove
@@ -123,8 +159,8 @@ export function EditionSources({ onAdd }: { onAdd: () => void }) {
       {list.length > read && (
         <p className="pt-2 text-[13px] text-muted-foreground" data-testid="edition-sources-limit">
           {lane === "news"
-            ? `Your edition reads the first ${read}. News reads all ${list.length}.`
-            : `Your edition takes its episode from the first ${read}. Listen has all ${list.length}.`}
+            ? `Your edition reads the first ${read}: move one up to include it. News reads all ${list.length}.`
+            : `Your edition takes its episode from the first ${read}: move one up to include it. Listen has all ${list.length}.`}
         </p>
       )}
 

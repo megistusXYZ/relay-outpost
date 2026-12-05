@@ -14,7 +14,7 @@ vi.stubGlobal("localStorage", {
 const heard: string[] = [];
 vi.stubGlobal("window", { dispatchEvent: (e: Event) => { heard.push(e.type); return true; } });
 
-import { addSources, removeSource, undoRemoveSource, NEWS_LIBRARY_CHANGED } from "./news-library-edit";
+import { addSources, removeSource, undoRemoveSource, moveSource, NEWS_LIBRARY_CHANGED } from "./news-library-edit";
 import { loadLibraryFeeds, laneFeeds } from "./news-library";
 import { NEWS_STARTER_FEEDS } from "./rss-feeds";
 
@@ -77,5 +77,75 @@ describe("removing a source", () => {
     const before = removeSource(NEWS_STARTER_FEEDS[0].url);
     undoRemoveSource(before, NEWS_STARTER_FEEDS[0].url);
     expect(heard).toEqual([NEWS_LIBRARY_CHANGED, NEWS_LIBRARY_CHANGED]);
+  });
+});
+
+describe("putting your sources in your own order", () => {
+  const news = () => laneFeeds(loadLibraryFeeds(), "news").map((f) => f.url);
+
+  it("moves a source up one place, and every reader of the library sees it", () => {
+    const [first, second] = news();
+    expect(moveSource(second, "up", "news")).toBe(true);
+    expect(news().slice(0, 2)).toEqual([second, first]);
+  });
+
+  it("moves a source down one place", () => {
+    const [first, second, third] = news();
+    moveSource(first, "down", "news");
+    expect(news().slice(0, 3)).toEqual([second, first, third]);
+  });
+
+  it("the first cannot go up and the last cannot go down: nothing changes, nobody is told", () => {
+    const list = news();
+    expect(moveSource(list[0], "up", "news")).toBe(false);
+    expect(moveSource(list[list.length - 1], "down", "news")).toBe(false);
+    expect(news()).toEqual(list);
+    expect(heard).toEqual([]);
+  });
+
+  it("moves within its own lane only: shows keep their order when news moves", () => {
+    const shows = () => laneFeeds(loadLibraryFeeds(), "listen").map((f) => f.url);
+    addSources([{ name: "Slow Roads", url: "https://slowroads.example/feed" }, { name: "Repair Hour", url: "https://repairhour.example/feed" }], "listen");
+    const before = shows();
+    moveSource(news()[1], "up", "news");
+    expect(shows()).toEqual(before);
+  });
+
+  it("a source you added can be moved above the starters", () => {
+    addSources([{ name: "Mine", url: "https://mine.example/feed" }], "news");
+    const n = news().length;
+    for (let i = 0; i < n; i++) moveSource("https://mine.example/feed", "up", "news");
+    expect(news()[0]).toBe("https://mine.example/feed");
+  });
+
+  it("a source added later goes to the end, after the order you set", () => {
+    const [first, second] = news();
+    moveSource(second, "up", "news");
+    addSources([{ name: "Late", url: "https://late.example/feed" }], "news");
+    const now = news();
+    expect(now.slice(0, 2)).toEqual([second, first]);
+    expect(now[now.length - 1]).toBe("https://late.example/feed");
+  });
+
+  it("removing a source and undoing it puts it back where it was", () => {
+    const list = news();
+    moveSource(list[2], "up", "news");
+    const ordered = news();
+    const before = removeSource(ordered[1]);
+    undoRemoveSource(before, ordered[1]);
+    expect(news()).toEqual(ordered);
+  });
+
+  it("a damaged stored order is ignored", () => {
+    const list = news();
+    backing.set("ro_news_source_order", "{not json");
+    expect(news()).toEqual(list);
+    backing.set("ro_news_source_order", JSON.stringify({ a: 1 }));
+    expect(news()).toEqual(list);
+  });
+
+  it("tells open pages when the order changes", () => {
+    moveSource(news()[1], "up", "news");
+    expect(heard).toEqual([NEWS_LIBRARY_CHANGED]);
   });
 });

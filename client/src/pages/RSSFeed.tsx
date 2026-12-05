@@ -125,7 +125,7 @@ import {
   saveHiddenDefaults,
   addFeedToLibrary,
   updateFeedInLibrary } from "@/lib/rss-feeds";
-import { NEWS_STARTER_KEPT_KEY, laneFeeds, removeFromLibrary, restoreSource, sourceSections, starterStatus, type NewsLane } from "@/lib/news-library";
+import { NEWS_STARTER_KEPT_KEY, applySourceOrder, laneFeeds, loadSourceOrder, removeFromLibrary, restoreSource, sourceSections, starterStatus, type NewsLane } from "@/lib/news-library";
 import { mergeFeedItems, type MergedItem, type MergeSource } from "@/lib/rss-merge";
 import { groupByDay, listenEpisodes, orderStream, pickLead, withoutLead, withoutMuted } from "@/lib/news-stream";
 import { imageFit } from "@/lib/news-image";
@@ -345,7 +345,7 @@ function loadAllFeeds(): SavedFeed[] {
   const hidden = loadHiddenDefaults();
   const visibleDefaults = DEFAULT_FEEDS.filter(f => !hidden.has(f.url));
   const custom = loadCustomFeeds();
-  return [...visibleDefaults, ...custom];
+  return applySourceOrder([...visibleDefaults, ...custom], loadSourceOrder());
 }
 
 function proxyContentImages(html: string): string {
@@ -2416,7 +2416,7 @@ export default function RSSFeed({ embedded = false }: { embedded?: boolean } = {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const storedLibrary = useMemo(() => ({ custom: loadCustomFeeds(), hidden: loadHiddenDefaults() }), [feeds]);
   const libraryStatus = starterStatus(storedLibrary, { kept: starterKept });
-  const sections = useMemo(() => sourceSections(storedLibrary, libraryStatus), [storedLibrary, libraryStatus]);
+  const sections = useMemo(() => sourceSections(storedLibrary, libraryStatus, loadSourceOrder()), [storedLibrary, libraryStatus]);
   const handleKeepStarter = useCallback(() => {
     setStarterKept(true);
     try {

@@ -159,13 +159,13 @@ export interface SourceSections {
  * sources are listed as Suggested; once settled they are simply your news
  * sources, ahead of the ones you added (the library's own order).
  */
-export function sourceSections(stored: StoredLibrary, status: StarterStatus): SourceSections {
+export function sourceSections(stored: StoredLibrary, status: StarterStatus, order: readonly string[] = []): SourceSections {
   const starter = deriveLibrary(STARTER_URLS_V2, { custom: [], hidden: stored.hidden });
   const yours = status === "suggested" ? stored.custom : [...starter, ...stored.custom];
   return {
     suggested: status === "suggested" ? starter : [],
-    news: laneFeeds(yours, "news"),
-    shows: laneFeeds(yours, "listen"),
+    news: applySourceOrder(laneFeeds(yours, "news"), order),
+    shows: applySourceOrder(laneFeeds(yours, "listen"), order),
   };
 }
 
@@ -189,9 +189,40 @@ const LEGACY_FEEDS_KEY = "relay-outpost-rss-feeds";
 /** Stored News settings with no control left to change them (or superseded). */
 const RETIRED_KEYS = ["ro_news_edition_v1", "ro_news_topic_v1", "ro_rss_density", "ro_rss_sort"];
 
-/** Your library as every reader sees it (after the start-up migration). */
+/**
+ * The order you put your sources in (owner, 2026-12-05): a list of addresses,
+ * kept on this device. It sits on top of the stored library rather than
+ * inside it, so the starter, its migration and undo keep their own shapes.
+ */
+export const NEWS_SOURCE_ORDER_KEY = "ro_news_source_order";
+
+export function loadSourceOrder(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(NEWS_SOURCE_ORDER_KEY) ?? "null");
+    return Array.isArray(parsed) ? parsed.filter((u): u is string => typeof u === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSourceOrder(urls: readonly string[]): void {
+  try { localStorage.setItem(NEWS_SOURCE_ORDER_KEY, JSON.stringify(urls)); } catch { /* storage full or blocked: the order lasts this visit */ }
+}
+
+/**
+ * A library in your order. Sources you have placed come first, in that order;
+ * anything else (added since, or never moved) follows in the order it had.
+ */
+export function applySourceOrder<T extends { url: string }>(library: readonly T[], order: readonly string[]): T[] {
+  if (order.length === 0) return [...library];
+  const place = new Map(order.map((url, i) => [url, i]));
+  const placed = library.filter((f) => place.has(f.url)).sort((a, b) => place.get(a.url)! - place.get(b.url)!);
+  return [...placed, ...library.filter((f) => !place.has(f.url))];
+}
+
+/** Your library as every reader sees it (after the start-up migration), in your order. */
 export function loadLibraryFeeds(): SavedFeed[] {
-  return deriveLibrary(STARTER_URLS_V2, { custom: loadCustomFeeds(), hidden: loadHiddenDefaults() });
+  return applySourceOrder(deriveLibrary(STARTER_URLS_V2, { custom: loadCustomFeeds(), hidden: loadHiddenDefaults() }), loadSourceOrder());
 }
 
 /** The oldest key's non-default entries become added sources, judged against the starter of its day. */
