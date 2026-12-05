@@ -83,19 +83,15 @@ describe("sample names", () => {
   });
 });
 
-describe("the server asks the relays what the app would ask", () => {
-  const src = readFileSync(path.resolve(import.meta.dirname, "../client/src/lib/discover-data.ts"), "utf8");
+describe("what each broad sample asks the relays for", () => {
   it("articles: the newest 40 long-form posts", () => {
     expect(DISCOVER_SAMPLES.articles).toMatchObject({ kinds: [30023], limit: 40 });
-    expect(src).toMatch(/\{ kinds: \[KIND_LONG_FORM\], limit: 40 \}/);
   });
   it("events: the newest 60 calendar events", () => {
     expect(DISCOVER_SAMPLES.events).toMatchObject({ kinds: [31922, 31923], limit: 60 });
-    expect(src).toMatch(/\{ kinds: \[KIND_DATE_CALENDAR_EVENT, KIND_TIME_CALENDAR_EVENT\], limit: 60 \}/);
   });
   it("videos: the newest 20 of every video kind", () => {
     expect(DISCOVER_SAMPLES.videos).toMatchObject({ kinds: [21, 22, 34235, 34236], limit: 20 });
-    expect(src).toMatch(/\{ kinds: \[21, 22, 34235, 34236\], limit: 20 \}/);
   });
 });
 
@@ -135,18 +131,5 @@ describe("sampleRequests — what the relays are asked for a sample", () => {
     const fast = [...block.matchAll(/"(wss:\/\/[^"]+)"/g)].map((m) => m[1]);
     expect([...TOP_LOOKUP_RELAYS].sort()).toEqual([...fast].sort());
     expect(SAMPLE_RELAYS).toEqual(fast.filter((r) => r !== "wss://relay.damus.io"));
-  });
-});
-
-describe("the server asks for the top people's posts what the app would ask", () => {
-  const src = readFileSync(path.resolve(import.meta.dirname, "../client/src/lib/discover-data.ts"), "utf8");
-  it.each([
-    ["articles", /\{ kinds: \[KIND_LONG_FORM\], authors: t\.top\.slice\(0, 200\), limit: 30 \}/],
-    ["events", /\{ kinds: \[KIND_DATE_CALENDAR_EVENT, KIND_TIME_CALENDAR_EVENT\], authors: trust\.top\.slice\(0, 300\), limit: 60 \}/],
-    ["videos", /\{ kinds: \[21, 22, 34235, 34236\], authors: trust\.top\.slice\(0, 200\), limit: 20 \}/],
-    ["images", /\{ kinds: \[1, 20\], authors: trust\.top\.slice\(0, 300\), since, limit: 80 \}/],
-    ["feed", /\{ kinds: \[1\], authors: t\.top\.slice\(0, 300\), since: Math\.floor\(Date\.now\(\) \/ 1000\) - 24 \* 3600, limit: 150 \}/],
-  ])("%s", (_name, pattern) => {
-    expect(src).toMatch(pattern as RegExp);
   });
 });

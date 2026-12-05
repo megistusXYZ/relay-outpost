@@ -112,7 +112,7 @@ export function articleFloor(
   if (!hasRealProfile(facts.profile)) return "hide";
   // Engagement and follower counts come from Primal. Without them every
   // stranger would fail the bar below and Latest would go blank, so step down
-  // to the checks above (as Discover does, discover-data.ts floorTeaser).
+  // to the checks above.
   if (!facts.signalsAvailable) return "show";
   // A profile alone is cheap to fake: a stranger also needs one earned signal,
   // the For You feed's bar at your preset (discover-quality.ts admitStranger).
