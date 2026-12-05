@@ -184,9 +184,9 @@ export function InboxTab({ relayUrl, nip11, inbox, onSeePost, onOpenMemberInbox 
             </p>
             <p className={`text-[13px] leading-snug ${r.severity === "severe" ? "text-danger dark:text-red-400" : "text-muted-foreground"}`}>{describeReport(r)}</p>
             {r.reasons.map((x) => (
-              <p key={x.by} className="mt-1 text-[13px] leading-snug text-foreground/85" data-testid="ops-inbox-report-reason">“{x.text}”</p>
+              <p key={x.by} className="mt-1 text-[13px] leading-snug text-foreground" data-testid="ops-inbox-report-reason">“{x.text}”</p>
             ))}
-            {post && <p className="mt-1 text-[14px] leading-snug text-foreground/85 line-clamp-2" data-testid="ops-inbox-report-post">{rowPreview(post)}</p>}
+            {post && <p className="mt-1 text-[14px] leading-snug text-foreground line-clamp-2" data-testid="ops-inbox-report-post">{rowPreview(post)}</p>}
             {!post && r.targetEventId && (
               <p className="mt-1 text-[13px] leading-snug text-muted-foreground" data-testid="ops-inbox-report-where">
                 {where ? whereWords : "Looking for the post…"}
@@ -195,7 +195,7 @@ export function InboxTab({ relayUrl, nip11, inbox, onSeePost, onOpenMemberInbox 
             {post && where?.elsewhere && <p className="mt-0.5 text-[12px] text-muted-foreground" data-testid="ops-inbox-report-where">{whereWords}</p>}
             <p className="mt-1 text-[12px] text-muted-foreground" data-testid="ops-inbox-report-reporters">
               Reported by {reporters.map((pk, i) => (
-                <span key={pk}>{i > 0 ? ", " : ""}<Link href={profileHref(pk)} className="hover:underline text-foreground/80">{nameOf(pk) ?? `${pubkeyToNpub(pk).slice(0, 12)}…`}</Link> ({trustWord(pk)})</span>
+                <span key={pk}>{i > 0 ? ", " : ""}<Link href={profileHref(pk)} className="hover:underline text-foreground">{nameOf(pk) ?? `${pubkeyToNpub(pk).slice(0, 12)}…`}</Link> ({trustWord(pk)})</span>
               ))}{r.reporters.length > 3 ? ` and ${r.reporters.length - 3} more` : ""} · {ago(r.lastAt)}
             </p>
             {/* The reporter can be the problem (owner, 2026-10-18): set their
@@ -232,7 +232,7 @@ export function InboxTab({ relayUrl, nip11, inbox, onSeePost, onOpenMemberInbox 
 
   const chip = (id: InboxView, label: string, n?: number) => (
     <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} data-testid={`ops-inbox-view-${id}`}
-      className={`shrink-0 h-11 sm:h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${view === id ? "bg-foreground text-background" : "bg-black/[0.05] dark:bg-white/[0.06] text-foreground/80 hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`}>
+      className={`shrink-0 h-11 sm:h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${view === id ? "bg-foreground text-background" : "bg-black/[0.05] dark:bg-white/[0.06] text-foreground hover:bg-black/[0.08] dark:hover:bg-white/[0.1]"}`}>
       {label}{n ? <span className="ml-1.5 tabular-nums">{n}</span> : null}
     </button>
   );

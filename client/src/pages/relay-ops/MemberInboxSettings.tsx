@@ -97,12 +97,13 @@ export function MemberInboxSettings({ relayUrl, relayName }: { relayUrl: string;
       <label className="flex items-start justify-between gap-4 rounded-xl border border-black/[0.08] dark:border-white/[0.08] px-4 py-3.5 min-h-[64px]">
         <span className="min-w-0">
           <span className="block text-[15px] font-medium">Let members contact the team</span>
-          <span className="block text-[13px] text-muted-foreground">Members see <span className="text-foreground/80">Contact the team</span> on {relayName}'s page. What they send lands in your Inbox.</span>
+          <span className="block text-[13px] text-muted-foreground">Members see <span className="text-foreground">Contact the team</span> on {relayName}'s page. What they send lands in your Inbox.</span>
         </span>
         <Switch checked={on} onCheckedChange={setOn} className="mt-1" data-testid="member-inbox-switch" />
       </label>
 
-      <section aria-labelledby="mi-types" className={on ? "" : "opacity-60"}>
+      <section aria-labelledby="mi-types">
+        {!on && <p className="text-[13px] text-muted-foreground mb-1" data-testid="member-inbox-off-note">Off for now. Members see these once you turn it on.</p>}
         <div className="flex items-baseline justify-between gap-2 mb-2">
           <h3 id="mi-types" className="text-[13px] font-medium text-muted-foreground">What members can ask</h3>
           <button type="button" onClick={() => setTemplates(STARTER_TEMPLATES)} className="min-h-[44px] px-1 text-[13px] text-muted-foreground hover:text-foreground" data-testid="member-inbox-restore">Restore the starters</button>

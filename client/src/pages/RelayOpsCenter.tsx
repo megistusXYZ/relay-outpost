@@ -281,7 +281,7 @@ export default function RelayOpsCenter({ relayUrl: propRelayUrl }: { relayUrl?: 
       return (
         <div className="flex flex-col items-center justify-center min-h-[300px] gap-4 px-4">
           <RelayOutpostInlineLoader className="w-8 h-8" />
-          <p className="text-sm text-muted-foreground/60">Checking who runs it…</p>
+          <p className="text-sm text-muted-foreground">Checking who runs it…</p>
         </div>
       );
     }
@@ -423,7 +423,7 @@ export default function RelayOpsCenter({ relayUrl: propRelayUrl }: { relayUrl?: 
       {authStatus === "no-pubkey" && isOwnedRelay && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-amber-500/10 border border-amber-400/30 dark:border-amber-400/20">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-800/70 dark:text-amber-400/70 shrink-0" />
-          <p className="text-[11px] text-amber-700 dark:text-amber-300/70">
+          <p className="text-xs text-amber-700 dark:text-amber-300">
             This relay does not publish an operator pubkey. Verification skipped — some features may not work if you are not the actual operator.
           </p>
         </div>

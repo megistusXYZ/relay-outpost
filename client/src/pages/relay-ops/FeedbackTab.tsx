@@ -353,7 +353,7 @@ export function FeedbackTab({ relayUrl, inbox, mode = "feedback", onOpenMemberIn
                 <div className="grid grid-cols-2 gap-1.5">
                   {WHEN.map((w) => (
                     <button key={w.id} type="button" aria-pressed={filter.when === w.id} onClick={() => setFilter((f) => ({ ...f, when: w.id }))}
-                      className={`min-h-[44px] px-2 rounded-lg text-[13px] text-left ${filter.when === w.id ? "text-brand font-medium" : "text-foreground/80 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"}`}
+                      className={`min-h-[44px] px-2 rounded-lg text-[13px] text-left ${filter.when === w.id ? "text-brand font-medium" : "text-foreground hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"}`}
                       data-testid={`feedback-filter-when-${w.id}`}>{w.label}</button>
                   ))}
                 </div>
@@ -438,10 +438,10 @@ function DeviceDetails({ issue }: { issue: FeedbackIssue }) {
     <details className="text-[13px]" data-testid="feedback-device">
       <summary className="cursor-pointer min-h-[40px] flex items-center text-muted-foreground hover:text-foreground">Device details</summary>
       <dl className="grid grid-cols-[8rem_1fr] gap-y-1 text-muted-foreground">
-        <dt>Page</dt><dd className="font-mono text-[12px] text-foreground/80">{c.route}</dd>
-        <dt>Screen</dt><dd className="text-foreground/80">{c.viewport}</dd>
-        <dt>Signed in with</dt><dd className="text-foreground/80">{c.signerType}</dd>
-        <dt>App version</dt><dd className="text-foreground/80">{c.appVersion}</dd>
+        <dt>Page</dt><dd className="font-mono text-[12px] text-foreground">{c.route}</dd>
+        <dt>Screen</dt><dd className="text-foreground">{c.viewport}</dd>
+        <dt>Signed in with</dt><dd className="text-foreground">{c.signerType}</dd>
+        <dt>App version</dt><dd className="text-foreground">{c.appVersion}</dd>
       </dl>
     </details>
   );
@@ -465,7 +465,7 @@ function TicketDetail({ issue, me, relayName, untied, trust, reply, setReply, po
         <div className="min-w-0">
           <h3 className="text-[18px] font-semibold tracking-tight leading-snug">{issue.title}</h3>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            <span className="text-foreground/90"><PersonName pubkey={issue.reporter} /></span>{trust ? ` · ${trust}` : ""} · {issue.type[0] ? `${KIND_WORD[issue.type[0]]} · ` : ""}{issue.private ? "Private" : "Public"} · {ago(issue.createdAt)}
+            <span className="text-foreground"><PersonName pubkey={issue.reporter} /></span>{trust ? ` · ${trust}` : ""} · {issue.type[0] ? `${KIND_WORD[issue.type[0]]} · ` : ""}{issue.private ? "Private" : "Public"} · {ago(issue.createdAt)}
             {untied ? " · not tied to a community" : ""}
           </p>
         </div>
@@ -482,7 +482,7 @@ function TicketDetail({ issue, me, relayName, untied, trust, reply, setReply, po
           if (item.kind === "status") {
             return (
               <p key={`s-${item.at}-${item.status}`} className="text-center text-[12px] text-muted-foreground py-1" data-testid="feedback-status-line">
-                {item.by === me ? "You" : <PersonName pubkey={item.by} />} marked this <span className="font-medium text-foreground/80">{statusLabel(item.status)}</span> · {ago(item.at)}
+                {item.by === me ? "You" : <PersonName pubkey={item.by} />} marked this <span className="font-medium text-foreground">{statusLabel(item.status)}</span> · {ago(item.at)}
               </p>
             );
           }

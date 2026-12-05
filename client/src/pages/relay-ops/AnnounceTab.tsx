@@ -390,7 +390,7 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
             icon={Globe}
             label="Relay card"
             action={nip11 && (
-              <Badge variant="outline" className={`text-[12px] ${completenessScore === 100 ? "border-green-400/30 dark:border-green-400/20 text-success dark:text-green-400/70" : "border-amber-400/30 dark:border-amber-400/20 text-amber-600 dark:text-amber-400/70"}`}>
+              <Badge variant="outline" className={`text-[12px] ${completenessScore === 100 ? "border-green-400/30 dark:border-green-400/20 text-success dark:text-green-400" : "border-amber-400/30 dark:border-amber-400/20 text-warning"}`}>
                 {completenessScore}% complete
               </Badge>
             )}
@@ -402,20 +402,20 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
                 <h3 className="text-sm font-semibold text-foreground">{nip11?.name || relayUrl.replace("wss://", "")}</h3>
                 {nip11?.description && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{nip11.description}</p>}
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[12px] font-mono text-brand/70 dark:text-brand/60">{relayUrl}</span>
+                  <span className="text-[12px] font-mono text-brand dark:text-brand">{relayUrl}</span>
                   <Button variant="ghost" size="icon" className="h-11 w-11 sm:h-8 sm:w-8 shrink-0" onClick={copyRelayUrl} aria-label="Copy relay URL">
                     {copiedUrl ? <Check className="w-3.5 h-3.5 text-green-800 dark:text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {softwareDisplay && (
-                    <Badge variant="outline" className="text-[12px] border-border dark:border-brand/20 text-brand dark:text-brand/70">{softwareDisplay}</Badge>
+                    <Badge variant="outline" className="text-[12px] border-border dark:border-brand/20 text-brand dark:text-brand">{softwareDisplay}</Badge>
                   )}
                   {nip11?.supported_nips && (
-                    <Badge variant="outline" className="text-[12px] border-border dark:border-brand/20 text-brand dark:text-brand/70">{nip11.supported_nips.length} NIPs</Badge>
+                    <Badge variant="outline" className="text-[12px] border-border dark:border-brand/20 text-brand dark:text-brand">{nip11.supported_nips.length} NIPs</Badge>
                   )}
                   {nip11?.limitation?.auth_required && (
-                    <Badge variant="outline" className="text-[12px] border-amber-400/30 dark:border-amber-400/20 text-amber-600 dark:text-amber-400/70">Auth Required</Badge>
+                    <Badge variant="outline" className="text-[12px] border-amber-400/30 dark:border-amber-400/20 text-warning">Auth Required</Badge>
                   )}
                 </div>
               </div>
@@ -435,7 +435,7 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
                 {nip11Checklist.filter(c => !c.present).map(c => (
                   <div key={c.field} className="flex items-start gap-1.5 text-[12px]">
                     <AlertTriangle className="w-2.5 h-2.5 text-amber-500 shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground"><span className="font-medium text-amber-700 dark:text-amber-400/80">{c.field}</span> — {c.tip}{c.comingSoon ? <span className="ml-1 text-[12px] text-brand dark:text-brand/70 font-medium">(coming soon)</span> : null}</span>
+                    <span className="text-muted-foreground"><span className="font-medium text-amber-700 dark:text-amber-400">{c.field}</span> — {c.tip}{c.comingSoon ? <span className="ml-1 text-[12px] text-brand dark:text-brand font-medium">(coming soon)</span> : null}</span>
                   </div>
                 ))}
               </div>
@@ -456,7 +456,7 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
           {editingId && (
             <div className="flex items-start gap-2 rounded-md border border-amber-400/30 bg-amber-500/10 px-2.5 py-2 mb-3" data-testid="banner-editing-announcement">
               <Pencil className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-              <p className="text-[12px] text-amber-700 dark:text-amber-300/90 leading-relaxed">
+              <p className="text-[12px] text-amber-700 dark:text-amber-300 leading-relaxed">
                 Editing republishes as a new post and requests deletion of the original. Copies already relayed to other relays (damus, nos.lol) may linger.
               </p>
             </div>
@@ -511,11 +511,11 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
             </Button>
           }
         >
-          <Badge variant="outline" className="text-[12px] border-border dark:border-brand/20 text-brand dark:text-brand/70">{pastAnnouncements.length}</Badge>
+          <Badge variant="outline" className="text-[12px] border-border dark:border-brand/20 text-brand dark:text-brand">{pastAnnouncements.length}</Badge>
           {featuredDoc?.announcement?.text?.trim() && (
             <Badge
               variant="outline"
-              className="text-[12px] border-amber-400/30 dark:border-amber-400/20 text-amber-600 dark:text-amber-400/70"
+              className="text-[12px] border-amber-400/30 dark:border-amber-400/20 text-warning"
               data-testid="badge-community-pinned"
               title="One announcement is pinned to the top of your community page."
             >
@@ -546,7 +546,7 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
           </div>
         ) : pastAnnouncements.length === 0 ? (
           <div className="text-center py-8" data-testid="empty-announcements">
-            <OttoEmpty mood="looking" size={72} className="mx-auto mb-2 text-foreground/70" />
+            <OttoEmpty mood="looking" size={72} className="mx-auto mb-2 text-foreground" />
             <p className="text-xs text-muted-foreground">No announcements found.</p>
             <p className="text-[12px] text-muted-foreground mt-1">Post your first announcement above to tell members what's new.</p>
           </div>
@@ -575,7 +575,7 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className="text-[12px] font-medium text-foreground/90 truncate">
+                        <span className="text-[12px] font-medium text-foreground truncate">
                           {author?.name || pubkeyToNpub(event.pubkey).slice(0, 16) + "..."}
                         </span>
                         <button
@@ -589,7 +589,7 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
                         {isPinned && (
                           <Badge
                             variant="outline"
-                            className="text-[12px] px-1.5 py-0 border-amber-400/30 dark:border-amber-400/20 text-amber-600 dark:text-amber-400/70"
+                            className="text-[12px] px-1.5 py-0 border-amber-400/30 dark:border-amber-400/20 text-warning"
                             data-testid={`badge-announcement-pinned-${event.id.slice(0, 8)}`}
                             title="Pinned to the top of your community page."
                           >
@@ -600,8 +600,8 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
                           variant="outline"
                           className={`text-[12px] px-1.5 py-0 ${
                             protectedTagged
-                              ? "border-amber-400/30 dark:border-amber-400/20 text-amber-600 dark:text-amber-400/70"
-                              : "border-green-400/30 dark:border-green-400/20 text-success dark:text-green-400/70"
+                              ? "border-amber-400/30 dark:border-amber-400/20 text-warning"
+                              : "border-green-400/30 dark:border-green-400/20 text-success dark:text-green-400"
                           }`}
                           title={protectedTagged
                             ? `NIP-70 ["-"] tag present — well-behaved relays will not rebroadcast this beyond ${relayUrl.replace(/^wss?:\/\//, "")}.`
@@ -613,12 +613,12 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
                             : <><Globe className="w-2 h-2 mr-0.5 inline" />Public</>}
                         </Badge>
                       </div>
-                      <p className={`text-xs text-foreground/90 whitespace-pre-wrap break-words ${expandedAnnouncementId === event.id ? "" : "line-clamp-4"}`}>{contentClean}</p>
+                      <p className={`text-xs text-foreground whitespace-pre-wrap break-words ${expandedAnnouncementId === event.id ? "" : "line-clamp-4"}`}>{contentClean}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <span className="text-[12px] text-muted-foreground font-mono">{formatAnnouncementDate(event.created_at)}</span>
                         <span className="text-[12px] text-muted-foreground font-mono">{event.id.slice(0, 12)}...</span>
                         {expandedAnnouncementId !== event.id && (
-                          <span className="text-[12px] text-brand/50 ml-auto">Click to expand</span>
+                          <span className="text-[12px] text-brand ml-auto">Click to expand</span>
                         )}
                       </div>
                     </div>
@@ -678,7 +678,7 @@ export function AnnounceTab({ relayUrl, nip11, part = "card" }: { relayUrl: stri
                           <Pencil className="w-3 h-3 mr-1" /> Edit
                         </Button>
                         {isPinned && (
-                          <span className="text-[12px] text-amber-600/80 dark:text-amber-400/70">Shown atop your community timeline.</span>
+                          <span className="text-[12px] text-warning">Shown atop your community timeline.</span>
                         )}
                       </div>
                       <div className="flex items-center gap-1 mb-2">

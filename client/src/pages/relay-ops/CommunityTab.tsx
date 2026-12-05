@@ -563,7 +563,7 @@ export function CommunityTab({ relayUrl, nip11, part = "details" }: { relayUrl: 
           }
         />
         {dirtyFields.length > 0 && !savingBrand && (
-          <p className="text-[12px] text-amber-700 dark:text-amber-300/80 -mt-2" data-testid="ops-brand-dirty">
+          <p className="text-[12px] text-amber-700 dark:text-amber-300 -mt-2" data-testid="ops-brand-dirty">
             {dirtyFields.length === 1 ? "1 unsaved change" : `${dirtyFields.length} unsaved changes`} · {dirtyFields.join(", ")}
           </p>
         )}
@@ -668,7 +668,7 @@ export function CommunityTab({ relayUrl, nip11, part = "details" }: { relayUrl: 
                     variant="ghost"
                     onClick={() => setBrandIcon("")}
                     disabled={uploadingIcon || savingBrand}
-                    className="h-8 text-xs justify-center text-red-700/80 dark:text-red-400/80 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10"
+                    className="h-8 text-xs justify-center text-red-700 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10"
                     data-testid="button-remove-icon"
                     title="Clear icon (then Save changes)"
                   >
@@ -679,7 +679,7 @@ export function CommunityTab({ relayUrl, nip11, part = "details" }: { relayUrl: 
               </div> : <div className="flex-1 min-w-0"><ManagedAtNote where={where} testId="ops-managed-icon" /></div>}
             </div>
             {uploadingIcon && iconUploadStatus && (
-              <p className="text-[12px] text-brand/70 animate-pulse">{iconUploadStatus}</p>
+              <p className="text-[12px] text-brand animate-pulse">{iconUploadStatus}</p>
             )}
             <p className="text-[12px] text-muted-foreground">Square image works best. PNG, JPG, or WebP.</p>
           </div>
@@ -759,7 +759,7 @@ export function CommunityTab({ relayUrl, nip11, part = "details" }: { relayUrl: 
                   variant="ghost"
                   onClick={() => setBrandBanner("")}
                   disabled={uploadingBanner || savingBrand}
-                  className="h-8 text-xs justify-center sm:flex-initial text-red-700/80 dark:text-red-400/80 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10"
+                  className="h-8 text-xs justify-center sm:flex-initial text-red-700 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10"
                   data-testid="button-remove-banner"
                   title="Clear banner (then Save changes)"
                 >
@@ -769,7 +769,7 @@ export function CommunityTab({ relayUrl, nip11, part = "details" }: { relayUrl: 
               )}
             </div>
             {uploadingBanner && bannerUploadStatus && (
-              <p className="text-[12px] text-brand/70 animate-pulse">{bannerUploadStatus}</p>
+              <p className="text-[12px] text-brand animate-pulse">{bannerUploadStatus}</p>
             )}
             <p className="text-[12px] text-muted-foreground">Wide image (3:1 or wider) recommended.</p>
           </div>
@@ -849,7 +849,7 @@ export function CommunityTab({ relayUrl, nip11, part = "details" }: { relayUrl: 
                   return (
                     <div key={key} className="flex items-center gap-2 rounded-md border border-border/30 bg-background/40 px-2.5 py-1.5">
                       <Pin className="w-3 h-3 text-amber-500/70 rotate-45 shrink-0" />
-                      <span className="text-[12px] font-medium text-amber-600 dark:text-amber-400/80 shrink-0">{kindLabel(it.kind)}</span>
+                      <span className="text-[12px] font-medium text-warning shrink-0">{kindLabel(it.kind)}</span>
                       <span className="text-[12px] text-muted-foreground truncate flex-1 font-mono">{it.id ? it.id.slice(0, 16) + "…" : it.coord}</span>
                       <button onClick={() => handleRemoveFeatured(key)} className="text-muted-foreground hover:text-red-500 transition-colors shrink-0" aria-label="Remove pin">
                         <Trash2 className="w-3.5 h-3.5" />
@@ -956,7 +956,7 @@ export function CommunityTab({ relayUrl, nip11, part = "details" }: { relayUrl: 
                         size="sm"
                         onClick={() => setPendingTopic(topic)}
                         aria-label={`Remove “${title}”`}
-                        className="h-6 w-6 p-0 text-red-700/60 dark:text-red-400/60 hover:text-red-700 dark:hover:text-red-400"
+                        className="h-6 w-6 p-0 text-red-700 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400"
                         data-testid="ops-topic-delete"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -1378,13 +1378,13 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
         </p>
         {technical && <>
         <p className="text-[12px] text-muted-foreground leading-relaxed">
-          This relay does not <span className="italic">advertise</span> NIP-29 in its NIP-11 document, so group-chat features are hidden. Detection is based on the relay returning <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground/80">29</code> in <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground/80">supported_nips</code>.
+          This relay does not <span className="italic">advertise</span> NIP-29 in its NIP-11 document, so group-chat features are hidden. Detection is based on the relay returning <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground">29</code> in <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground">supported_nips</code>.
         </p>
         <div className="rounded-md border border-border/40 bg-muted/15 px-3 py-2.5 space-y-2">
-          <p className="text-[14px] font-medium text-foreground/80">
+          <p className="text-[14px] font-medium text-foreground">
             Relays known to implement NIP-29
           </p>
-          <ul className="text-[12px] text-muted-foreground/65 leading-relaxed space-y-1">
+          <ul className="text-[12px] text-muted-foreground leading-relaxed space-y-1">
             <li><span className="font-mono text-brand">Khatru29</span> — Khatru-based relay with NIP-29 built in</li>
             <li><span className="font-mono text-brand">strfry29</span> — strfry fork with NIP-29 patches</li>
             <li><span className="font-mono text-brand">Relay29</span> — fiatjaf's reference Go implementation</li>
@@ -1393,8 +1393,8 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
             <li><span className="font-mono text-brand">Khatru</span> (framework) — add the <code className="font-mono text-[12px]">khatru/nip29</code> module</li>
           </ul>
         </div>
-        <p className="text-[12px] text-muted-foreground/45 leading-relaxed">
-          Mainline <span className="font-mono">strfry</span> does not include NIP-29 — you'd need <span className="font-mono">strfry29</span> or a plugin. If your relay <span className="italic">does</span> support NIP-29 but you still see this notice, add <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground/80">29</code> to the <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground/80">supported_nips</code> array in your NIP-11 response and reload.
+        <p className="text-[12px] text-muted-foreground leading-relaxed">
+          Mainline <span className="font-mono">strfry</span> does not include NIP-29 — you'd need <span className="font-mono">strfry29</span> or a plugin. If your relay <span className="italic">does</span> support NIP-29 but you still see this notice, add <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground">29</code> to the <code className="font-mono text-[12px] px-1 py-0.5 rounded bg-muted/40 text-muted-foreground">supported_nips</code> array in your NIP-11 response and reload.
         </p>
         </>}
       </OpsCard>
@@ -1451,11 +1451,11 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
             className="h-7 text-base sm:text-[12px] bg-muted/20 border-border/30"
           />
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-1.5 text-[12px] text-foreground/70 cursor-pointer">
+            <label className="flex items-center gap-1.5 text-[12px] text-foreground cursor-pointer">
               <input type="checkbox" checked={newGroupPrivate} onChange={(e) => setNewGroupPrivate(e.target.checked)} className="rounded" />
               Private
             </label>
-            <label className="flex items-center gap-1.5 text-[12px] text-foreground/70 cursor-pointer">
+            <label className="flex items-center gap-1.5 text-[12px] text-foreground cursor-pointer">
               <input type="checkbox" checked={newGroupClosed} onChange={(e) => setNewGroupClosed(e.target.checked)} className="rounded" />
               Closed
             </label>
@@ -1496,7 +1496,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
             <button
               key={g.id}
               onClick={() => setSelectedGroupId(selectedGroupId === g.id ? null : g.id)}
-              className={`w-full text-left px-3 py-2 rounded-md text-xs transition-colors flex items-center gap-2 ${ selectedGroupId === g.id ? "bg-accent text-accent-foreground border border-brand/20 dark:text-brand" : "hover:bg-muted/30 text-foreground/70" }`}
+              className={`w-full text-left px-3 py-2 rounded-md text-xs transition-colors flex items-center gap-2 ${ selectedGroupId === g.id ? "bg-accent text-accent-foreground border border-brand/20 dark:text-brand" : "hover:bg-muted/30 text-foreground" }`}
             >
               <Hash className="w-3 h-3 shrink-0 text-brand dark:text-brand/50" />
               <span className="flex-1 truncate">{g.name || g.id}</span>
@@ -1511,10 +1511,10 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
         <div className="border-t border-border/20 pt-4 space-y-4">
           <div className="flex items-center gap-2">
             <Hash className="w-3.5 h-3.5 text-brand dark:text-brand/70" />
-            <span className="text-sm font-medium text-foreground/90">{selectedGroup.name || selectedGroup.id}</span>
-            {selectedGroup.isPrivate && <Badge variant="outline" className="text-[12px] border-amber-400/30 text-amber-700 dark:text-amber-400/70">Private</Badge>}
-            {selectedGroup.isClosed && <Badge variant="outline" className="text-[12px] border-red-400/30 text-danger dark:text-red-400/70">Closed</Badge>}
-            {selectedGroup.isRestricted && <Badge variant="outline" className="text-[12px] border-blue-400/30 text-blue-700 dark:text-blue-400/70">Restricted</Badge>}
+            <span className="text-sm font-medium text-foreground">{selectedGroup.name || selectedGroup.id}</span>
+            {selectedGroup.isPrivate && <Badge variant="outline" className="text-[12px] border-amber-400/30 text-amber-700 dark:text-amber-400">Private</Badge>}
+            {selectedGroup.isClosed && <Badge variant="outline" className="text-[12px] border-red-400/30 text-danger dark:text-red-400">Closed</Badge>}
+            {selectedGroup.isRestricted && <Badge variant="outline" className="text-[12px] border-blue-400/30 text-blue-700 dark:text-blue-400">Restricted</Badge>}
           </div>
           {selectedGroup.about && <p className="text-[12px] text-muted-foreground">{selectedGroup.about}</p>}
 
@@ -1526,7 +1526,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
           ) : (
             <>
               <div className="border-b border-border/20 pb-3">
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">Edit details</h4>
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">Edit details</h4>
                 <div className="flex flex-col gap-2">
                   <Input
                     value={selectedGroup?.name || ""}
@@ -1557,11 +1557,11 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
               </div>
 
               <div className="border-b border-border/20 pb-3">
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">Roles</h4>
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">Roles</h4>
                 {groupRoles.length > 0 ? (
                   <div className="flex flex-wrap gap-1 mb-2">
                     {groupRoles.map((r) => (
-                      <Badge key={r.name} variant="outline" className="text-[12px] border-brand/20 text-brand dark:text-brand/70">
+                      <Badge key={r.name} variant="outline" className="text-[12px] border-brand/20 text-brand dark:text-brand">
                         {r.name}{r.description ? ` — ${r.description}` : ""}
                       </Badge>
                     ))}
@@ -1596,7 +1596,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
               </div>
 
               <div>
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">
                   Admins ({groupAdmins.length})
                 </h4>
                 <UserListToolbar
@@ -1620,7 +1620,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
                     {adminFiltered.filtered.map((pk) => (
                       <div key={pk} className="flex items-center gap-2 px-2 py-1 rounded text-[12px] bg-muted/20">
                         <div className="flex flex-col flex-1 min-w-0">
-                          <span className="font-mono text-foreground/70 truncate">{memberProfiles[pk]?.name || pk.slice(0, 12) + "…"}</span>
+                          <span className="font-mono text-foreground truncate">{memberProfiles[pk]?.name || pk.slice(0, 12) + "…"}</span>
                           <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
                             <span title={adminAddedAt[pk] ? undefined : "We only started tracking add dates from now on."}>
                               {adminAddedAt[pk] ? `Added ${formatRelativeMs(adminAddedAt[pk])}` : "Added —"}
@@ -1642,7 +1642,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
               </div>
 
               <div>
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">
                   Members ({groupMembers.length})
                 </h4>
                 <UserListToolbar
@@ -1666,7 +1666,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
                     {memberFiltered.filtered.map((p) => (
                       <div key={p} className="group flex items-center gap-2 px-2 py-1 rounded text-[12px] hover:bg-muted/20">
                         <div className="flex flex-col flex-1 min-w-0">
-                          <span className="font-mono text-foreground/70 truncate">{memberProfiles[p]?.name || p.slice(0, 16) + "…"}</span>
+                          <span className="font-mono text-foreground truncate">{memberProfiles[p]?.name || p.slice(0, 16) + "…"}</span>
                           <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
                             <span title={memberAddedAt[p] ? undefined : "We only started tracking add dates from now on."}>
                               {memberAddedAt[p] ? `Added ${formatRelativeMs(memberAddedAt[p])}` : "Added —"}
@@ -1691,7 +1691,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
               </div>
 
               <div className="border-t border-border/20 pt-3">
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">
                   Muted or removed ({mutedUsers.length})
                 </h4>
                 <UserListToolbar
@@ -1713,7 +1713,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
                     {mutedFiltered.filtered.map((p) => (
                       <div key={p} className="group flex items-center gap-2 px-2 py-1 rounded text-[12px] hover:bg-muted/20">
                         <div className="flex flex-col flex-1 min-w-0">
-                          <span className="font-mono text-danger dark:text-red-400/70 truncate">{memberProfiles[p]?.name || p.slice(0, 16) + "…"}</span>
+                          <span className="font-mono text-danger dark:text-red-400 truncate">{memberProfiles[p]?.name || p.slice(0, 16) + "…"}</span>
                           <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
                             <span title={mutedAddedAt[p] ? undefined : "We only started tracking mute dates from now on."}>
                               {mutedAddedAt[p] ? `Muted ${formatRelativeMs(mutedAddedAt[p])}` : "Muted —"}
@@ -1726,7 +1726,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
                           size="sm"
                           variant="ghost"
                           onClick={() => handleUnmuteUser(p)}
-                          className="touch-target h-5 text-[12px] text-emerald-600/70 dark:text-emerald-400/70 reveal-on-hover px-1"
+                          className="touch-target h-5 text-[12px] text-emerald-600 dark:text-emerald-400 reveal-on-hover px-1"
                           title="Unmute"
                           data-testid={`ops-unmute-${p.slice(0, 8)}`}
                         >
@@ -1756,7 +1756,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
               </div>
 
               <div className="border-t border-border/20 pt-3">
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">Add a person</h4>
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">Add a person</h4>
                 <Button
                   size="sm"
                   onClick={() => setShowAddMemberSheet(true)}
@@ -1772,7 +1772,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
               </div>
 
               <div className="border-t border-border/20 pt-3">
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">Create an invite code</h4>
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">Create an invite code</h4>
                 <div className="flex gap-2">
                   <Input
                     value={inviteCode}
@@ -1793,7 +1793,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
               </div>
 
               <div className="border-t border-border/20 pt-3">
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">Delete a post</h4>
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">Delete a post</h4>
                 <div className="flex gap-2">
                   <Input
                     value={deleteEventId}
@@ -1818,7 +1818,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
                   "End this space" last: nobody should reach it on the way to
                   something else. */}
               <div className="border-t border-border/20 pt-3">
-                <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">Remove group</h4>
+                <h4 className="text-[14px] font-medium text-foreground mb-1.5">Remove group</h4>
                 <Button
                   size="sm"
                   onClick={() => setConfirmDeleteGroup(true)}
@@ -1840,7 +1840,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
 
               {modLog.length > 0 && (
                 <div className="border-t border-border/20 pt-3">
-                  <h4 className="text-[14px] font-medium text-foreground/80 mb-1.5">
+                  <h4 className="text-[14px] font-medium text-foreground mb-1.5">
                     Moderation history ({modLog.length})
                   </h4>
                   <div className="max-h-40 overflow-y-auto space-y-1">
@@ -1849,7 +1849,7 @@ function CommsManagementSection({ relayUrl, nip11 }: { relayUrl: string; nip11: 
                       const targetEvent = e.tags.find((t) => t[0] === "e")?.[1];
                       return (
                         <div key={e.id} className="flex items-center gap-2 px-2 py-1 rounded text-[12px] bg-muted/10 hover:bg-muted/20">
-                          <span className="text-brand dark:text-brand/70 font-medium shrink-0">
+                          <span className="text-brand dark:text-brand font-medium shrink-0">
                             {getModerationActionName(e.kind)}
                           </span>
                           {targetPubkey && (

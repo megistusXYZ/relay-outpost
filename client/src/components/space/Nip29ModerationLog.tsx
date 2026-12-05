@@ -27,17 +27,17 @@ function LogRow({ event }: { event: NostrEvent }) {
   const targetPk = event.tags.find((t) => t[0] === "p")?.[1];
   const target = useQueuePerson(targetPk ?? "");
   return (
-    <div className="flex items-start gap-2 text-[11px] text-muted-foreground/70 px-0.5">
+    <div className="flex items-start gap-2 text-xs text-muted-foreground px-0.5">
       <ShieldAlert className="w-3 h-3 shrink-0 mt-0.5 text-muted-foreground/40" />
       <div className="min-w-0 flex-1">
         <p className="leading-snug">
-          <span className="font-medium text-foreground/70">{actor.name}</span>{" "}
+          <span className="font-medium text-foreground">{actor.name}</span>{" "}
           <span>{getModerationActionPhrase(event.kind)}</span>
-          {targetPk ? <> <span className="font-medium text-foreground/70">{target.name}</span></> : null}
+          {targetPk ? <> <span className="font-medium text-foreground">{target.name}</span></> : null}
         </p>
-        {event.content && <p className="text-muted-foreground/45 italic truncate">“{event.content}”</p>}
+        {event.content && <p className="text-muted-foreground italic truncate">“{event.content}”</p>}
       </div>
-      <span className="shrink-0 text-muted-foreground/40">
+      <span className="shrink-0 text-muted-foreground">
         {formatDistanceToNow(new Date(event.created_at * 1000), { addSuffix: true })}
       </span>
     </div>

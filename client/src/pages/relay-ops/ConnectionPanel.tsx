@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 const TONE = {
   checking: "text-muted-foreground",
   connected: "text-success dark:text-emerald-400",
-  retrying: "text-amber-600 dark:text-amber-400",
+  retrying: "text-warning",
   error: "text-danger dark:text-red-400",
   offline: "text-muted-foreground",
 } as const;
@@ -152,7 +152,7 @@ export function ConnectionPanel({ relayUrl, relayName }: { relayUrl: string; rel
         </div>
         <p className="mt-2 text-[12px] text-muted-foreground" data-testid="conn-policy-why">
           {policy.chosen
-            ? <>Your choice. <button type="button" onClick={() => choose(null)} className="min-h-[36px] font-medium text-foreground/80 underline-offset-4 hover:underline" data-testid="conn-policy-default">Use the default</button></>
+            ? <>Your choice. <button type="button" onClick={() => choose(null)} className="min-h-[36px] font-medium text-foreground underline-offset-4 hover:underline" data-testid="conn-policy-default">Use the default</button></>
             : policy.because ? `The default here: ${policy.because.charAt(0).toLowerCase()}${policy.because.slice(1)}.` : "The default for relays you don't run: ask first."}
         </p>
       </section>

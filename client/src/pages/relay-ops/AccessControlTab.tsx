@@ -318,7 +318,7 @@ function PubkeySearchInput({ type, inputValue, setInput, buttonLabel, buttonClas
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <div className="text-sm sm:text-xs font-medium text-foreground/90 truncate">
+              <div className="text-sm sm:text-xs font-medium text-foreground truncate">
                 {name || `${event.pubkey.slice(0, 12)}...`}
               </div>
               {nip05 && <div className="text-[12px] text-muted-foreground truncate">{nip05}</div>}
@@ -1246,10 +1246,10 @@ export function AccessControlTab({ relayUrl, nip11, part = "rules", only, onOpen
           type="allow"
           icon={<UserCheck className="w-3.5 h-3.5 text-green-600 dark:text-green-400/70" />}
           label="Allowed to post"
-          labelClass="text-success dark:text-green-300/80"
+          labelClass="text-success dark:text-green-300"
           description="Where only approved people can post, these are the approved people."
           borderClass="border-green-400/25 dark:border-green-400/15"
-          badgeClass="border-green-400/30 dark:border-green-400/20 text-success dark:text-green-400/70"
+          badgeClass="border-green-400/30 dark:border-green-400/20 text-success dark:text-green-400"
           list={allowlist}
           inputValue={newAllow}
           setInput={setNewAllow}
@@ -1274,10 +1274,10 @@ export function AccessControlTab({ relayUrl, nip11, part = "rules", only, onOpen
         type="block"
         icon={<UserX className="w-3.5 h-3.5 text-red-600/80 dark:text-red-400/70" />}
         label="Banned"
-        labelClass="text-danger dark:text-red-300/80"
+        labelClass="text-danger dark:text-red-300"
         description="Can't post here. What they posted before stays unless you remove it."
         borderClass="border-red-400/25 dark:border-red-400/15"
-        badgeClass="border-red-400/30 dark:border-red-400/20 text-danger dark:text-red-400/70"
+        badgeClass="border-red-400/30 dark:border-red-400/20 text-danger dark:text-red-400"
         list={blocklist}
         inputValue={newBlock}
         setInput={setNewBlock}

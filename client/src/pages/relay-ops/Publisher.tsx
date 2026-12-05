@@ -32,7 +32,7 @@ const TEMPLATES: { label: string; value: object }[] = [
 const STATUS: Record<PublishStatus, { word: string; cls: string }> = {
   accepted: { word: "Accepted", cls: "text-success dark:text-emerald-400" },
   refused: { word: "Refused", cls: "text-danger dark:text-red-400" },
-  "needs-sign-in": { word: "Wants you to sign in", cls: "text-amber-600 dark:text-amber-400" },
+  "needs-sign-in": { word: "Wants you to sign in", cls: "text-warning" },
   unreached: { word: "Couldn't reach", cls: "text-warning dark:text-amber-400" },
   waiting: { word: "No answer yet", cls: "text-muted-foreground" },
 };
@@ -151,7 +151,7 @@ export function Publisher({ relays, initialText }: { relays: string[]; initialTe
         <div className="flex flex-wrap items-center gap-x-1 px-3 pt-2 text-[13px] text-muted-foreground">
           Start from:
           {TEMPLATES.map((t) => (
-            <button key={t.label} type="button" onClick={() => setText(pretty(t.value))} className="min-h-[40px] px-2 font-medium text-foreground/80 hover:text-brand" data-testid="publisher-template">{t.label}</button>
+            <button key={t.label} type="button" onClick={() => setText(pretty(t.value))} className="min-h-[40px] px-2 font-medium text-foreground hover:text-brand" data-testid="publisher-template">{t.label}</button>
           ))}
         </div>
         <div className="p-3 sm:p-4 pt-1 space-y-3">
