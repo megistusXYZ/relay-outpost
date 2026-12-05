@@ -49,9 +49,11 @@ function chime(): void {
   } catch { /* silent is fine */ }
 }
 
+// Until the caller's profile is here there is no name to show, and a short key
+// is not one: it reads as noise and then jumps to the name a moment later.
 function CallerName({ pubkey }: { pubkey: string }) {
-  const { name } = useConcordProfile(pubkey);
-  return <>{name}</>;
+  const { name, hasProfile } = useConcordProfile(pubkey);
+  return <>{hasProfile ? name : "Someone"}</>;
 }
 
 export function CallRinger({ me, inCallKey, onScreenKey = null, onJoin, onRing }: {
