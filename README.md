@@ -17,7 +17,7 @@ Relay Outpost treats relays as first-class social spaces — not just infrastruc
 <table>
   <tr>
     <td width="50%"><img src=".github/screenshots/feed.webp" alt="Home feed"><br><sub><b>Home feed</b> — For You, Following, and Saved lanes with trust-aware ranking</sub></td>
-    <td width="50%"><img src=".github/screenshots/discover.webp" alt="Discover"><br><sub><b>Discover</b> — live tiles for streams, audio, events, videos, images, and people to follow</sub></td>
+    <td width="50%"><img src=".github/screenshots/discover.webp" alt="Discover"><br><sub><b>Discover</b> — a daily edition from your people, your communities, and the sources you chose, led by the story your sources agree on</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src=".github/screenshots/thread-trust.webp" alt="Thread with Web of Trust breakdown"><br><sub><b>Threads</b> — reply trees with a per-thread Web of Trust breakdown of who's talking</sub></td>
