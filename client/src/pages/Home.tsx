@@ -11,6 +11,7 @@ import { takeFirstScreen } from "@/lib/first-screen";
 import { fetchCircleTrending, coverageNote } from "@/lib/circle-trending-source";
 import { rankCircleTrending, type Interaction } from "@/lib/circle-trending";
 import { articleBand } from "@/lib/article-band";
+import { fallbackVoices, shouldFallBack } from "@/lib/trending-fallback";
 import { queryAnswered } from "@/lib/relay-reach";
 import { firstScreenRanks, firstScreenTaken, subscribeFirstScreenRanks } from "@/lib/first-screen-ingest";
 import { chooseDiscoverLens } from "@/lib/discover-trust";
@@ -771,7 +772,7 @@ export default function Home() {
     follows: followSet, me: pubkey,
     reposterOf: (id) => repostMapRef.current.get(id)?.pubkey,
   }), [followSet, pubkey]);
-  const { fofSet } = useFollowsOfFollows(follows);
+  const { fofSet, fofCounts } = useFollowsOfFollows(follows);
 
 
   const [, setFollowerVersion] = useState(0);
@@ -2105,29 +2106,104 @@ export default function Home() {
   // the Articles rule (lib/article-band.ts): people you follow, plus, with the
   // wider network on, writers your network vouches for. Ranked here rather
   // than in the loader, because follows and trust scores arrive after a list.
+  const trendBand = useCallback((pk: string) => articleBand(pk, {
+    me: pubkey,
+    isFollowed: (p) => followSet.has(p),
+    followedByFollows: (p) => fofSet.has(p),
+    trustScore: (p) => grapeRankScores?.get(p),
+    flagged: (p) => !!flaggedPubkeys?.has(p),
+    widerNetworkOn,
+  }), [pubkey, followSet, fofSet, grapeRankScores, flaggedPubkeys, widerNetworkOn]);
   const trendingRows = useMemo(() => {
     const now = Math.floor(Date.now() / 1000);
     const since = now - trendingSpanSeconds(trendingSelector);
-    const band = (pk: string) => articleBand(pk, {
-      me: pubkey,
-      isFollowed: (p) => followSet.has(p),
-      followedByFollows: (p) => fofSet.has(p),
-      trustScore: (p) => grapeRankScores?.get(p),
-      flagged: (p) => !!flaggedPubkeys?.has(p),
-      widerNetworkOn,
-    });
+    const band = trendBand;
     // Mutes, reports and muted words apply as everywhere; a post older than the span is not this span's news.
     const candidates = spamFilter(trendingPosts.filter((e) => e.created_at >= since), { follows: followSet, followsOfFollows: fofSet, reachDepth: "off" });
     return rankCircleTrending(candidates, trendingInteractions, { me: pubkey, isFollowed: (p) => followSet.has(p), inCircle: (p) => band(p) !== null }, now);
-  }, [trendingPosts, trendingInteractions, trendingSelector, pubkey, followSet, fofSet, grapeRankScores, flaggedPubkeys, widerNetworkOn, spamFilter]);
-  const trendingReasons = useMemo(() => new Map(trendingRows.map((r) => [r.post.id, r.reason])), [trendingRows]);
+  }, [trendingPosts, trendingInteractions, trendingSelector, pubkey, followSet, fofSet, trendBand, spamFilter]);
+
+  // When your own circle has nothing trending (lib/trending-fallback.ts): with
+  // the wider network on, the same question is asked one step out, of the
+  // people your people follow, and the list says so.
+  const fallbackVoiceList = useMemo(() => !widerNetworkOn ? [] : fallbackVoices({
+    fofCounts,
+    me: pubkey,
+    isFollowed: (p) => followSet.has(p),
+    isFlagged: (p) => !!flaggedPubkeys?.has(p),
+    // Being followed by your people is the vouch. Someone is left out only on
+    // a KNOWN score your trust choice hides: "not looked up yet" is not a verdict.
+    isExcluded: (p) => wotEnabled && wotReady && !!grapeRankScores?.has(p) && excludedTiers.has(getAuthorTier(p)),
+  }), [widerNetworkOn, fofCounts, pubkey, followSet, flaggedPubkeys, wotEnabled, wotReady, excludedTiers, getAuthorTier, grapeRankScores]);
+  const fallbackVoicesRef = useRef(fallbackVoiceList);
+  fallbackVoicesRef.current = fallbackVoiceList;
+  const [trendingFallback, setTrendingFallback] = useState<{ key: string; state: "loading" | "done" | "unreached"; posts: Event[]; interactions: Interaction[] } | null>(null);
+  const wantTrendingFallback = feedMode === "deep_scan" && !holdForTrust && shouldFallBack({
+    widerNetworkOn,
+    circleReached: trendingReached,
+    circleLoading: trendingLoading,
+    circleRows: trendingRows.length,
+    voices: fallbackVoiceList.length,
+  });
+  useEffect(() => {
+    if (!wantTrendingFallback) return;
+    const key = `${trendingSelector}:${trendingCoveredSince ?? 0}`;
+    if (trendingFallback?.key === key) return;
+    let cancelled = false;
+    // Follow lists and trust scores are still arriving when the circle first
+    // comes back empty; a short wait lets the people worth asking settle.
+    const timer = setTimeout(async () => {
+      const voices = fallbackVoicesRef.current;
+      if (voices.length === 0) return;
+      setTrendingFallback({ key, state: "loading", posts: [], interactions: [] });
+      try {
+        const since = Math.floor(Date.now() / 1000) - trendingSpanSeconds(trendingSelector);
+        const relays = Array.from(new Set([...feedBaseRelays(), ...getOptimalRelaysForFeed(voices.slice(0, 300), 6)]));
+        const got = await fetchCircleTrending({
+          follows: voices,
+          since,
+          relays,
+          maxPages: 2,
+          query: (r: string[], f: Record<string, unknown>) => queryAnswered(r, f as Filter, 12_000),
+        });
+        if (cancelled) return;
+        for (const e of got.posts) eventStore.add(e);
+        // The trust choice needs a score for each writer before it can let a post through.
+        const writers = Array.from(new Set(got.posts.map((e) => e.pubkey)));
+        if (writers.length > 0) requestScoresBulk(writers);
+        setTrendingFallback({ key, state: got.reached ? "done" : "unreached", posts: got.posts, interactions: got.interactions });
+      } catch {
+        if (!cancelled) setTrendingFallback({ key, state: "unreached", posts: [], interactions: [] });
+      }
+    }, 1500);
+    return () => { cancelled = true; clearTimeout(timer); };
+    // trendingFallback is read for its key only; listing it would restart the wait on every result.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantTrendingFallback, trendingSelector, trendingCoveredSince, fallbackVoiceList.length > 0]);
+  const fallbackRows = useMemo(() => {
+    if (!wantTrendingFallback || !trendingFallback || trendingFallback.state !== "done") return [];
+    const now = Math.floor(Date.now() / 1000);
+    const since = now - trendingSpanSeconds(trendingSelector);
+    const voiceSet = new Set(fallbackVoiceList);
+    const candidates = applyTierFilter(spamFilter(trendingFallback.posts.filter((e) => e.created_at >= since), { follows: followSet, followsOfFollows: fofSet, reachDepth: "off" }));
+    return rankCircleTrending(candidates, trendingFallback.interactions, {
+      me: pubkey,
+      isFollowed: (p) => followSet.has(p),
+      // Writers your network vouches for; counted people are the ones asked about.
+      inCircle: (p) => voiceSet.has(p) || trendBand(p) !== null,
+      circleWords: "people your network trusts",
+    }, now);
+  }, [wantTrendingFallback, trendingFallback, trendingSelector, fallbackVoiceList, applyTierFilter, spamFilter, followSet, fofSet, pubkey, trendBand]);
+  const showingTrendingFallback = trendingRows.length === 0 && fallbackRows.length > 0;
+  const trendingFallbackLoading = wantTrendingFallback && (!trendingFallback || trendingFallback.state === "loading");
+  const trendingReasons = useMemo(() => new Map([...trendingRows, ...fallbackRows].map((r) => [r.post.id, r.reason])), [trendingRows, fallbackRows]);
   // Honest about a span it could not cover (lib/circle-trending-source.ts).
   const trendingCoverage = useMemo(() => {
     if (trendingCoveredSince === null) return null;
     const now = Math.floor(Date.now() / 1000);
     return coverageNote(now - trendingSpanSeconds(trendingSelector), trendingCoveredSince, now);
   }, [trendingCoveredSince, trendingSelector]);
-  const tierFilteredTrending = useMemo(() => trendingRows.map((r) => r.post), [trendingRows]);
+  const tierFilteredTrending = useMemo(() => (trendingRows.length > 0 ? trendingRows : fallbackRows).map((r) => r.post), [trendingRows, fallbackRows]);
 
   // Trending is a ranking of its own, so the
   // Posts/Replies/All content filter doesn't apply here — Trending always shows
@@ -2152,7 +2228,7 @@ export default function Home() {
 
   const tierHiddenCount = useMemo(() => {
     if (excludedTiers.size === 0 || !wotEnabled) return 0;
-    if (feedMode === "deep_scan") return trendingPosts.length - tierFilteredTrending.length;
+    if (feedMode === "deep_scan") return Math.max(0, trendingPosts.length - tierFilteredTrending.length);
     return sortedFiltered.length - tierFilteredFeed.length;
   }, [feedMode, excludedTiers, wotEnabled, sortedFiltered, tierFilteredFeed, trendingPosts, tierFilteredTrending]);
 
@@ -3119,7 +3195,12 @@ export default function Home() {
             the tab refreshes) — Trending renders no control row under the tabs, matching
             every other feed mode. Only this transient loading feedback line
             survives (posts already on screen, a new chart on its way). */}
-        {feedMode === "deep_scan" && !trendingLoading && trendingCoverage && tierFilteredTrending.length > 0 && (
+        {feedMode === "deep_scan" && showingTrendingFallback && (
+          <p className="mb-3 px-1 text-[13px] text-muted-foreground" data-testid="text-trending-fallback">
+            Nothing is trending in your circle yet. These are popular with people your network trusts.
+          </p>
+        )}
+        {feedMode === "deep_scan" && !trendingLoading && trendingCoverage && !showingTrendingFallback && tierFilteredTrending.length > 0 && (
           <p className="mb-3 px-1 text-[13px] text-muted-foreground" data-testid="text-trending-coverage">{trendingCoverage}</p>
         )}
         {feedMode === "deep_scan" && trendingLoading && trendingPosts.length > 0 && (
@@ -3332,6 +3413,8 @@ export default function Home() {
             </>)}
           </div>
         ) : isFollowsLoading || isGlobalLoading || isTrendingLoading || isCustomLoading ? (
+          <FeedSkeletonList count={5} />
+        ) : displayedEvents.length === 0 && feedMode === "deep_scan" && trendingFallbackLoading ? (
           <FeedSkeletonList count={5} />
         ) : displayedEvents.length === 0 && feedMode === "deep_scan" ? (
           <div
