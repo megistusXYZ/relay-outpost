@@ -339,7 +339,7 @@ export function MediaCommentsSection({ event, open, autoComposer = false }: { ev
             {collapsed ? <ChevronDown className="w-3 h-3 text-muted-foreground/50" /> : <ChevronUp className="w-3 h-3 text-muted-foreground/50" />}
           </div>
           <button
-            className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground/70 transition-colors"
+            className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setSortOrder((s) => s === "oldest" ? "newest" : "oldest")}
             data-testid={`button-sort-comments-${event.id}`}
           >

@@ -593,7 +593,7 @@ export function MentionProfileLink({ pubkey }: { pubkey: string }) {
                 {copied ? (
                   <Check className="w-3 h-3 text-green-800 dark:text-green-400 ml-auto shrink-0" />
                 ) : (
-                  <Copy className="w-3 h-3 text-muted-foreground/50 ml-auto shrink-0 group-hover:text-muted-foreground/60 transition-colors" />
+                  <Copy className="w-3 h-3 text-muted-foreground/50 ml-auto shrink-0 group-hover:text-foreground transition-colors" />
                 )}
               </button>
 

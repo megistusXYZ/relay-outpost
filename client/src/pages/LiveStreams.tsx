@@ -1867,13 +1867,13 @@ function ParticipantBadge({ pubkey, role }: { pubkey: string; role: string }) {
                 className="flex items-center gap-2 group w-full text-left cursor-pointer hover:bg-white/[0.04] rounded-md px-1 -mx-1 py-0.5 transition-colors"
               >
                 <img src={nostrOstrichGif} alt="" className="w-4 h-4 object-contain shrink-0" />
-                <span className="text-xs text-white font-mono truncate group-hover:text-white/60 transition-colors">
+                <span className="text-xs text-white font-mono truncate group-hover:text-white transition-colors">
                   {shortNpub}
                 </span>
                 {copied ? (
                   <Check className="w-3 h-3 text-green-800 dark:text-green-400 ml-auto shrink-0" />
                 ) : (
-                  <Copy className="w-3 h-3 text-white/25 ml-auto shrink-0 group-hover:text-white/50 transition-colors" />
+                  <Copy className="w-3 h-3 text-white/25 ml-auto shrink-0 group-hover:text-white transition-colors" />
                 )}
               </button>
 

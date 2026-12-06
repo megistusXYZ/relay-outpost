@@ -101,7 +101,7 @@ export default function Tools() {
                         {followHealthCount}
                       </span>
                     )}
-                    <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-foreground transition-colors" />
                   </div>
                 </div>
               </div>

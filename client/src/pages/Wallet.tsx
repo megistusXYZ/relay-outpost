@@ -1660,9 +1660,9 @@ function TransactionDetailModal({ tx, enrichment, myPubkey, balanceHidden, onClo
             >
               <div className="flex items-center justify-between mb-1.5">
                 <p className="text-[13px] text-muted-foreground font-medium">Linked post</p>
-                <ExternalLink className="w-3 h-3 text-muted-foreground/30 group-hover/linked:text-foreground/60 transition-colors" />
+                <ExternalLink className="w-3 h-3 text-muted-foreground/30 group-hover/linked:text-foreground transition-colors" />
               </div>
-              <p className="text-[12px] text-foreground group-hover/linked:text-foreground/70 leading-relaxed line-clamp-3 transition-colors">
+              <p className="text-[12px] text-foreground group-hover/linked:text-foreground leading-relaxed line-clamp-3 transition-colors">
                 {eventContent.length > 300 ? eventContent.slice(0, 300) + "…" : eventContent}
               </p>
             </Link>
@@ -2701,7 +2701,7 @@ export default function WalletPage({ embedded = false }: { embedded?: boolean } 
                 variant="ghost"
                 size="icon"
                 onClick={() => setShowLightningQR(true)}
-                className="absolute top-3 right-3 z-20 h-8 w-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] hover:border-white/[0.15] text-white hover:text-white/80 backdrop-blur-sm"
+                className="absolute top-3 right-3 z-20 h-8 w-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] hover:border-white/[0.15] text-white hover:text-white backdrop-blur-sm"
                 aria-label="Show Lightning address QR code"
                 data-testid="button-wallet-qr-quick"
               >
@@ -2717,7 +2717,7 @@ export default function WalletPage({ embedded = false }: { embedded?: boolean } 
                 <span className="text-[12px] text-white font-medium">Balance</span>
                 <button
                   onClick={toggleBalanceVisibility}
-                  className="text-white hover:text-white/60 transition-colors cursor-pointer"
+                  className="text-white hover:text-white transition-colors cursor-pointer"
                   data-testid="button-toggle-balance-wallet"
                   title={balanceHidden ? "Show balance" : "Hide balance"}
                 >
@@ -2771,7 +2771,7 @@ export default function WalletPage({ embedded = false }: { embedded?: boolean } 
                   size="sm"
                   onClick={refreshBalance}
                   disabled={balanceLoading}
-                  className="text-white hover:text-white/60 hover:bg-white/[0.06]"
+                  className="text-white hover:text-white hover:bg-white/[0.06]"
                   data-testid="button-refresh-balance"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${balanceLoading ? "animate-spin" : ""}`} />

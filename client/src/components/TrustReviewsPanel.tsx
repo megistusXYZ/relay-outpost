@@ -209,7 +209,7 @@ function VouchMenu({
         <button
           type="button"
           onClick={(e) => e.stopPropagation()}
-          className="shrink-0 inline-flex items-center justify-center w-9 h-9 -m-1 rounded-md text-muted-foreground/50 hover:text-foreground/80 hover:bg-white/[0.05] transition-colors"
+          className="shrink-0 inline-flex items-center justify-center w-9 h-9 -m-1 rounded-md text-muted-foreground/50 hover:text-foreground hover:bg-white/[0.05] transition-colors"
           aria-label="Vouch options"
           data-testid={`vouch-menu-${attestation.eventId}`}
         >
@@ -830,7 +830,7 @@ export function TrustReviewsPanel({ pubkey, embedded = false }: { pubkey: string
           <Button
             variant="ghost"
             size="sm"
-            className="w-full text-xs text-muted-foreground hover:text-foreground/80 gap-1"
+            className="w-full text-xs text-muted-foreground hover:text-foreground gap-1"
             onClick={() => setExpanded(!expanded)}
           >
             {expanded ? (
@@ -867,7 +867,7 @@ export function TrustReviewsPanel({ pubkey, embedded = false }: { pubkey: string
             <Button
               variant="ghost"
               size="sm"
-              className="w-full text-xs text-muted-foreground hover:text-foreground/70 gap-1"
+              className="w-full text-xs text-muted-foreground hover:text-foreground gap-1"
               onClick={() => setShowLowTrust(!showLowTrust)}
             >
               {showLowTrust ? (
