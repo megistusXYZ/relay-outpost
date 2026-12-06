@@ -405,6 +405,25 @@ export { loadLsScores, saveLsScores, clearLsScores };
 
 const inflightRequests = new Map<string, Promise<GrapeRankScore | null>>();
 
+/**
+ * The event that answers Brainstorm's sign-in challenge. Brainstorm's session
+ * login takes kind 22242 only; kind 27235 (NIP-98, which this used to sign) is
+ * refused there with "Invalid event". The `client` tag tells Brainstorm which
+ * app the sign-in came from.
+ */
+export function brainstormLoginTemplate(challenge: string, createdAt: number): EventTemplate {
+  return {
+    kind: 22242,
+    created_at: createdAt,
+    tags: [
+      ["t", "brainstorm_login"],
+      ["challenge", challenge],
+      ["client", "Relay Outpost"],
+    ],
+    content: "",
+  };
+}
+
 async function doAuthenticate(observerPubkey: string): Promise<boolean> {
   const failAndEmit = (reason: string): false => {
     _authLastFailAt = Date.now();
@@ -432,15 +451,7 @@ async function doAuthenticate(observerPubkey: string): Promise<boolean> {
     // never prompt the wrong signer when a user is logged in via nsec on a
     // device that also happens to have an extension installed.
     const appSigner = getGlobalSigner();
-    const eventTemplate: EventTemplate = {
-      kind: 27235,
-      created_at: Math.floor(Date.now() / 1000),
-      tags: [
-        ["t", "brainstorm_login"],
-        ["challenge", challenge],
-      ],
-      content: "",
-    };
+    const eventTemplate = brainstormLoginTemplate(challenge, Math.floor(Date.now() / 1000));
 
     let signedEvent: NostrEvent;
     try {
