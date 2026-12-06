@@ -73,6 +73,7 @@ import { getOutpostRelays } from "@/lib/outpost-relays";
 import { isWiderNetworkOnForViewer, isWiderNetworkOn, useWiderNetwork } from "@/lib/network-mode";
 import { WiderNetworkDoor } from "@/components/wider-network/WiderNetworkDoor";
 import { hasFirstOptIn } from "@/lib/first-opt-in";
+import { holdStateOf } from "@/lib/trust-hold";
 
 const KIND_LONG_FORM = 30023;
 // Discover safe floor: kinds the feed renders cleanly. The media kinds are
@@ -157,7 +158,7 @@ const PollsFeedLazy = lazy(() => lazyRetry(() => import("./PollsFeed")));
 
 export default function Home() {
   const { pubkey, follows } = useNostrAuth();
-  const { scores: grapeRankScores, flaggedPubkeys, isAuthorFlagged, requestScoresBulk, wotEnabled, wotReady, getAuthorTier } = useGrapeRankScores();
+  const { scores: grapeRankScores, flaggedPubkeys, isAuthorFlagged, requestScoresBulk, wotEnabled, wotReady, getAuthorTier, diagnostics: trustDiagnostics, retryAuth: retryTrustSignIn, clearCooldownAndRefresh: refreshTrustScores } = useGrapeRankScores();
   const [, navigate] = useLocation();
   const { filter: spamFilter } = useSpamFilter();
   const { toast } = useToast();
@@ -473,6 +474,25 @@ export default function Home() {
   // default lens vouches for shows (lib/first-opt-in.ts, owner 2026-10-10).
   const holdForTrust = widerNetworkOn && wotEnabled && !wotReady && !!pubkey && hasFirstOptIn(pubkey);
   holdForTrustRef.current = holdForTrust;
+  // The hold has three states, not two: still being worked out, ready, and
+  // "we never got to ask" (trust sign-in failed, or nothing answered within
+  // 20 seconds). The third says so and offers Retry; it never reads as
+  // "a few more minutes". In every held state the feed shows the people you
+  // follow, which is all the reads below ask for while holding.
+  const [holdWaitedLong, setHoldWaitedLong] = useState(false);
+  useEffect(() => {
+    if (!holdForTrust) { setHoldWaitedLong(false); return; }
+    const t = setTimeout(() => setHoldWaitedLong(true), 20_000);
+    return () => clearTimeout(t);
+  }, [holdForTrust]);
+  const trustSignInFailed = trustDiagnostics.authLastFailAt > 0 && trustDiagnostics.authLastFailAt >= trustDiagnostics.authLastSuccessAt;
+  const holdState = holdStateOf({ holding: holdForTrust, signInFailed: trustSignInFailed, signedIn: trustDiagnostics.authenticated, waitedLong: holdWaitedLong });
+  const [retryingTrust, setRetryingTrust] = useState(false);
+  const retryTrust = useCallback(async () => {
+    if (retryingTrust) return;
+    setRetryingTrust(true);
+    try { if (await retryTrustSignIn()) refreshTrustScores(); } finally { setRetryingTrust(false); }
+  }, [retryingTrust, retryTrustSignIn, refreshTrustScores]);
   const discoverEpoch = `${discoverV2 ? 1 : 0}:${activePreset}:${preferredLangs.join(",")}:${widerNetworkOn ? "net" : "space"}:${holdForTrust ? "hold" : "go"}`;
   // Broaden the global For You relay set: FAST base → follows' outbox →
   // community (joined outposts + curated group relays) → curated-discover pool,
@@ -1707,6 +1727,12 @@ export default function Home() {
     if (feedMode === "open_comms") {
       filtered = filtered.filter((e) => inFollowing(e, followingGate));
     }
+    // While the wider feed is held (lib/trust-hold.ts), For you is the people
+    // you follow and nothing else, including posts already in memory from
+    // before the hold began.
+    if (holdForTrust && feedMode === "raw_signal") {
+      filtered = filtered.filter((e) => inFollowing(e, followingGate));
+    }
 
     // Posts / Replies / All content lens — applies to For You, Following (and,
     // via the trending path, Trending). A repost is never a reply, so it stays
@@ -1850,7 +1876,7 @@ export default function Home() {
     // don't force a full recompute on every follower-count update.
     // profileVersion IS included: the profile floor hides unknown authors, so
     // kind-0 arrivals must re-run the filter to surface them (see above).
-  }, [feedMode, follows, allTextNotes, mediaNotes, supplementNotes, spamFilter, followSet, followingGate, activeCustomFeed, profileGetter, pubkey, contentFilter, hasMediaUrl, grapeRankScores, wotEnabled, isCustomMode, feedStyle, discoverV2, preferredLangs, flaggedPubkeys, fofSet, profileVersion, activePreset, serverRanks, usesDefaultLens]);
+  }, [feedMode, follows, allTextNotes, mediaNotes, supplementNotes, spamFilter, followSet, followingGate, activeCustomFeed, profileGetter, pubkey, contentFilter, hasMediaUrl, grapeRankScores, wotEnabled, isCustomMode, feedStyle, discoverV2, preferredLangs, flaggedPubkeys, fofSet, profileVersion, activePreset, serverRanks, usesDefaultLens, holdForTrust]);
   useEffect(() => {
     if (!postsShown && baseFilteredEvents.length > 0) { setPostsShown(true); markFirstPostsShown(); }
   }, [postsShown, baseFilteredEvents]);
@@ -3128,6 +3154,23 @@ export default function Home() {
         {/* FeedErrorBoundary: a render crash inside any feed lane (post card,
             virtualizer, media mosaic) must never unmount the tabs/menu/nav
             above — it collapses to a compact "Reload feed" card instead. */}
+        {holdState !== "none" && !feedIsDoor && (feedMode === "raw_signal" || feedMode === "deep_scan") && (
+          <div className="glass-card rounded-lg px-4 py-3 mb-3 flex flex-wrap items-center gap-x-4 gap-y-2" role="status" data-testid="home-feed-trust-hold" data-hold-state={holdState}>
+            <div className="flex-1 min-w-[220px]">
+              <p className="text-sm font-medium">{holdState === "unreachable" ? "We couldn't reach your safety filter" : "Getting your safety filter ready"}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {holdState === "unreachable"
+                  ? "Until it answers, you see only the people you follow."
+                  : "This takes a few minutes the first time. Until then you see only the people you follow."}
+              </p>
+            </div>
+            {holdState === "unreachable" && (
+              <Button variant="outline" size="sm" onClick={retryTrust} disabled={retryingTrust} data-testid="button-trust-hold-retry">
+                {retryingTrust ? "Trying…" : "Try again"}
+              </Button>
+            )}
+          </div>
+        )}
         <FeedErrorBoundary label="home">
         {feedMode === "custom_all" ? (
           <Suspense fallback={<FeedSkeletonList count={5} />}>
@@ -3136,13 +3179,6 @@ export default function Home() {
         ) : feedIsDoor ? (
           <div className="pt-2" data-testid="home-feed-door">
             <WiderNetworkDoor testId="wider-network-door-home" />
-          </div>
-        ) : holdForTrust && (feedMode === "raw_signal" || feedMode === "deep_scan") ? (
-          <div className="glass-card rounded-lg flex flex-col items-center justify-center py-12 text-center px-4" data-testid="home-feed-trust-hold">
-            <p className="text-sm font-medium mb-1">Getting your safety filter ready</p>
-            <p className="text-xs text-muted-foreground max-w-xs">
-              This takes a few minutes the first time. Until then you see people your network already trusts.
-            </p>
           </div>
         ) : showRawGate && feedMode === "raw_signal" ? (
           <div className="relative min-h-[420px] sm:min-h-[480px] rounded-xl overflow-hidden" data-testid="container-raw-gate">

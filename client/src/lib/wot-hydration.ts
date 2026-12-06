@@ -119,3 +119,20 @@ export function decideScoreRequest(state: ScoreRequestState): ScoreRequestDecisi
 
   return "enqueue";
 }
+
+/**
+ * What the viewer's readiness becomes after asking the trust service about
+ * their own calculation. Three outcomes, kept apart: the service answered
+ * with a date (ready), it answered with none (not calculated yet), or it
+ * could not be asked at all (`null`: sign-in failed or the service is down).
+ * "Could not ask" keeps whatever was saved, so a failed sign-in never turns
+ * a returning person's trust choices off.
+ */
+export function readinessAfterFetch(
+  result: { lastCalculated?: string | null } | null,
+  saved: string | null,
+): { lastCalculated: string | null; persist: "save" | "clear" | "keep" } {
+  if (result === null) return { lastCalculated: saved, persist: "keep" };
+  if (result.lastCalculated) return { lastCalculated: result.lastCalculated, persist: "save" };
+  return { lastCalculated: null, persist: "clear" };
+}

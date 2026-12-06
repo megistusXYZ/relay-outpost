@@ -119,3 +119,22 @@ export function isHiddenByTrust(opts: {
   if (!resolved) return false; // not yet known → keep visible
   return excludedTiers.has("none");
 }
+
+/**
+ * Careful ("Also hides accounts your network doesn't know yet") in a thread:
+ * a reply from an account with NO trust data folds away. Scored accounts are
+ * left to the trust levels; you and the people you follow never fold. Inert
+ * until the viewer's own trust is ready: before that, "no data" is true of
+ * everyone and says nothing about the author.
+ */
+export function foldsUnknownReply(opts: {
+  enabled: boolean;
+  ready: boolean;
+  excludedTiers: Set<SignalTier>;
+  influence: number | null;
+  inYourCircle: boolean;
+}): boolean {
+  if (!opts.enabled || !opts.ready || !opts.excludedTiers.has("none")) return false;
+  if (opts.inYourCircle) return false;
+  return opts.influence === null || opts.influence === undefined;
+}

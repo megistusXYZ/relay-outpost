@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planBulkResults, decideScoreRequest } from "./wot-hydration";
+import { planBulkResults, decideScoreRequest, readinessAfterFetch } from "./wot-hydration";
 
 const A = "a".repeat(64);
 const B = "b".repeat(64);
@@ -125,5 +125,26 @@ describe("decideScoreRequest", () => {
     expect(decide({ existing: -1 })).toBe("retry");
     expect(decide({ existing: -1, missAt: NOW - 1 })).toBe("skip");
     expect(decide({ existing: -1, missAt: NOW - COOLDOWN })).toBe("retry");
+  });
+});
+
+// Three outcomes of asking the trust service about the viewer's own
+// calculation: it has one, it has none, and we never got to ask (sign-in
+// failed or the service is down). The third must not read as the second.
+describe("readinessAfterFetch", () => {
+  const SAVED = "2026-10-27T07:16:46Z";
+
+  it("takes the calculation date the service answered with", () => {
+    expect(readinessAfterFetch({ lastCalculated: "2026-12-01T00:00:00Z" }, SAVED)).toEqual({ lastCalculated: "2026-12-01T00:00:00Z", persist: "save" });
+  });
+
+  it("clears readiness when the service answered that there is no calculation", () => {
+    expect(readinessAfterFetch({ lastCalculated: null }, SAVED)).toEqual({ lastCalculated: null, persist: "clear" });
+    expect(readinessAfterFetch({}, SAVED)).toEqual({ lastCalculated: null, persist: "clear" });
+  });
+
+  it("keeps what was saved when the service could not be asked", () => {
+    expect(readinessAfterFetch(null, SAVED)).toEqual({ lastCalculated: SAVED, persist: "keep" });
+    expect(readinessAfterFetch(null, null)).toEqual({ lastCalculated: null, persist: "keep" });
   });
 });

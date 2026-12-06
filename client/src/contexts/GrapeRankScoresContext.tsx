@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, useRef, useCallback, us
 import type { ReactNode } from "react";
 import { fetchConnectionScores, fetchGrapeRankScore, fetchSelfGrapeRank, getSignalTier, clearGrapeRankCache, loadLsScores, saveLsScores, clearLsScores, triggerGrapeRankCalculation, type SignalTier, type UserConnection, authenticateWithBrainstorm, onBrainstormAuthEvent, getBrainstormAuthStatus, getConnectionFetchStatus, clearBrainstormAuth } from "@/lib/graperank";
 import { fetchBrainstormWotBatch, onBrainstormBatchEvent, getBrainstormBatchStatus, clearBrainstormBatchCooldown } from "@/lib/brainstorm-search";
-import { planBulkResults, decideScoreRequest } from "@/lib/wot-hydration";
+import { planBulkResults, decideScoreRequest, readinessAfterFetch } from "@/lib/wot-hydration";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { fetchContactLists, resetContactListCache } from "@/lib/nostr";
 import { recordScoreSnapshot } from "@/lib/wot-history";
@@ -617,15 +617,19 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
         }
 
         // Readiness truth: a completed calculation exists for this observer.
-        if (result?.lastCalculated) {
-          setLastCalculated(result.lastCalculated);
-          try { localStorage.setItem(`relay-outpost-wot-lastcalc:${pubkey}`, result.lastCalculated); } catch {}
-        } else {
+        // A null result means the service could not be asked (sign-in failed
+        // or it is down): that keeps what was saved (lib/wot-hydration.ts).
+        let saved: string | null = null;
+        try { saved = localStorage.getItem(`relay-outpost-wot-lastcalc:${pubkey}`); } catch {}
+        const ready = readinessAfterFetch(result, saved);
+        setLastCalculated(ready.lastCalculated);
+        if (ready.persist === "save" && ready.lastCalculated) {
+          try { localStorage.setItem(`relay-outpost-wot-lastcalc:${pubkey}`, ready.lastCalculated); } catch {}
+        } else if (ready.persist === "clear") {
           // Never-calculated observer (new account / first sign-in): this is
           // the gap where trust UI hides. Remember we saw it so the ready
           // toast fires when the calculation lands.
           sawNotReadyRef.current = true;
-          setLastCalculated(null);
           try { localStorage.removeItem(`relay-outpost-wot-lastcalc:${pubkey}`); } catch {}
         }
       })
