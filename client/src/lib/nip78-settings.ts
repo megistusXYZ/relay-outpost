@@ -215,6 +215,7 @@ export function clearUserSpecificStorage(oldPubkey?: string): void {
       `relay-outpost-settings-seen:${oldPubkey}`,
       `flight_log_list_changes_${oldPubkey.slice(0, 16)}`,
       `graperank_scores_cache:${oldPubkey.slice(0, 8)}`,
+      `graperank_scores_cache_v2:${oldPubkey.slice(0, 8)}`,
     ];
     for (const key of prefixedKeys) {
       try { localStorage.removeItem(key); } catch {}

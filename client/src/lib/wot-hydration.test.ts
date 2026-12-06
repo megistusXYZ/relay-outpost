@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planBulkResults, decideScoreRequest, readinessAfterFetch } from "./wot-hydration";
+import { planBulkResults, decideScoreRequest, readinessAfterFetch, personalAnswerEffect, scoresWorthSaving } from "./wot-hydration";
 
 const A = "a".repeat(64);
 const B = "b".repeat(64);
@@ -146,5 +146,48 @@ describe("readinessAfterFetch", () => {
   it("keeps what was saved when the service could not be asked", () => {
     expect(readinessAfterFetch(null, SAVED)).toEqual({ lastCalculated: SAVED, persist: "keep" });
     expect(readinessAfterFetch(null, null)).toEqual({ lastCalculated: null, persist: "keep" });
+  });
+});
+
+// The shared list is a stand-in for the viewer's own network, never a second
+// opinion over it. Once the viewer's own trust is ready and it answers "I
+// don't know this account", a shared-list score must not keep showing. Seen
+// live on 2026-12-06: a wallet-scam reply rendered as Trusted on a shared
+// score of 0.92 while the viewer's own network had no score for the author.
+describe("personalAnswerEffect", () => {
+  it("writes the viewer's own score over anything provisional", () => {
+    expect(personalAnswerEffect({ asked: true, influence: 0.3, viewerReady: true })).toBe("write");
+    expect(personalAnswerEffect({ asked: true, influence: 0, viewerReady: true })).toBe("write");
+  });
+
+  it("drops the shared score when the viewer's own network answers that it doesn't know the account", () => {
+    expect(personalAnswerEffect({ asked: true, influence: null, viewerReady: true })).toBe("drop");
+  });
+
+  it("keeps the shared score while the viewer has no calculation of their own: then nobody is known", () => {
+    expect(personalAnswerEffect({ asked: true, influence: null, viewerReady: false })).toBe("keep");
+  });
+
+  it("keeps the shared score when the viewer's network could not be asked", () => {
+    expect(personalAnswerEffect({ asked: false, influence: null, viewerReady: true })).toBe("keep");
+  });
+});
+
+describe("planBulkResults: accounts the viewer's own network doesn't know", () => {
+  it("never writes a shared score for them again, and still asks the viewer's network afresh", () => {
+    const plan = planBulkResults(["a", "b"], new Map([["a", 0.92], ["b", 0.5]]), new Set(), Infinity, new Set(["a"]));
+    expect(plan.writes.has("a")).toBe(false);
+    expect(plan.writes.get("b")).toBe(0.5);
+    expect(plan.refine).toContain("a");
+  });
+});
+
+// Only the viewer's own answers are kept between sessions. A shared-list score
+// saved to disk came back next session looking settled, was never checked
+// against the viewer's own network again, and so stayed "Trusted" for good.
+describe("scoresWorthSaving", () => {
+  it("leaves out scores that are still only the shared list's", () => {
+    const saved = scoresWorthSaving(new Map([["mine", 0.4], ["shared", 0.92]]), new Set(["shared"]));
+    expect([...saved]).toEqual([["mine", 0.4]]);
   });
 });

@@ -7,7 +7,10 @@ const NIP85_RELAY = "wss://nip85.nosfabrica.com";
 
 const CACHE_TTL = 5 * 60 * 1000;
 const MAX_CACHE = 500;
-const LS_SCORES_KEY = "graperank_scores_cache";
+// v2 (2026-12-06): holds only the viewer's own answers. The first cache also
+// held shared-list scores, which came back each session looking settled.
+const LS_SCORES_KEY = "graperank_scores_cache_v2";
+const LS_SCORES_KEY_OLD = "graperank_scores_cache";
 const LS_SCORES_TTL = 30 * 60 * 1000;
 
 export interface UserConnection {
@@ -365,6 +368,7 @@ function lsKey(observerPubkey: string) {
 }
 
 function loadLsScores(observerPubkey: string): Map<string, number> {
+  try { localStorage.removeItem(`${LS_SCORES_KEY_OLD}:${observerPubkey.slice(0, 8)}`); } catch {}
   try {
     const raw = localStorage.getItem(lsKey(observerPubkey));
     if (!raw) return new Map();
@@ -719,6 +723,20 @@ function buildScoreFromGraphData(data: UserGraphData, observerPubkey: string | n
   };
 }
 
+/** Accounts the service answered about with no data at all, per observer. */
+const answeredEmpty = new Set<string>();
+
+/**
+ * Did the viewer's own network answer about this account? `result` is what
+ * fetchGrapeRankScore returned: a score (answered; influence may be null), or
+ * null, which is an answer only when the service replied with no data at all.
+ * Otherwise it could not be asked (sign-in failed, or the request did).
+ */
+export function personalAnswerOf(targetPubkey: string, observerPubkey: string, result: GrapeRankScore | null): { asked: boolean; influence: number | null } {
+  if (result) return { asked: true, influence: result.influence };
+  return { asked: answeredEmpty.has(cacheKey(targetPubkey, observerPubkey)), influence: null };
+}
+
 async function fetchAuthenticatedScore(
   targetPubkey: string,
   observerPubkey: string
@@ -743,8 +761,11 @@ async function fetchAuthenticatedScore(
 
   if (!hasUsableData(data)) {
     console.log("[GrapeRank] Auth returned empty data for", targetPubkey.slice(0, 8));
+    // The service answered, and has nothing at all on this account.
+    answeredEmpty.add(cacheKey(targetPubkey, observerPubkey));
     return null;
   }
+  answeredEmpty.delete(cacheKey(targetPubkey, observerPubkey));
 
   const score = buildScoreFromGraphData(data, observerPubkey);
   console.log("[GrapeRank] Score:", { influence: score.influence, tier: getSignalTier(score.influence), relationship: score.relationship, followedBy: score.followedByCount });
