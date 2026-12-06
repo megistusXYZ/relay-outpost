@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import { plainTitle } from "./plain-title";
 import { pipeUpstream, isPlaylistAnswer, looksLikePlaylist } from "./stream-proxy";
 import { crawlerPreviewLimit } from "./api-limits";
 import type { Server } from "http";
@@ -1805,7 +1806,7 @@ export async function registerRoutes(
           ? chaptersAttrs.url
           : "";
         return {
-          title: item.title || "",
+          title: plainTitle(item.title),
           link: item.link || "",
           description: (item.itunesSummary || item.contentSnippet || item.content || "").slice(0, 500),
           fullContent: (item["content:encoded"] || item.content || "").slice(0, 50000),
@@ -1836,7 +1837,7 @@ export async function registerRoutes(
       const hasPodcast = items.some((i: any) => i.audioUrl);
 
       const result = {
-        title: feed.title || "",
+        title: plainTitle(feed.title),
         description: feed.description || "",
         link: feed.link || "",
         image: feedImage,
@@ -1887,7 +1888,7 @@ export async function registerRoutes(
           new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000)),
         ]);
         items = (feed.items || []).slice(0, 30).map((i: any) => ({
-          title: i.title || "",
+          title: plainTitle(i.title),
           link: i.link || "",
           pubDate: i.pubDate || i.isoDate || "",
           description: (i.contentSnippet || i.content || "").slice(0, 500),
@@ -1898,7 +1899,7 @@ export async function registerRoutes(
       return (items || [])
         .map((i: any): NewsInput => ({
           source: src.source,
-          title: i.title || "",
+          title: plainTitle(i.title),
           link: i.link || "",
           pubDateMs: parsePubMs(i),
           description: typeof i.description === "string" ? i.description : "",
