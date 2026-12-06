@@ -80,6 +80,7 @@ import { useToast } from "@/hooks/use-toast";
 import { mutePubkey, isMutedPubkey } from "@/lib/spam-filter";
 import { useWiderNetwork } from "@/lib/network-mode";
 import { inYourSpace } from "@/lib/your-space";
+import { foldsUnknownReply, useExcludedTiers } from "@/lib/trust-filter";
 import { useBlurOutside, outsideSpaceBlurReason } from "@/lib/outside-space-blur";
 import { copyNostrId } from "@/lib/clipboard-bridge";
 import { ConfirmAction } from "@/components/ConfirmAction";
@@ -1984,6 +1985,10 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
   const { pubkey: viewerPubkey, follows: viewerFollows } = useNostrAuth();
   const widerNetworkOn = useWiderNetwork(viewerPubkey);
   const [showOutside, setShowOutside] = useState(false);
+  // Careful also folds replies from accounts with no trust data at all
+  // (lib/trust-filter.ts, foldsUnknownReply); one tap shows them.
+  const [showUnknown, setShowUnknown] = useState(false);
+  const { excludedTiers: sharedExcludedTiers } = useExcludedTiers();
   const viewerSpace = useMemo(() => ({ widerNetworkOn, follows: new Set(viewerFollows || []) }), [widerNetworkOn, viewerFollows]);
 
   useEffect(() => {
@@ -2082,7 +2087,7 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
     } catch {}
     return new Set();
   });
-  const { getAuthorInfluence: getReplyAuthorInfluence, flaggedPubkeys: replyFlaggedPubkeys, requestScoresBulk: requestReplyScoresBulk } = useGrapeRankScores();
+  const { getAuthorInfluence: getReplyAuthorInfluence, flaggedPubkeys: replyFlaggedPubkeys, requestScoresBulk: requestReplyScoresBulk, wotEnabled: replyTrustOn, wotReady: replyTrustReady } = useGrapeRankScores();
 
   // Prefetch reply-author WoT scores the moment replies stream in, so the trust
   // bar resolves fast instead of waiting for its own render-time fetch.
@@ -2099,8 +2104,10 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
   }, [allReplies, rootId, sortOrder]);
 
   const deletedEvents = useDeletedEvents();
-  const { filteredThreadTree, outsideCount } = useMemo(() => {
+  const { filteredThreadTree, outsideCount, unknownCount } = useMemo(() => {
     let outside = 0;
+    let unknown = 0;
+    const opPubkey = rootEvent?.pubkey;
     const authorInSpace = (pk: string) => pk === viewerPubkey || inYourSpace(viewerSpace, pk);
     function filterNodes(nodes: ThreadNode[]): ThreadNode[] {
       const result: ThreadNode[] = [];
@@ -2115,6 +2122,13 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
         // A muted person's reply is gone; their replies' replies stay.
         if (isMutedPubkey(author)) { result.push(...filterNodes(node.children)); continue; }
         if (!showOutside && !authorInSpace(author)) { outside += 1; result.push(...filterNodes(node.children)); continue; }
+        if (!showUnknown && foldsUnknownReply({
+          enabled: replyTrustOn,
+          ready: replyTrustReady,
+          excludedTiers: sharedExcludedTiers,
+          influence: getReplyAuthorInfluence(author),
+          inYourCircle: author === viewerPubkey || author === opPubkey || viewerSpace.follows.has(author),
+        })) { unknown += 1; result.push(...filterNodes(node.children)); continue; }
         const isFlagged = replyFlaggedPubkeys?.has(author) ?? false;
         // Same split as the trust bar: "unverified" (scored low) vs "unknown" (no
         // data). Excluding low-trust must NOT hide accounts we simply lack a score
@@ -2128,8 +2142,8 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
       }
       return result;
     }
-    return { filteredThreadTree: filterNodes(threadTree), outsideCount: outside };
-  }, [threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents]);
+    return { filteredThreadTree: filterNodes(threadTree), outsideCount: outside, unknownCount: unknown };
+  }, [threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents, showUnknown, replyTrustOn, replyTrustReady, sharedExcludedTiers, rootEvent?.pubkey]);
 
   const filteredNodeCount = useMemo(() => {
     function countNodes(nodes: ThreadNode[]): number {
@@ -2352,6 +2366,16 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
                 data-testid="button-show-outside-replies"
               >
                 {outsideCount} from outside your space
+              </button>
+            )}
+            {unknownCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowUnknown(true)}
+                className="ml-2 text-muted-foreground underline decoration-dotted underline-offset-2 min-h-[44px] -my-3"
+                data-testid="button-show-unknown-replies"
+              >
+                {unknownCount} from people your network doesn't know
               </button>
             )}
           </span>

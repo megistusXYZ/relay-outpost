@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isHiddenByTrust } from "./trust-filter";
+import { isHiddenByTrust, foldsUnknownReply } from "./trust-filter";
 import type { SignalTier } from "./graperank";
 
 const tiers = (...t: SignalTier[]) => new Set<SignalTier>(t);
@@ -40,5 +40,35 @@ describe("isHiddenByTrust — guards (unchanged behavior)", () => {
 
   it("hides a resolved unknown-influence account when 'none' is excluded", () => {
     expect(isHiddenByTrust({ enabled: true, excludedTiers: tiers("none"), influence: null, flagged: false, resolved: true })).toBe(true);
+  });
+});
+
+// Careful says "Also hides accounts your network doesn't know yet". In a
+// thread that means a reply from an account with no trust data at all folds
+// away (owner, 2026-12-06): that is where brand-new spam accounts land.
+describe("foldsUnknownReply", () => {
+  const careful = { excludedTiers: new Set<SignalTier>(["flagged", "none", "weak"]), enabled: true, ready: true };
+  const reply = { influence: null, inYourCircle: false };
+
+  it("folds a reply from an account with no trust data on Careful", () => {
+    expect(foldsUnknownReply({ ...careful, ...reply })).toBe(true);
+  });
+
+  it("never folds you or the people you follow", () => {
+    expect(foldsUnknownReply({ ...careful, ...reply, inYourCircle: true })).toBe(false);
+  });
+
+  it("leaves a scored account to the trust levels, even a zero", () => {
+    expect(foldsUnknownReply({ ...careful, influence: 0, inYourCircle: false })).toBe(false);
+    expect(foldsUnknownReply({ ...careful, influence: 0.4, inYourCircle: false })).toBe(false);
+  });
+
+  it("does nothing on Balanced or See everything", () => {
+    expect(foldsUnknownReply({ ...careful, ...reply, excludedTiers: new Set<SignalTier>(["flagged"]) })).toBe(false);
+    expect(foldsUnknownReply({ ...careful, ...reply, excludedTiers: new Set<SignalTier>(), enabled: false })).toBe(false);
+  });
+
+  it("does nothing until the viewer's own trust is ready: no data then says nothing about the author", () => {
+    expect(foldsUnknownReply({ ...careful, ...reply, ready: false })).toBe(false);
   });
 });
