@@ -4531,8 +4531,10 @@ input[type="date"]::-webkit-datetime-edit-text {
    drop shadow alone did not: white on a bright cover vanished. */
 #app-header:has(.header-banner-bg, .header-over-cover):not(:has(#header-identity-slot[data-audio="true"])) > button,
 #app-header:has(.header-banner-bg, .header-over-cover):not(:has(#header-identity-slot[data-audio="true"])) > a {
-  color: rgb(255 255 255 / 0.95);
-  background: rgb(0 0 0 / 0.38);
+  color: rgb(255 255 255);
+  /* 46%: white on this disc stays at 3:1 or better over the brightest cover
+     (38% measured 2.72:1 over a white one). */
+  background: rgb(0 0 0 / 0.46);
   backdrop-filter: blur(10px) saturate(1.2);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
   border-radius: 9999px;
