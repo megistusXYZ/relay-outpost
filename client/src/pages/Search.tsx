@@ -16,7 +16,7 @@ import { NewsIcon } from "@/components/icons/NewsIcon";
 import { searchUsersWithStatus, getLastBrainstormWotScores, fetchTrendingHashtags, fetchTrendingFeed, type TrendingHashtag, type SearchUsersStatus } from "@/lib/primal-cache";
 import { discoverByTopic } from "@/lib/brainstorm-search";
 import { lookupProfileDirect } from "@/lib/profile-direct";
-import { getRelaysForPurpose, pool, DEFAULT_RELAYS, fetchProfilesCached, eventStore, publishEvent, verifySignedEventKind } from "@/lib/nostr";
+import { getRelaysForPurpose, pool, DEFAULT_RELAYS, fetchProfilesCached, eventStore, feedBaseRelays, publishEvent, verifySignedEventKind } from "@/lib/nostr";
 import { queryAnswered } from "@/lib/relay-reach";
 import { getDisplayName, getAvatarUrl, getProfileContent, formatNpub, shortenNpub, KIND_LIVE_EVENT, KIND_METADATA, KIND_FOLLOW_LIST, LIVE_STREAM_RELAYS } from "@/lib/nostr-helpers";
 import { signWithTimeout } from "@/lib/signer-timeout";
@@ -91,6 +91,12 @@ import { useToast } from "@/hooks/use-toast";
 import { nip19 } from "nostr-tools";
 import type { Event } from "nostr-tools";
 import { lazyRetry } from "@/lib/lazy-retry";
+import { circleHashtags, peopleToMeet, liveRank, sharedLine, landingRows, minPeopleFor } from "@/lib/search-landing";
+import { getRecentSearches, recordRecentSearch, clearRecentSearches } from "@/lib/recent-searches";
+import { isMutedPubkey } from "@/lib/spam-filter";
+import { useFollowsOfFollows } from "@/hooks/use-follows-of-follows";
+import { articleBand } from "@/lib/article-band";
+import { getOptimalRelaysForFeed } from "@/lib/outbox";
 import { SEARCH_VIEWS, parseSearchView, topVerdict, hashtagMatches, type SearchView, type SearchGroup, type GroupCount } from "@/lib/search-view";
 import {
   queryWithTimeout,
@@ -293,6 +299,13 @@ export default function Search() {
     const t = setTimeout(() => send(text, true), 350);
     return () => clearTimeout(t);
   }, [text, send, isMediaHub]);
+  // A search is remembered (on this device only) once it has stood for a
+  // moment: a word half typed on the way to another is not a search.
+  useEffect(() => {
+    if (isMediaHub || !urlQuery.trim() || !viewerPubkey) return;
+    const t = setTimeout(() => recordRecentSearch(viewerPubkey, urlQuery), 2500);
+    return () => clearTimeout(t);
+  }, [urlQuery, isMediaHub, viewerPubkey]);
 
   // Search is the one purely-exploratory surface, so guests meet the wall
   // outright (the legacy-social model: the linked content renders, the browse
@@ -328,7 +341,7 @@ export default function Search() {
             <TabSearchBar
               query={text}
               setQuery={setText}
-              onSubmit={() => send(text, false)}
+              onSubmit={() => { send(text, false); if (text.trim()) recordRecentSearch(viewerPubkey, text); }}
               onClear={() => { setText(""); send("", false); }}
               loading={false}
               placeholder="Search people, hashtags, live and events"
@@ -412,8 +425,8 @@ function TopView({ urlQuery, updateUrl, widerNetworkOn, onOpen }: {
     return () => { gone = true; };
   }, [widerNetworkOn, trendingNames.length]);
 
-  // Nothing typed yet: the page opens on people worth knowing.
-  if (!urlQuery.trim()) return <PeopleTab embedded urlQuery="" updateUrl={updateUrl} />;
+  // Nothing typed yet: the landing.
+  if (!urlQuery.trim()) return <SearchLanding updateUrl={updateUrl} onOpen={onOpen} widerNetworkOn={widerNetworkOn} />;
 
   const tags = widerNetworkOn ? hashtagMatches(urlQuery, trendingNames, 4) : [];
   const verdict = topVerdict(Object.fromEntries(groups.map((g) => [g, g === "hashtags" ? tags.length : (counts[g] ?? null)])));
@@ -451,6 +464,192 @@ function TopView({ urlQuery, updateUrl, widerNetworkOn, onOpen }: {
         </p>
       )}
       {!widerNetworkOn && <div className="pt-2"><WiderNetworkDoor testId="wider-network-door-search-top" /></div>}
+    </div>
+  );
+}
+
+// ── Before anything is typed ─────────────────────────────────────────────────
+// Recent searches, who is live, the hashtags your circle uses, people to meet
+// (lib/search-landing.ts). A row with nothing in it is left out; an account
+// too new to fill any row gets the people-worth-knowing list instead.
+
+const LANDING_TAGS = 8;
+const LANDING_PEOPLE = 5;
+
+function SearchLanding({ updateUrl, onOpen, widerNetworkOn }: {
+  updateUrl: TabProps["updateUrl"];
+  onOpen: (view: SearchTab) => void;
+  widerNetworkOn: boolean;
+}) {
+  const { pubkey, follows } = useNostrAuth();
+  const { scores, flaggedPubkeys } = useGrapeRankScores();
+  const followList = useMemo(() => follows ?? [], [follows]);
+  const followSet = useMemo(() => new Set(followList), [followList]);
+  const { fofSet, fofCounts, fofBy } = useFollowsOfFollows(followList);
+
+  const [recent, setRecent] = useState<string[]>(() => getRecentSearches(pubkey));
+  useEffect(() => { setRecent(getRecentSearches(pubkey)); }, [pubkey]);
+
+  // Live: people you follow first, then people your network vouches for.
+  const [liveCount, setLiveCount] = useState<GroupCount>(null);
+  const rank = useCallback((host: string) => liveRank(host, {
+    isFollowed: (p) => followSet.has(p),
+    isVouched: (p) => articleBand(p, {
+      me: pubkey,
+      isFollowed: (x) => followSet.has(x),
+      followedByFollows: (x) => fofSet.has(x),
+      trustScore: (x) => scores?.get(x),
+      flagged: (x) => !!flaggedPubkeys?.has(x),
+      widerNetworkOn: true,
+    }) === "circle",
+    widerNetworkOn,
+  }), [followSet, fofSet, scores, flaggedPubkeys, pubkey, widerNetworkOn]);
+  const liveSlot = useMemo<TopSlot>(() => ({ limit: TOP_LIMIT, onCount: setLiveCount, onSeeAll: () => onOpen("live"), title: "Live now" }), [onOpen]);
+
+  // Hashtags: what the people you follow tagged in the last week.
+  const followsKey = followList.join(",");
+  const [tags, setTags] = useState<{ tag: string; people: number }[] | null>(null);
+  useEffect(() => {
+    if (!pubkey || followList.length === 0) { setTags([]); return; }
+    const cacheKey = `search_circle_tags_v1:${pubkey}`;
+    const cached = getSessionCache<{ tag: string; people: number }[]>(cacheKey);
+    if (cached && cached.length > 0) { setTags(cached); return; }
+    let gone = false;
+    const authors = followList.slice(0, 250);
+    const relays = Array.from(new Set([...feedBaseRelays(), ...getOptimalRelaysForFeed(authors, 6)]));
+    const since = Math.floor(Date.now() / 1000) - 7 * 24 * 3600;
+    queryAnswered(relays, { kinds: [1], authors, since, limit: 500 }, 10_000).then(({ events }) => {
+      if (gone) return;
+      const found = circleHashtags(events as Event[], { me: pubkey, limit: LANDING_TAGS, minPeople: minPeopleFor(followList.length) });
+      // Only a real answer is kept: an empty one is asked again next visit.
+      if (found.length > 0) setSessionCache(cacheKey, found);
+      setTags(found);
+    }).catch(() => { if (!gone) setTags([]); });
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pubkey, followsKey]);
+
+  // People to meet: followed by several of your people, not yet by you.
+  const meet = useMemo(() => peopleToMeet(fofCounts, {
+    me: pubkey,
+    isFollowed: (p) => followSet.has(p),
+    isHidden: (p) => !!flaggedPubkeys?.has(p) || isMutedPubkey(p),
+    limit: LANDING_PEOPLE,
+    minPeople: minPeopleFor(followList.length),
+    scoreOf: (p) => scores?.get(p),
+  }), [fofCounts, pubkey, followSet, flaggedPubkeys, followList.length, scores]);
+  const meetKey = meet.join(",");
+  const [, setProfileTick] = useState(0);
+  useEffect(() => {
+    if (meet.length === 0) return;
+    fetchProfilesCached(meet);
+    // Profiles arrive in the store a moment later; look again a few times.
+    let n = 0;
+    const t = setInterval(() => { setProfileTick((x) => x + 1); if (++n >= 6) clearInterval(t); }, 700);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meetKey]);
+  const meetRows = meet
+    .map((pk) => ({ pk, profile: eventStore.getReplaceable(KIND_METADATA, pk) as Event | undefined }))
+    .filter((r): r is { pk: string; profile: Event } => !!r.profile);
+
+  const rows = landingRows({
+    recent: recent.length,
+    live: typeof liveCount === "number" ? liveCount : 0,
+    hashtags: tags?.length ?? 0,
+    people: meetRows.length,
+  });
+  const settled = liveCount !== null && tags !== null;
+  const nameOf = (pk: string) => {
+    const p = eventStore.getReplaceable(KIND_METADATA, pk) as Event | undefined;
+    return p ? getDisplayName(p) : "";
+  };
+
+  return (
+    <div className="space-y-7" data-testid="container-search-landing" data-rows={rows.join(",")}>
+      {rows.includes("recent") && (
+        <section data-testid="landing-recent">
+          <div className="flex items-baseline justify-between mb-2">
+            <h2 className="text-[15px] font-semibold text-foreground">Recent</h2>
+            <button
+              type="button"
+              onClick={() => { clearRecentSearches(pubkey); setRecent([]); }}
+              className="min-h-11 px-1 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="landing-recent-clear"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {recent.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => updateUrl({ q })}
+                className="inline-flex items-center min-h-11 px-3.5 rounded-full border border-border text-[14px] text-foreground hover:border-foreground/40 transition-colors max-w-full"
+                data-testid="landing-recent-item"
+              >
+                <span className="truncate">{q}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Mounted even while it has nothing: it is the one asking who is live. */}
+      <LiveTab embedded top={liveSlot} rank={rank} urlQuery="" updateUrl={updateUrl} />
+
+      {rows.includes("hashtags") && tags && (
+        <section data-testid="landing-hashtags">
+          <h2 className="text-[15px] font-semibold text-foreground mb-2">Hashtags your circle uses</h2>
+          <div className="flex flex-wrap gap-2">
+            {tags.map(({ tag, people }) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => updateUrl({ tab: "hashtags", q: `#${tag}` })}
+                className="inline-flex items-baseline gap-1.5 min-h-11 px-3.5 py-2.5 rounded-full border border-border text-[14px] font-medium text-foreground hover:border-foreground/40 transition-colors"
+                data-testid={`landing-hashtag-${tag}`}
+              >
+                #{tag}
+                <span className="text-[13px] font-normal text-muted-foreground">{people} of your people</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {rows.includes("people") && (
+        <section data-testid="landing-people">
+          <TopHead title="People to meet" onSeeAll={() => onOpen("people")} testId="landing-people-all" />
+          <div className="divide-y divide-border">
+            {meetRows.map(({ pk, profile }) => {
+              const by = fofBy.get(pk) ?? [];
+              const line = sharedLine(by.map(nameOf).filter(Boolean).slice(0, 2), fofCounts.get(pk) ?? by.length);
+              const name = getDisplayName(profile) || shortenNpub(formatNpub(pk));
+              return (
+                <div key={pk} className="flex items-center gap-3 py-3" data-testid="landing-person">
+                  <Link href={`/profile/${formatNpub(pk)}`} className="flex items-center gap-3 min-w-0 flex-1 min-h-11">
+                    <Avatar className="w-11 h-11 shrink-0 border border-border/40">
+                      <AvatarImage src={getAvatarUrl(profile)} alt={name} />
+                      <AvatarFallback className="bg-muted text-foreground/60"><UserIcon className="w-4 h-4" /></AvatarFallback>
+                    </Avatar>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-semibold text-foreground truncate">{name}</span>
+                      {line && <span className="block text-[13px] text-muted-foreground truncate" data-testid="landing-person-shared">{line}</span>}
+                    </span>
+                  </Link>
+                  <QuickFollowButton targetPubkey={pk} isFollowed={followSet.has(pk)} />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {!settled && rows.length === 0 && <PeopleDiscoverySkeleton />}
+      {/* Too new to fill a row: people worth knowing, rather than a blank page. */}
+      {settled && rows.length === 0 && <PeopleTab embedded urlQuery="" updateUrl={updateUrl} />}
     </div>
   );
 }
@@ -607,6 +806,8 @@ type TopSlot = {
   /** null while still looking; "unreached" when it could not ask. */
   onCount: (n: GroupCount) => void;
   onSeeAll: () => void;
+  /** The section's heading, when it is not the group's own name. */
+  title?: string;
 };
 type TabProps = {
   urlQuery: string;
@@ -614,6 +815,8 @@ type TabProps = {
   /** Under the page's one search box: the group shows no box of its own. */
   embedded?: boolean;
   top?: TopSlot;
+  /** Live only: who may be shown and in what order (lower first; null = not shown). */
+  rank?: (hostPubkey: string) => number | null;
 };
 
 function detectNostrIdentifier(input: string): { type: "npub" | "hex" | "nprofile" | "nip05"; pubkey: string | null } | null {
@@ -2228,7 +2431,7 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
 }
 
 
-function LiveTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
+function LiveTab({ urlQuery, updateUrl, embedded, top, rank }: TabProps) {
   const [query, setQuery] = useState(urlQuery);
   const [liveEvents, setLiveEvents] = useState<LiveEventInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -2302,14 +2505,20 @@ function LiveTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   }, [fetchNonce]);
 
   const filtered = useMemo(() => {
-    if (!query.trim()) return liveEvents;
+    let shown = liveEvents;
+    if (rank) {
+      // The host is named in the stream's own tags; the publisher may be the service.
+      const ranked = shown.map((e) => ({ e, r: rank(e.host || e.hostPubkey || e.event.pubkey) })).filter((x): x is { e: LiveEventInfo; r: number } => x.r !== null);
+      shown = ranked.sort((a, b) => a.r - b.r).map((x) => x.e);
+    }
+    if (!query.trim()) return shown;
     const q = query.toLowerCase();
-    return liveEvents.filter(e =>
+    return shown.filter(e =>
       e.title.toLowerCase().includes(q) ||
       (e.summary || "").toLowerCase().includes(q) ||
       e.tags.some(t => t.toLowerCase().includes(q))
     );
-  }, [liveEvents, query]);
+  }, [liveEvents, query, rank]);
 
   // As a section of Top: say how many match, and show the best few.
   const topCount: GroupCount = loading ? null : unreachable && filtered.length === 0 ? "unreached" : filtered.length;
@@ -2319,7 +2528,7 @@ function LiveTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
     if (typeof topCount !== "number" || topCount === 0) return null;
     return (
       <section data-testid="top-live">
-        <TopHead title="Live" onSeeAll={top.onSeeAll} testId="top-live-all" />
+        <TopHead title={top.title ?? "Live"} onSeeAll={top.onSeeAll} testId="top-live-all" />
         <div className="space-y-2">
           {filtered.slice(0, top.limit).map(live => <LiveEventCard key={live.id} liveEvent={live} />)}
         </div>
