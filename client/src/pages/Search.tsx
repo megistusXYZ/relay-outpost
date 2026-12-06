@@ -13,10 +13,9 @@ import { SuggestedFollowsStrip } from "@/components/SuggestedFollowsStrip";
 import { VirtualFeed } from "@/components/VirtualFeed";
 import { SearchPill } from "@/components/SearchPill";
 import { NewsIcon } from "@/components/icons/NewsIcon";
-import { searchUsersWithStatus, getLastBrainstormWotScores, fetchTrendingHashtags, fetchTrendingFeed, searchNostr, searchNostrPaginated, type TrendingHashtag, type SearchUsersStatus } from "@/lib/primal-cache";
+import { searchUsersWithStatus, getLastBrainstormWotScores, fetchTrendingHashtags, fetchTrendingFeed, type TrendingHashtag, type SearchUsersStatus } from "@/lib/primal-cache";
 import { discoverByTopic } from "@/lib/brainstorm-search";
 import { lookupProfileDirect } from "@/lib/profile-direct";
-import { overallRanking } from "@/lib/trending-source";
 import { getRelaysForPurpose, pool, DEFAULT_RELAYS, fetchProfilesCached, eventStore, publishEvent, verifySignedEventKind } from "@/lib/nostr";
 import { queryAnswered } from "@/lib/relay-reach";
 import { getDisplayName, getAvatarUrl, getProfileContent, formatNpub, shortenNpub, KIND_LIVE_EVENT, KIND_METADATA, KIND_FOLLOW_LIST, LIVE_STREAM_RELAYS } from "@/lib/nostr-helpers";
@@ -29,9 +28,7 @@ import { getSignalTier, getSignalTierRingColor, type SignalTier } from "@/lib/gr
 import { getTrustPhrase, getTrustMark } from "@/lib/trust-words";
 import { TrustMark, TrustPhrase, useTrustTierOf } from "@/components/TrustMark";
 import { TrustTierGlyph } from "@/components/nostr-post/trust-tier-glyph";
-import { isMutedPubkey, isReportedPubkey, isReportedEvent } from "@/lib/spam-filter";
 import { useSpamFilter } from "@/hooks/use-spam-filter";
-import { useNostrMuteList } from "@/hooks/use-nostr-mute-list";
 
 import { useNostrFeeds } from "@/hooks/use-nostr-feeds";
 import { useFollowedHashtags } from "@/hooks/use-followed-hashtags";
@@ -61,10 +58,8 @@ import {
   Palette,
   Code2,
   Compass,
-  ShieldCheck,
   Brain,
   BookOpen,
-  Lock,
   ChevronDown,
   ChevronUp,
   Calendar as CalendarIcon,
@@ -73,7 +68,6 @@ import {
   Music,
   Image as ImageIcon,
   Video,
-  Film,
 } from "lucide-react";
 import {
   searchCalendarEvents,
@@ -97,6 +91,7 @@ import { useToast } from "@/hooks/use-toast";
 import { nip19 } from "nostr-tools";
 import type { Event } from "nostr-tools";
 import { lazyRetry } from "@/lib/lazy-retry";
+import { SEARCH_VIEWS, parseSearchView, topVerdict, hashtagMatches, type SearchView, type SearchGroup, type GroupCount } from "@/lib/search-view";
 import {
   queryWithTimeout,
   getSessionCache, setSessionCache,
@@ -119,7 +114,9 @@ class ProfileCardErrorBoundary extends React.Component<
   }
 }
 
-type SearchTab = "people" | "posts" | "hashtags" | "media" | "live" | "events" | "vouches";
+// The Search page's views (lib/search-view.ts), plus the Media hub, which is
+// its own destination reached from the sidebar and only shares this route.
+type SearchTab = SearchView | "media";
 
 // Media sub-types live under the "Media" primary tab (?tab=media&type=…).
 // Articles/Images/Videos reuse the standalone feed pages (rendered embedded);
@@ -192,29 +189,7 @@ function parseLiveEvent(event: Event): LiveEventInfo | null {
   };
 }
 
-const TAB_CONFIG: { key: SearchTab; label: string; icon: typeof FileText }[] = [
-  { key: "people", label: "People", icon: Users },
-  { key: "posts", label: "Posts", icon: FileText },
-  { key: "media", label: "Media", icon: Film },
-  { key: "live", label: "Live", icon: Radio },
-  { key: "hashtags", label: "Hashtags", icon: Hash },
-  { key: "events", label: "Events", icon: CalendarIcon },
-  // "Vouches" is hidden for public beta — the tab/card only had a "Coming Soon"
-  // placeholder. The SearchTab type, URL alias, and VouchesTab component are
-  // left in place so it's a one-line re-enable once the feature ships.
-];
-
 const SEARCH_PAGE_SIZE = 30;
-
-const LEGACY_FILTER_TO_TAB: Record<string, SearchTab> = {
-  hashtags: "hashtags",
-  posts: "posts",
-  people: "people",
-  users: "people",
-  live: "live",
-  events: "events",
-  vouches: "vouches",
-};
 
 // Old standalone media routes (and the former rss/audio primary tabs) now resolve
 // to the Media hub with a specific sub-type.
@@ -227,15 +202,6 @@ const LEGACY_TAB_TO_MEDIA: Record<string, MediaType> = {
   videos: "videos",
   articles: "articles",
 };
-
-function parseTabParam(raw: string | null, filters?: string | null): SearchTab {
-  if (raw && TAB_CONFIG.some(t => t.key === raw)) return raw as SearchTab;
-  if (filters) {
-    const mapped = LEGACY_FILTER_TO_TAB[filters.toLowerCase()];
-    if (mapped) return mapped;
-  }
-  return "people";
-}
 
 function parseMediaType(raw: string | null): MediaType {
   // Media is a visual hub, so it opens on Images (a grid) when no explicit ?type=
@@ -255,7 +221,8 @@ function resolveTabAndType(params: URLSearchParams): { tab: SearchTab; type: Med
     const explicit = params.get("type");
     return { tab: "media", type: explicit && MEDIA_TYPES.some(m => m.key === explicit) ? (explicit as MediaType) : legacy };
   }
-  return { tab: parseTabParam(rawTab, params.get("filters")), type: parseMediaType(params.get("type")) };
+  if (rawTab === "media") return { tab: "media", type: parseMediaType(params.get("type")) };
+  return { tab: parseSearchView(rawTab, params.get("filters")), type: parseMediaType(params.get("type")) };
 }
 
 function useSearchUrl() {
@@ -292,14 +259,12 @@ export default function Search() {
   const [activeTab, setActiveTab] = useState<SearchTab>(initialTab);
 
   // The Media hub is its own focused destination (reached via the sidebar's
-  // Media/News entries), so it drops the generic Discover chrome (heading +
-  // primary-tab selector) and lets MediaTab own its header — the sub-type chips
-  // ARE the tabs. People/Posts/etc. are reached via the Search entry instead.
+  // Media/News entries): it owns its header and has no part in the one box.
   const isMediaHub = activeTab === "media";
 
   const handleTabChange = useCallback((tab: SearchTab) => {
     setActiveTab(tab);
-    // Leaving Media drops the lingering ?type= so other tabs' URLs stay clean.
+    // Leaving Media drops the lingering ?type= so other views' URLs stay clean.
     updateUrl({ tab, type: tab === "media" ? undefined : null });
   }, [updateUrl]);
 
@@ -307,6 +272,27 @@ export default function Search() {
     const { tab } = resolveTabAndType(new URLSearchParams(searchStr));
     setActiveTab(tab);
   }, [searchStr]);
+
+  // One box for the whole page (owner, 2026-12-06). What is typed reaches the
+  // views through ?q=, a moment after the typing stops, so results fill the
+  // page as you type; Enter sends it at once.
+  const [text, setText] = useState(urlQuery);
+  const sentRef = useRef(urlQuery);
+  useEffect(() => {
+    // The address changed from elsewhere (a tag tapped, Back): the box follows.
+    if (urlQuery !== sentRef.current) { sentRef.current = urlQuery; setText(urlQuery); }
+  }, [urlQuery]);
+  const send = useCallback((value: string, replace: boolean) => {
+    const q = value.trim();
+    if (q === sentRef.current) return;
+    sentRef.current = q;
+    updateUrl({ q: q || null, replace });
+  }, [updateUrl]);
+  useEffect(() => {
+    if (isMediaHub) return;
+    const t = setTimeout(() => send(text, true), 350);
+    return () => clearTimeout(t);
+  }, [text, send, isMediaHub]);
 
   // Search is the one purely-exploratory surface, so guests meet the wall
   // outright (the legacy-social model: the linked content renders, the browse
@@ -323,49 +309,155 @@ export default function Search() {
     );
   }
 
+  const view = activeTab as SearchView;
+  const door = <div className="pt-2"><WiderNetworkDoor testId="wider-network-door-search" /></div>;
+
   // overflow-x-CLIP (not hidden): hidden promotes the page root into a scroll
-  // container on both axes, which clips the absolutely-positioned people
-  // typeahead on iOS; clip crops the x-axis without creating a scroller.
+  // container on both axes; clip crops the x-axis without creating a scroller.
   return (
     <div className="px-3 sm:px-4 py-4 sm:py-6 overflow-x-clip" data-testid="page-search">
       <div className="max-w-2xl mx-auto">
-        {/* No page title — the tab selector + search box ARE the page; content
-            starts immediately (same declutter as Feed/Outposts/Alerts). */}
-        {/* Media is reached via the sidebar (its own focused hub), not from the
-            Search tab selector — ?tab=media still resolves for those links.
-            ONE PageTabs row now serves both breakpoints (the old mobile
-            dropdown is gone). */}
-        {!isMediaHub && (
-        <PageTabs
-          className="mb-4"
-          testId="container-search-tabs"
-          ariaLabel="Search sections"
-          active={activeTab}
-          onChange={(key) => handleTabChange(key as SearchTab)}
-          tabs={TAB_CONFIG.filter(tab => tab.key !== "media" && tab.key !== "posts").map(tab => ({
-            key: tab.key,
-            label: tab.label,
-            icon: tab.icon,
-          }))}
-        />
+        {isMediaHub ? (
+          // Articles is the exception: it opens on people you follow and
+          // carries its own door for the wider band (owner, 2026-11-23).
+          searchWiderNetworkOn || mediaType === "articles"
+            ? <MediaTab mediaType={mediaType} urlQuery={urlQuery} updateUrl={updateUrl} />
+            : door
+        ) : (
+          <>
+            <TabSearchBar
+              query={text}
+              setQuery={setText}
+              onSubmit={() => send(text, false)}
+              onClear={() => { setText(""); send("", false); }}
+              loading={false}
+              placeholder="Search people, hashtags, live and events"
+              autoFocus={!urlQuery}
+            />
+            <PageTabs
+              className="mb-4"
+              testId="container-search-tabs"
+              ariaLabel="Search results"
+              active={view}
+              onChange={(key) => handleTabChange(key as SearchTab)}
+              tabs={SEARCH_VIEWS.map((v) => ({ key: v.key, label: v.label }))}
+            />
+            {view === "top" && (
+              <TopView urlQuery={urlQuery} updateUrl={updateUrl} widerNetworkOn={searchWiderNetworkOn} onOpen={handleTabChange} />
+            )}
+            {/* Finding a person is your space (a friend to follow); every other
+                kind of result is the wider network and stands behind its door
+                while that is off (owner, 2026-10-10; lib/network-mode.ts). */}
+            {view === "people" && <PeopleTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
+            {view !== "top" && view !== "people" && !searchWiderNetworkOn && door}
+            {searchWiderNetworkOn && view === "hashtags" && <HashtagsTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
+            {searchWiderNetworkOn && view === "live" && <LiveTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
+            {searchWiderNetworkOn && view === "events" && <EventsTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
+          </>
         )}
-
-        {/* Finding a person is your space (a friend to follow); every other
-            kind of result is the wider network and stands behind its door
-            while that is off (owner, 2026-10-10; lib/network-mode.ts). */}
-        {activeTab === "people" && <PeopleTab urlQuery={urlQuery} updateUrl={updateUrl} />}
-        {/* Articles is the exception: it opens on people you follow and
-            carries its own door for the wider band (owner, 2026-11-23). */}
-        {activeTab !== "people" && !searchWiderNetworkOn && !(activeTab === "media" && mediaType === "articles") && <div className="pt-2"><WiderNetworkDoor testId="wider-network-door-search" /></div>}
-        {searchWiderNetworkOn && activeTab === "posts" && <PostsTab urlQuery={urlQuery} updateUrl={updateUrl} />}
-        {searchWiderNetworkOn && activeTab === "hashtags" && <HashtagsTab urlQuery={urlQuery} updateUrl={updateUrl} />}
-        {(searchWiderNetworkOn || mediaType === "articles") && activeTab === "media" && <MediaTab mediaType={mediaType} urlQuery={urlQuery} updateUrl={updateUrl} />}
-        {searchWiderNetworkOn && activeTab === "live" && <LiveTab urlQuery={urlQuery} updateUrl={updateUrl} />}
-        {searchWiderNetworkOn && activeTab === "events" && <EventsTab urlQuery={urlQuery} updateUrl={updateUrl} />}
-        {activeTab === "vouches" && <VouchesTab urlQuery={urlQuery} updateUrl={updateUrl} />}
       </div>
     </div>
   );
+}
+
+// ── Top ──────────────────────────────────────────────────────────────────────
+// The best few of each group for what was typed. Each group is its own tab
+// shown short; it reports how many it found, so the page can tell "still
+// looking" from "nothing", and "nothing" from "could not ask".
+
+const TOP_LIMIT = 3;
+
+function TopHead({ title, onSeeAll, testId }: { title: string; onSeeAll: () => void; testId: string }) {
+  return (
+    <div className="flex items-baseline justify-between mb-2">
+      <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
+      <button type="button" onClick={onSeeAll} className="min-h-11 px-1 text-[13px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid={testId}>
+        See all
+      </button>
+    </div>
+  );
+}
+
+function TopView({ urlQuery, updateUrl, widerNetworkOn, onOpen }: {
+  urlQuery: string;
+  updateUrl: TabProps["updateUrl"];
+  widerNetworkOn: boolean;
+  onOpen: (view: SearchTab) => void;
+}) {
+  const groups: SearchGroup[] = widerNetworkOn ? ["people", "hashtags", "live", "events"] : ["people"];
+  // Counts belong to the search they were found for: a new search starts with
+  // every group still looking, whatever the last one found.
+  const [found, setFound] = useState<{ q: string; counts: Partial<Record<SearchGroup, GroupCount>> }>({ q: urlQuery, counts: {} });
+  const counts = found.q === urlQuery ? found.counts : {};
+  const slot = useCallback((group: SearchGroup): TopSlot => ({
+    limit: TOP_LIMIT,
+    onCount: (n) => setFound((f) => {
+      if (f.q !== urlQuery) return { q: urlQuery, counts: { [group]: n } };
+      return f.counts[group] === n ? f : { q: f.q, counts: { ...f.counts, [group]: n } };
+    }),
+    onSeeAll: () => onOpen(group),
+  }), [onOpen, urlQuery]);
+  const slots = useMemo(() => ({ people: slot("people"), live: slot("live"), events: slot("events") }), [slot]);
+  // Trending tag names, to offer tags that contain what was typed. Shared with
+  // the Hashtags view through the session cache; the word itself needs none.
+  const [trendingNames, setTrendingNames] = useState<string[]>(readTrendingTagNames);
+  useEffect(() => {
+    if (!widerNetworkOn || trendingNames.length > 0) return;
+    let gone = false;
+    fetchTrendingHashtags(20).then((found) => {
+      if (gone || found.length === 0) return;
+      setSessionCache("search_trending_tags_v3", found);
+      setTrendingNames(found.map((t) => t.hashtag));
+    }).catch(() => {});
+    return () => { gone = true; };
+  }, [widerNetworkOn, trendingNames.length]);
+
+  // Nothing typed yet: the page opens on people worth knowing.
+  if (!urlQuery.trim()) return <PeopleTab embedded urlQuery="" updateUrl={updateUrl} />;
+
+  const tags = widerNetworkOn ? hashtagMatches(urlQuery, trendingNames, 4) : [];
+  const verdict = topVerdict(Object.fromEntries(groups.map((g) => [g, g === "hashtags" ? tags.length : (counts[g] ?? null)])));
+
+  return (
+    <div className="space-y-7" data-testid="container-search-top" data-verdict={verdict}>
+      <PeopleTab embedded top={slots.people} urlQuery={urlQuery} updateUrl={updateUrl} />
+      {tags.length > 0 && (
+        <section data-testid="top-hashtags">
+          <TopHead title="Hashtags" onSeeAll={() => onOpen("hashtags")} testId="top-hashtags-all" />
+          <div className="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => updateUrl({ tab: "hashtags", q: `#${tag}` })}
+                className="inline-flex items-center min-h-11 px-3.5 rounded-full border border-border text-[14px] font-medium text-foreground hover:border-foreground/40 transition-colors"
+                data-testid={`top-hashtag-${tag}`}
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {widerNetworkOn && <LiveTab embedded top={slots.live} urlQuery={urlQuery} updateUrl={updateUrl} />}
+      {widerNetworkOn && <EventsTab embedded top={slots.events} urlQuery={urlQuery} updateUrl={updateUrl} />}
+      {verdict === "waiting" && <LoadingState message="Searching…" />}
+      {verdict === "nothing" && (
+        <EmptyState icon={SearchIcon} message={`Nothing found for "${urlQuery.trim()}"`} hint="Check the spelling, or paste someone's address to find them exactly." />
+      )}
+      {verdict === "unreached" && (
+        <p className="py-10 text-center text-[14px] text-muted-foreground" data-testid="top-unreached">
+          We couldn't reach search just now, so this is not a "nothing found". Try again in a moment.
+        </p>
+      )}
+      {!widerNetworkOn && <div className="pt-2"><WiderNetworkDoor testId="wider-network-door-search-top" /></div>}
+    </div>
+  );
+}
+
+/** Trending tag names already fetched this session (the Hashtags view fills this). */
+function readTrendingTagNames(): string[] {
+  return (getSessionCache<TrendingHashtag[]>("search_trending_tags_v3") ?? []).map((t) => t.hashtag);
 }
 
 // The "Media hub": one primary tab that reveals Articles / Images / Videos /
@@ -509,7 +601,20 @@ function TabSearchBar({ query, setQuery, onSubmit, onClear, loading, placeholder
   );
 }
 
-type TabProps = { urlQuery: string; updateUrl: (u: { tab?: SearchTab; q?: string | null; type?: MediaType | null; replace?: boolean }) => void };
+/** A group shown as one short section of Top: the best few, and how many it found. */
+type TopSlot = {
+  limit: number;
+  /** null while still looking; "unreached" when it could not ask. */
+  onCount: (n: GroupCount) => void;
+  onSeeAll: () => void;
+};
+type TabProps = {
+  urlQuery: string;
+  updateUrl: (u: { tab?: SearchTab; q?: string | null; type?: MediaType | null; replace?: boolean }) => void;
+  /** Under the page's one search box: the group shows no box of its own. */
+  embedded?: boolean;
+  top?: TopSlot;
+};
 
 function detectNostrIdentifier(input: string): { type: "npub" | "hex" | "nprofile" | "nip05"; pubkey: string | null } | null {
   const trimmed = input.trim();
@@ -614,7 +719,7 @@ async function resolveNip05ToPubkey(identifier: string): Promise<Nip05ResolveRes
   }
 }
 
-function PeopleTab({ urlQuery, updateUrl }: TabProps) {
+function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   const tierOf = useTrustTierOf();
   const { pubkey, follows } = useNostrAuth();
   const { scores, loading: scoresLoading, wotEnabled, wotReady, requestScoresBulk, injectScores, followedByPubkeys, flaggedPubkeys } = useGrapeRankScores();
@@ -663,7 +768,8 @@ function PeopleTab({ urlQuery, updateUrl }: TabProps) {
     if (peopleSuggestDebounce.current) { clearTimeout(peopleSuggestDebounce.current); peopleSuggestDebounce.current = null; }
     const trimmed = query.trim();
     const looksLikeId = /^(npub1|nprofile1|nsec1)/i.test(trimmed) || /^[0-9a-f]{64}$/i.test(trimmed) || trimmed.includes("@");
-    if (trimmed.length < 2 || looksLikeId) {
+    // Under the page's one box there is no dropdown: results fill the page.
+    if (embedded || trimmed.length < 2 || looksLikeId) {
       setPeopleSuggest([]); setShowPeopleSuggest(false); setPeopleSuggestLoading(false);
       return;
     }
@@ -1180,8 +1286,35 @@ function PeopleTab({ urlQuery, updateUrl }: TabProps) {
     });
   }, [searchResults, scores, flaggedPubkeys]);
 
+  // As a section of Top: say how many were found, and show the best few.
+  const topCount: GroupCount = !searched || loading ? null
+    : backendFailed && !directMatch && searchProfilesWithTier.length === 0 ? "unreached"
+    : (directMatch ? 1 : 0) + searchProfilesWithTier.filter((p) => p.event.pubkey !== directMatch?.event.pubkey).length;
+  const reportCount = top?.onCount;
+  useEffect(() => { reportCount?.(topCount); }, [reportCount, topCount]);
+  if (top) {
+    if (typeof topCount !== "number" || topCount === 0) return null;
+    const rows = [
+      ...(directMatch ? [directMatch] : []),
+      ...searchProfilesWithTier.filter((p) => p.event.pubkey !== directMatch?.event.pubkey),
+    ].slice(0, top.limit);
+    return (
+      <section data-testid="top-people">
+        <TopHead title="People" onSeeAll={top.onSeeAll} testId="top-people-all" />
+        <div className="space-y-6">
+          {rows.map(({ event: profile, tier }) => (
+            <ProfileCardErrorBoundary key={profile.pubkey}>
+              <ProfileCard profile={profile} tier={tier} isFollowed={followSet.has(profile.pubkey)} followsYou={followedByPubkeys?.has(profile.pubkey) ?? false} />
+            </ProfileCardErrorBoundary>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div>
+      {!embedded && (
       <div ref={peopleSearchWrapRef} className="relative">
         <TabSearchBar
           query={query}
@@ -1231,6 +1364,7 @@ function PeopleTab({ urlQuery, updateUrl }: TabProps) {
           </div>
         )}
       </div>
+      )}
 
       {searched ? (
         loading ? (
@@ -1545,315 +1679,6 @@ function ProfileCard({ profile, tier, isFollowed, followsYou, grouped = false }:
 }
 
 
-function TrendingChartIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M21.5 2.5H2.5V21.5H21.5V2.5Z" stroke="currentColor" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="square" />
-      <path d="M14.11 10.9502L11.17 14.8202L8.23001 12.8802L2.95001 19.6002" stroke="currentColor" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="square" />
-      <path d="M11.13 10.5798L14.83 9.7998L15.61 13.4998" stroke="currentColor" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="square" />
-    </svg>
-  );
-}
-
-function PostsTab(_props: TabProps) {
-  const { pubkey } = useNostrAuth();
-
-  const [feedPosts, setFeedPosts] = useState<Event[]>([]);
-  const [feedLoading, setFeedLoading] = useState(true);
-  // Whether the ranking answered (lib/trending-source.ts): never reached is
-  // its own line on screen, not "No posts found".
-  const [feedReached, setFeedReached] = useState(true);
-
-  // Keyword search across posts. Backend = searchNostr() (Primal's ranked
-  // search + NIP-50 relay fallback, already integrated). Manual submit keeps it
-  // light for old devices. Results are then re-ranked by the user's Web of
-  // Trust ("Trusted first") — gracefully falling back to relevance order when
-  // WoT is off or the user is logged out.
-  const { scores: wotScores, wotEnabled, requestScoresBulk, flaggedPubkeys, loading: scoresLoading } = useGrapeRankScores();
-  // Reactively track the logged-in user's mute list (NIP-51 + local). We never
-  // surface content from people the user has muted/blocked or reported.
-  const { mutedPubkeys } = useNostrMuteList();
-  const mutedSet = useMemo(() => new Set(mutedPubkeys), [mutedPubkeys]);
-  const isModerated = useCallback(
-    (e: Event) =>
-      mutedSet.has(e.pubkey) ||
-      isMutedPubkey(e.pubkey) ||
-      isReportedPubkey(e.pubkey) ||
-      isReportedEvent(e.id),
-    [mutedSet],
-  );
-  const [postsMode, setPostsMode] = useState<"trending" | "search">("trending");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<Event[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [trustedFirst, setTrustedFirst] = useState(true);
-  // Paginated keyword search: load the first page large, then append more as the
-  // user scrolls (mirrors the trending feed's ScrollSentinel). seenIds dedupes
-  // across pages; activeQueryRef pins the query the pages belong to.
-  const [searchHasMore, setSearchHasMore] = useState(false);
-  const [searchLoadingMore, setSearchLoadingMore] = useState(false);
-  const searchLoadingMoreRef = useRef(false);
-  const searchSeenIdsRef = useRef(new Set<string>());
-  const activeQueryRef = useRef("");
-  const SEARCH_FIRST_PAGE = 60;
-
-  const runPostSearch = useCallback(async (raw: string) => {
-    const query = raw.trim();
-    if (!query) { setSearchResults([]); setSearched(false); setSearchHasMore(false); return; }
-    setSearchLoading(true);
-    setSearched(true);
-    activeQueryRef.current = query;
-    searchSeenIdsRef.current = new Set<string>();
-    try {
-      const events = await searchNostr(query, SEARCH_FIRST_PAGE, pubkey || undefined);
-      const seen = searchSeenIdsRef.current;
-      const deduped = events.filter((e) => {
-        if (e.kind !== 1 || seen.has(e.id)) return false;
-        seen.add(e.id);
-        return true;
-      });
-      // Keep the backend's relevance order (NIP-50/Primal rank by relevance, not
-      // recency) — the WoT re-rank is applied at render time.
-      setSearchResults(deduped);
-      // A full first page implies there may be more to fetch on scroll.
-      setSearchHasMore(deduped.length >= SEARCH_FIRST_PAGE);
-      const pks = Array.from(new Set(deduped.map((e) => e.pubkey))).slice(0, 50);
-      if (pks.length > 0) { fetchProfilesCached(pks); requestScoresBulk(pks); }
-    } catch {
-      setSearchResults([]);
-      setSearchHasMore(false);
-    } finally {
-      setSearchLoading(false);
-    }
-  }, [pubkey, requestScoresBulk]);
-
-  // Load the next page of search results when the sentinel scrolls into view.
-  // Pages older than the current tail (by created_at) and dedupes via seenIds;
-  // a short page means the backend is exhausted, so we stop.
-  const loadMoreSearch = useCallback(async () => {
-    if (searchLoadingMoreRef.current || !searchHasMore) return;
-    const query = activeQueryRef.current;
-    if (!query) return;
-    searchLoadingMoreRef.current = true;
-    setSearchLoadingMore(true);
-    try {
-      const oldest = searchResults.reduce(
-        (min, e) => (e.created_at < min ? e.created_at : min),
-        Number.MAX_SAFE_INTEGER,
-      );
-      const until = oldest === Number.MAX_SAFE_INTEGER ? undefined : oldest - 1;
-      const PAGE = 30;
-      const more = await searchNostrPaginated(query, PAGE, until, searchSeenIdsRef.current, pubkey || undefined);
-      // The query changed underneath us — discard this stale page.
-      if (activeQueryRef.current !== query) return;
-      const seen = searchSeenIdsRef.current;
-      const fresh = more.filter((e) => {
-        if (e.kind !== 1 || seen.has(e.id)) return false;
-        seen.add(e.id);
-        return true;
-      });
-      if (fresh.length > 0) {
-        setSearchResults((prev) => [...prev, ...fresh]);
-        const pks = Array.from(new Set(fresh.map((e) => e.pubkey))).slice(0, 50);
-        if (pks.length > 0) { fetchProfilesCached(pks); requestScoresBulk(pks); }
-      }
-      // Fewer than a full page back (after dedupe) means we've hit the tail.
-      if (more.length < PAGE) setSearchHasMore(false);
-    } catch {
-      setSearchHasMore(false);
-    } finally {
-      searchLoadingMoreRef.current = false;
-      setSearchLoadingMore(false);
-    }
-  }, [searchHasMore, searchResults, pubkey, requestScoresBulk]);
-
-  // Stage 1 — the user's own moderation ALWAYS applies, in both toggle modes:
-  // drop anything from muted/blocked/reported authors (and reported events).
-  const moderatedResults = useMemo(
-    () => searchResults.filter((e) => !isModerated(e)),
-    [searchResults, isModerated],
-  );
-
-  // Stage 2 — "Trusted first" is a soft RANK, not a gate: show ALL matching posts
-  // and sort trusted / higher-influence authors to the top; only drop flagged
-  // (abuse-reported) authors. Off / WoT off / logged out → relevance order. This
-  // keeps search results full (like Primal/Damus) while still surfacing trusted
-  // voices first.
-  const trustGated = wotEnabled && trustedFirst && !!wotScores;
-  const displayedResults = useMemo(() => {
-    if (!trustGated || !wotScores) return moderatedResults;
-    return moderatedResults
-      .filter((e) => !flaggedPubkeys?.has(e.pubkey))
-      .sort((a, b) => (wotScores.get(b.pubkey) ?? 0) - (wotScores.get(a.pubkey) ?? 0));
-  }, [moderatedResults, trustGated, wotScores, flaggedPubkeys]);
-
-  // True when the trust gate has emptied a non-empty result set because we're
-  // still fetching WoT scores for these authors — show a ranking state rather
-  // than a misleading "no posts".
-  const trustRanking =
-    trustGated && scoresLoading && displayedResults.length === 0 && moderatedResults.length > 0;
-
-  // The trending list honors the same moderation: muted/blocked/reported
-  // authors never appear here either.
-  const moderatedFeedPosts = useMemo(
-    () => feedPosts.filter((e) => !isModerated(e)),
-    [feedPosts, isModerated],
-  );
-
-  // The list before you search: one ranking, the last four hours. It used to
-  // have sorts (most reacted, zapped, replied) and ranges from a day to all
-  // time; they came from an outside archive that closed (2026-11-21).
-  useEffect(() => {
-    const cacheKey = "posts_feed_v3_trending";
-    const cached = getSessionCache<Event[]>(cacheKey);
-    if (cached && cached.length > 0) {
-      setFeedPosts(cached);
-      setFeedLoading(false);
-      return;
-    }
-    setFeedLoading(true);
-    let live = true;
-    void overallRanking(() => fetchTrendingFeed("trending_4h", pubkey || undefined, 40)).then((got) => {
-      if (!live) return;
-      setFeedReached(got.reached);
-      setFeedPosts(got.posts);
-      if (got.posts.length > 0) setSessionCache(cacheKey, got.posts);
-      setFeedLoading(false);
-    });
-    return () => { live = false; };
-  }, [pubkey]);
-
-  return (
-    <div>
-      <div className="flex items-center gap-1 mb-3" data-testid="posts-mode-toggle">
-        {([["trending", "Trending"], ["search", "Search"]] as const).map(([val, label]) => (
-          <button
-            key={val}
-            onClick={() => setPostsMode(val)}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${ postsMode === val ? "bg-accent text-accent-foreground dark:text-brand border border-brand/20 dark:border-brand/30" : "text-muted-foreground hover:text-muted-foreground border border-transparent" }`}
-            data-testid={`posts-mode-${val}`}
-          >
-            {val === "trending" ? <TrendingChartIcon className="w-3.5 h-3.5" /> : <SearchIcon className="w-3.5 h-3.5" />}
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {postsMode === "search" && (
-        <div data-testid="container-posts-search">
-          <TabSearchBar
-            query={searchQuery}
-            setQuery={setSearchQuery}
-            onSubmit={() => runPostSearch(searchQuery)}
-            onClear={() => { setSearchQuery(""); setSearchResults([]); setSearched(false); setSearchHasMore(false); activeQueryRef.current = ""; searchSeenIdsRef.current = new Set<string>(); }}
-            loading={searchLoading}
-            placeholder="Search posts by keyword…"
-          />
-          <div className="mt-3">
-            {searchLoading ? (
-              <LoadingState message="Searching posts across relays…" />
-            ) : !searched ? (
-              <EmptyState icon={SearchIcon} message="Search across posts" hint="Type a keyword and press Enter to search across the network." />
-            ) : trustRanking ? (
-              <LoadingState message="Putting people your network trusts first…" />
-            ) : displayedResults.length === 0 ? (
-              trustGated && moderatedResults.length > 0 ? (
-                <div className="flex flex-col items-center justify-center py-14 text-center" data-testid="posts-search-no-trusted">
-                  <ShieldCheck className="w-10 h-10 text-muted-foreground mb-3" />
-                  <p className="text-sm font-medium mb-1">No posts from people your network trusts</p>
-                  <p className="text-[13px] text-muted-foreground max-w-xs">
-                    {moderatedResults.length} match{moderatedResults.length === 1 ? "" : "es"} are from people your network doesn't know yet.
-                  </p>
-                  <button
-                    onClick={() => setTrustedFirst(false)}
-                    className="mt-4 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium border border-foreground/25 text-foreground hover:bg-foreground/[0.06] transition-colors min-h-9"
-                    data-testid="posts-search-show-everyone"
-                  >
-                    Show everyone
-                  </button>
-                </div>
-              ) : (
-                <EmptyState icon={FileText} message="No posts found" hint="Try different or fewer keywords." />
-              )
-            ) : (
-              <>
-                <div className="flex items-center justify-between gap-2 mb-3 flex-wrap" data-testid="posts-search-results-header">
-                  <span className="text-[13px] text-muted-foreground">
-                    {displayedResults.length}{searchHasMore ? "+" : ""} result{displayedResults.length === 1 ? "" : "s"}
-                  </span>
-                  {wotEnabled && (
-                    <div className="flex items-center gap-0.5 rounded-full p-0.5 border border-border/60" role="group" aria-label="Order">
-                      {([["trusted", "Trusted first"], ["relevance", "Everyone"]] as const).map(([k, lbl]) => {
-                        const on = (k === "trusted") === trustedFirst;
-                        return (
-                          <button
-                            key={k}
-                            onClick={() => setTrustedFirst(k === "trusted")}
-                            aria-pressed={on}
-                            className={`flex items-center gap-1 rounded-full px-3 min-h-8 text-[13px] font-medium transition-colors duration-150 ${
-                              on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-                            }`}
-                            data-testid={`posts-search-rank-${k}`}
-                          >
-                            {k === "trusted" && <ShieldCheck className="w-3 h-3" />}
-                            {lbl}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-3">
-                  {/* Virtualized — same OOM guard as the hashtag results. */}
-                  <VirtualFeed
-                    items={displayedResults}
-                    getKey={(event) => event.id}
-                    estimateSize={340}
-                    gap={12}
-                    onReachEnd={loadMoreSearch}
-                    renderItem={(event) => <PostBoundary id={event.id}><NostrPost event={event} /></PostBoundary>}
-                  />
-                  <ScrollSentinel onLoadMore={loadMoreSearch} isLoading={searchLoadingMore} hasMore={searchHasMore} />
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {postsMode === "trending" && (<>
-      <div data-testid="container-posts-discovery">
-        <div className="flex items-center gap-2 mb-3">
-          <Activity className="w-4 h-4 text-brand" />
-          <h3 className="text-sm font-semibold">Trending</h3>
-          <span className="text-xs text-muted-foreground">last 4 hours</span>
-        </div>
-        {feedLoading ? (
-          <LoadingState message="Loading trending posts..." />
-        ) : moderatedFeedPosts.length === 0 ? (
-          feedReached
-            ? <EmptyState icon={FileText} message="Nothing is trending right now" hint="Check back later, or search posts by words above." />
-            : <div data-testid="posts-trending-unreachable"><EmptyState icon={FileText} message="Trending can't be reached right now" hint="Its ranking comes from an outside service that isn't answering. Searching posts by words still works." /></div>
-        ) : (
-          <div className="space-y-3">
-            {/* Virtualized — same OOM guard as the hashtag results. */}
-            <VirtualFeed
-              items={moderatedFeedPosts}
-              getKey={(event) => event.id}
-              estimateSize={340}
-              gap={12}
-              renderItem={(event) => <PostBoundary id={event.id}><NostrPost event={event} /></PostBoundary>}
-            />
-          </div>
-        )}
-      </div>
-      </>)}
-    </div>
-  );
-}
-
-
 function QuickFollowButton({ targetPubkey, isFollowed }: { targetPubkey: string; isFollowed: boolean }) {
   const { pubkey: myPubkey, signer, follows, updateFollows } = useNostrAuth();
   const { toast } = useToast();
@@ -1997,7 +1822,7 @@ function MobileTrustedVoices({ voices, followSet }: {
   );
 }
 
-function HashtagsTab({ urlQuery, updateUrl }: TabProps) {
+function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
   const { pubkey, follows } = useNostrAuth();
   const { scores, injectScores, flaggedPubkeys } = useGrapeRankScores();
   const followSet = useMemo(() => new Set(follows || []), [follows]);
@@ -2221,6 +2046,7 @@ function HashtagsTab({ urlQuery, updateUrl }: TabProps) {
 
   return (
     <div>
+      {!embedded && (
       <TabSearchBar
         query={query}
         setQuery={setQuery}
@@ -2229,6 +2055,7 @@ function HashtagsTab({ urlQuery, updateUrl }: TabProps) {
         loading={loading}
         placeholder="Search hashtags..."
       />
+      )}
 
       {searched && activeTag ? (
         loading ? (
@@ -2401,7 +2228,7 @@ function HashtagsTab({ urlQuery, updateUrl }: TabProps) {
 }
 
 
-function LiveTab({ urlQuery, updateUrl }: TabProps) {
+function LiveTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   const [query, setQuery] = useState(urlQuery);
   const [liveEvents, setLiveEvents] = useState<LiveEventInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -2484,9 +2311,26 @@ function LiveTab({ urlQuery, updateUrl }: TabProps) {
     );
   }, [liveEvents, query]);
 
+  // As a section of Top: say how many match, and show the best few.
+  const topCount: GroupCount = loading ? null : unreachable && filtered.length === 0 ? "unreached" : filtered.length;
+  const reportCount = top?.onCount;
+  useEffect(() => { reportCount?.(topCount); }, [reportCount, topCount]);
+  if (top) {
+    if (typeof topCount !== "number" || topCount === 0) return null;
+    return (
+      <section data-testid="top-live">
+        <TopHead title="Live" onSeeAll={top.onSeeAll} testId="top-live-all" />
+        <div className="space-y-2">
+          {filtered.slice(0, top.limit).map(live => <LiveEventCard key={live.id} liveEvent={live} />)}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div>
-      <MissionBriefing pageId="live" steps={LIVE_STREAMS_BRIEFING} />
+      {!embedded && <MissionBriefing pageId="live" steps={LIVE_STREAMS_BRIEFING} />}
+      {!embedded && (
       <TabSearchBar
         query={query}
         setQuery={setQuery}
@@ -2495,6 +2339,7 @@ function LiveTab({ urlQuery, updateUrl }: TabProps) {
         loading={false}
         placeholder="Filter live streams..."
       />
+      )}
 
       {loading ? (
         <LoadingState message="Looking for live streams…" />
@@ -2573,7 +2418,7 @@ function EventCardRow({ ce, isPast, onShare }: {
   );
 }
 
-function EventsTab({ urlQuery, updateUrl }: TabProps) {
+function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   useNostrAuth();
   const [query, setQuery] = useState(urlQuery);
   const [results, setResults] = useState<CalendarEventData[]>([]);
@@ -2675,7 +2520,8 @@ function EventsTab({ urlQuery, updateUrl }: TabProps) {
       suggestDebounce.current = null;
     }
     const trimmed = query.trim();
-    if (authorFilter || authorFromQuery || trimmed.length < 2) {
+    // Under the page's one box there is no creator dropdown.
+    if (embedded || authorFilter || authorFromQuery || trimmed.length < 2) {
       setSuggestions([]);
       setShowSuggestions(false);
       setSuggestLoading(false);
@@ -2800,6 +2646,22 @@ function EventsTab({ urlQuery, updateUrl }: TabProps) {
     if (!isDiscoveryMode) setExpandWindow(false);
   }, [isDiscoveryMode]);
 
+  // As a section of Top: upcoming events that match, the soonest few.
+  const topCount: GroupCount = loading || !searched ? null : upcomingEvents.length;
+  const reportCount = top?.onCount;
+  useEffect(() => { reportCount?.(topCount); }, [reportCount, topCount]);
+  if (top) {
+    if (typeof topCount !== "number" || topCount === 0) return null;
+    return (
+      <section data-testid="top-events">
+        <TopHead title="Events" onSeeAll={top.onSeeAll} testId="top-events-all" />
+        <div className="space-y-2">
+          {upcomingEvents.slice(0, top.limit).map(ce => <EventCardRow key={ce.id} ce={ce} isPast={false} onShare={setShareEvent} />)}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div data-testid="container-events-tab">
       {authorFilter ? (
@@ -2822,7 +2684,7 @@ function EventsTab({ urlQuery, updateUrl }: TabProps) {
             <X className="w-3.5 h-3.5" />
           </Button>
         </div>
-      ) : (
+      ) : embedded ? null : (
         <div className="relative mb-4">
           <form
             onSubmit={(e) => { e.preventDefault(); void runSearch(); }}
@@ -3255,100 +3117,5 @@ function LiveEventCard({ liveEvent }: { liveEvent: LiveEventInfo }) {
         </CardContent>
       </Card>
     </Link>
-  );
-}
-
-function VouchesTab({ urlQuery, updateUrl }: TabProps) {
-  // The vouches tab is hidden for the public beta and shows a placeholder;
-  // it fetches nothing until the feature ships.
-
-
-
-  return (
-    <section className="relative min-h-[420px]">
-      <div
-        className="absolute inset-0 rounded-xl hidden dark:block"
-        style={{
-          background: `rgb(5, 2, 15)`,
-        }}
-      />
-      <div
-        className="absolute inset-0 rounded-xl dark:hidden"
-        style={{
-          background: `rgb(250, 248, 255)`,
-        }}
-      />
-
-      <div className="absolute inset-0 overflow-hidden rounded-xl dark:block hidden">
-        {Array.from({ length: 30 }).map((_, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full bg-white"
-            style={{
-              width: `${Math.random() * 2 + 0.5}px`,
-              height: `${Math.random() * 2 + 0.5}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              opacity: Math.random() * 0.4 + 0.1,
-              animation: `pulse ${Math.random() * 3 + 2}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 3}s`,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="absolute inset-0 overflow-hidden rounded-xl dark:hidden">
-        {Array.from({ length: 20 }).map((_, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full bg-brand"
-            style={{
-              width: `${Math.random() * 2 + 0.5}px`,
-              height: `${Math.random() * 2 + 0.5}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              opacity: Math.random() * 0.15 + 0.05,
-              animation: `pulse ${Math.random() * 3 + 2}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 3}s`,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="relative flex flex-col items-center justify-center min-h-[420px] px-6 py-12 text-center">
-        <div className="mb-5">
-          <ShieldCheck className="w-10 h-10 text-brand" />
-        </div>
-
-        <h3 className="text-base text-foreground mb-2 font-medium">
-          Network vouches
-        </h3>
-        <p className="text-xs leading-relaxed text-muted-foreground max-w-[280px] mb-4">
-          People vouching for each other across the Nostr network. A real trust layer built by real users is forming here.
-        </p>
-
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand/[0.08] dark:bg-brand/10 border border-brand/15 mb-5">
-          <Lock className="w-3 h-3 text-brand/60 dark:text-brand/50" />
-          <span className="text-[12px] font-medium text-brand">
-            Coming soon
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <span className="w-1 h-1 rounded-full bg-emerald-500/50" />
-            Vouches
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-1 h-1 rounded-full bg-brand/50" />
-            Endorsements
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-1 h-1 rounded-full bg-cyan-500/50" />
-            Reputation
-          </span>
-        </div>
-      </div>
-    </section>
   );
 }
