@@ -18,6 +18,9 @@ export interface BandSignals {
   isVouched: (pubkey: string) => boolean;
   isFlagged: (pubkey: string) => boolean;
   widerNetworkOn: boolean;
+  /** Someone you follow follows them. Inside the vouched band these come
+   *  first: a name you know beats a score. */
+  isSharedFollow?: (pubkey: string) => boolean;
 }
 
 export type PersonBand = "yours" | "vouched" | "rest";
@@ -49,7 +52,11 @@ export function bandPeople<T extends { pubkey: string; name: string; address: st
     const isExact = pk === exactPubkey || (!!item.name && same(item.name, query)) || (!!item.address && same(item.address, query));
     if (isExact) exact.push(row); else folded.push(row);
   }
-  return { shown: [...yours, ...vouched, ...exact], folded };
+  const shared = s.isSharedFollow;
+  const ordered = shared
+    ? [...vouched.filter((r) => shared(r.pubkey)), ...vouched.filter((r) => !shared(r.pubkey))]
+    : vouched;
+  return { shown: [...yours, ...ordered, ...exact], folded };
 }
 
 export function hashtagBands<T extends { id: string; pubkey: string; created_at: number }>(

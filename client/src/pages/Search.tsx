@@ -13,7 +13,6 @@ import { VirtualFeed } from "@/components/VirtualFeed";
 import { SearchPill } from "@/components/SearchPill";
 import { NewsIcon } from "@/components/icons/NewsIcon";
 import { searchUsersWithStatus, getLastBrainstormWotScores, fetchTrendingHashtags, fetchTrendingFeed, type TrendingHashtag, type SearchUsersStatus } from "@/lib/primal-cache";
-import { discoverByTopic } from "@/lib/brainstorm-search";
 import { lookupProfileDirect } from "@/lib/profile-direct";
 import { getRelaysForPurpose, fetchProfilesCached, eventStore, feedBaseRelays, publishEvent, verifySignedEventKind } from "@/lib/nostr";
 import { queryAnswered } from "@/lib/relay-reach";
@@ -24,7 +23,7 @@ import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { GuestWall } from "@/components/GuestWall";
 import { useGrapeRankScores } from "@/contexts/GrapeRankScoresContext";
 import { getSignalTier, getSignalTierRingColor, type SignalTier } from "@/lib/graperank";
-import { getTrustPhrase, getTrustMark } from "@/lib/trust-words";
+import { getTrustPhrase } from "@/lib/trust-words";
 import { TrustMark, TrustPhrase, useTrustTierOf } from "@/components/TrustMark";
 import { TrustTierGlyph } from "@/components/nostr-post/trust-tier-glyph";
 import { useSpamFilter } from "@/hooks/use-spam-filter";
@@ -57,10 +56,8 @@ import {
   Palette,
   Code2,
   Compass,
-  Brain,
   BookOpen,
   ChevronDown,
-  ChevronUp,
   Calendar as CalendarIcon,
   ChevronRight,
   User as UserIcon,
@@ -490,6 +487,8 @@ function TopView({ urlQuery, updateUrl, widerNetworkOn, onOpen }: {
 // 2026-12-06). No numbers on people. Someone shown only because the name or
 // address matched exactly says so: "No ties yet".
 
+const LOOKS_LIKE_ADDRESS = /^(?=.{3,100}$)[^\s@]*@?[^\s@]+\.[^\s@]+$/;
+
 function PersonRow({ profile, tier, shared, noTies = false, isFollowed }: {
   profile: Event;
   tier?: SignalTier;
@@ -503,6 +502,9 @@ function PersonRow({ profile, tier, shared, noTies = false, isFollowed }: {
   const name = getDisplayName(profile) || shortenNpub(npub);
   let nip05 = "";
   try { nip05 = getProfileContent(profile)?.nip05 || ""; } catch {}
+  // Some accounts put a page of text in the address field: only something
+  // shaped like an address is shown as one.
+  if (!LOOKS_LIKE_ADDRESS.test(nip05)) nip05 = "";
   return (
     <div className="flex items-center gap-3 py-3" data-testid="person-row" data-pubkey={pk.slice(0, 8)} data-no-ties={noTies ? "true" : undefined}>
       <Link href={`/profile/${npub}`} className="flex items-center gap-3 min-w-0 flex-1 min-h-11">
@@ -529,11 +531,14 @@ function PersonRow({ profile, tier, shared, noTies = false, isFollowed }: {
 type FoundPerson = { pubkey: string; name: string; address: string; event: Event; tier: SignalTier };
 
 /** The People results: bands in order, the rest folded behind one button. */
-function BandedPeople({ shown, folded, sharedFor, followSet }: {
+function BandedPeople({ shown, folded, sharedFor, followSet, widerNetworkOn }: {
   shown: { pubkey: string; noTies: boolean; item: FoundPerson }[];
   folded: { pubkey: string; noTies: boolean; item: FoundPerson }[];
   sharedFor: (pubkey: string) => string;
   followSet: Set<string>;
+  /** Off: the folded people include ones your people follow, so the button
+   *  cannot say they have no ties to you. */
+  widerNetworkOn: boolean;
 }) {
   const [visibleCount, setVisibleCount] = useState(RESULTS_PAGE_SIZE);
   const [showOthers, setShowOthers] = useState(false);
@@ -556,7 +561,7 @@ function BandedPeople({ shown, folded, sharedFor, followSet }: {
         <div className={shown.length > 0 ? "pt-3" : ""}>
           {shown.length === 0 && <p className="text-[14px] text-muted-foreground mb-1" data-testid="people-only-others">Nobody you know matches.</p>}
           <button type="button" onClick={() => setShowOthers(true)} className="min-h-11 text-[14px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid="button-show-others">
-            Show {folded.length} {folded.length === 1 ? "other" : "others"} with no ties to you
+            Show {folded.length} {folded.length === 1 ? "other" : "others"} {widerNetworkOn ? "with no ties to you" : "from the wider network"}
           </button>
         </div>
       )}
@@ -1594,6 +1599,7 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
       isVouched: (p) => peopleFofSet.has(p) || ["strong", "moderate", "low"].includes(tierOfPk.get(p) ?? "none"),
       isFlagged: (p) => tierOfPk.get(p) === "flagged" || !!flaggedPubkeys?.has(p),
       widerNetworkOn: peopleWiderOn,
+      isSharedFollow: (p) => peopleFofSet.has(p),
     }, directMatch?.event.pubkey);
   }, [directMatch, searchProfilesWithTier, urlQuery, pubkey, followSet, peopleFofSet, flaggedPubkeys, peopleWiderOn, isSharedOnly]);
   const sharedFor = (pk: string) => {
@@ -1624,7 +1630,7 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
           </div>
         ) : (
           <p className="text-[14px] text-muted-foreground" data-testid="top-people-only-others">
-            Nobody you know matches. {banded.folded.length} {banded.folded.length === 1 ? "other has" : "others have"} no ties to you.
+            Nobody you know matches. {banded.folded.length} {peopleWiderOn ? (banded.folded.length === 1 ? "other has no ties to you." : "others have no ties to you.") : (banded.folded.length === 1 ? "other is out in the wider network." : "others are out in the wider network.")}
           </p>
         )}
       </section>
@@ -1727,7 +1733,7 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
             </div>
           )
         ) : (
-          <BandedPeople shown={banded.shown} folded={banded.folded} sharedFor={sharedFor} followSet={followSet} />
+          <BandedPeople shown={banded.shown} folded={banded.folded} sharedFor={sharedFor} followSet={followSet} widerNetworkOn={peopleWiderOn} />
         )
       ) : (
         <div data-testid="container-people-discovery">
@@ -2009,80 +2015,10 @@ function QuickFollowButton({ targetPubkey, isFollowed }: { targetPubkey: string;
   );
 }
 
-const MOBILE_TRUSTED_INITIAL = 4;
-
-function MobileTrustedVoices({ voices, followSet }: {
-  voices: { event: Event; tier: SignalTier; influence: number | null }[];
-  followSet: Set<string>;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? voices : voices.slice(0, MOBILE_TRUSTED_INITIAL);
-  const remaining = voices.length - MOBILE_TRUSTED_INITIAL;
-
-  return (
-    <div className="sm:hidden space-y-1.5">
-      {visible.map(({ event: profile, tier, influence }) => {
-        const content = (() => { try { return getProfileContent(profile); } catch { return null; } })();
-        const npub = formatNpub(profile.pubkey);
-        const ringColor = getSignalTierRingColor(tier);
-        return (
-          <div key={profile.pubkey} className="flex items-center gap-2.5 rounded-[16px] px-2.5 py-2 border border-border/60 bg-card active:bg-foreground/[0.05] transition-colors">
-            <Link href={`/profile/${npub}`} className="flex items-center gap-2.5 flex-1 min-w-0">
-              <div className="relative shrink-0">
-                <Avatar className={`w-9 h-9 ring-2 ${ringColor} border border-background`}>
-                  <AvatarImage src={content?.picture} alt={content?.display_name || content?.name || "User"} />
-                  <AvatarFallback className="bg-foreground/[0.08] text-foreground/80 text-[12px] font-bold">
-                    {(content?.display_name || content?.name || "?").slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                {getTrustMark(tier) && (
-                  <span className="absolute -bottom-0.5 -right-0.5 bg-background rounded-full p-0.5">
-                    <TrustMark tier={tier} className="w-3 h-3" />
-                  </span>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[12px] font-medium text-foreground truncate leading-tight">
-                  {content?.display_name || content?.name || shortenNpub(npub)}
-                </p>
-                {content?.nip05 && (
-                  <p className="text-[12px] text-success truncate leading-tight mt-0.5">
-                    {content.nip05.startsWith("_@") ? content.nip05.slice(2) : content.nip05}
-                  </p>
-                )}
-              </div>
-            </Link>
-            <div className="shrink-0">
-              <QuickFollowButton targetPubkey={profile.pubkey} isFollowed={followSet.has(profile.pubkey)} />
-            </div>
-          </div>
-        );
-      })}
-      {!expanded && remaining > 0 && (
-        <button
-          onClick={() => setExpanded(true)}
-          className="w-full flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-border/60 active:bg-foreground/[0.05] transition-colors cursor-pointer"
-        >
-          <ChevronDown className="w-3.5 h-3.5 text-brand" />
-          <span className="text-[13px] font-medium text-brand">Show {remaining} more</span>
-        </button>
-      )}
-      {expanded && voices.length > MOBILE_TRUSTED_INITIAL && (
-        <button
-          onClick={() => setExpanded(false)}
-          className="w-full flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-border/60 active:bg-foreground/[0.05] transition-colors cursor-pointer"
-        >
-          <ChevronUp className="w-3.5 h-3.5 text-brand" />
-          <span className="text-[13px] font-medium text-brand">Show less</span>
-        </button>
-      )}
-    </div>
-  );
-}
 
 function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
   const { pubkey, follows } = useNostrAuth();
-  const { scores, injectScores, flaggedPubkeys } = useGrapeRankScores();
+  const { scores, flaggedPubkeys } = useGrapeRankScores();
   const followSet = useMemo(() => new Set(follows || []), [follows]);
   // Moderation: hashtag feeds are the spam magnet — run every rendered post
   // through the shared spam/mute/report filter. `filter` identity bumps on any
@@ -2133,9 +2069,6 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
   const loadingMoreRef = useRef(false);
   const prevUrlQueryRef = useRef("");
   const trendingLoadedRef = useRef(false);
-  const [trustedVoices, setTrustedVoices] = useState<{ event: Event; tier: SignalTier; influence: number | null }[]>([]);
-  const [trustedVoicesLoading, setTrustedVoicesLoading] = useState(false);
-  const trustedVoicesTagRef = useRef<string | null>(null);
 
   useEffect(() => {
     const q = urlQuery.startsWith("#") ? urlQuery.slice(1) : urlQuery;
@@ -2301,39 +2234,8 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
     setTagPosts([]);
     tagPostIdsRef.current.clear();
     setHasMore(true);
-    setTrustedVoices([]);
-    trustedVoicesTagRef.current = null;
     updateUrl({ q: null });
   };
-
-  useEffect(() => {
-    if (!activeTag) {
-      setTrustedVoices([]);
-      trustedVoicesTagRef.current = null;
-      return;
-    }
-    if (trustedVoicesTagRef.current === activeTag) return;
-    trustedVoicesTagRef.current = activeTag;
-    setTrustedVoicesLoading(true);
-    const tag = activeTag;
-    discoverByTopic(tag, 10).then(({ events, wotScores }) => {
-      if (trustedVoicesTagRef.current !== tag) return;
-      if (wotScores.size > 0) injectScores(wotScores);
-      const profiles = events
-        .filter(e => e.pubkey !== pubkey)
-        .map(e => {
-          const inf = wotScores.get(e.pubkey) ?? scores?.get(e.pubkey) ?? null;
-          const tier: SignalTier = flaggedPubkeys?.has(e.pubkey) ? "flagged" : getSignalTier(inf);
-          return { event: e, tier, influence: inf };
-        })
-        .slice(0, 10);
-      setTrustedVoices(profiles);
-    }).catch(() => {
-      if (trustedVoicesTagRef.current === tag) setTrustedVoices([]);
-    }).finally(() => {
-      if (trustedVoicesTagRef.current === tag) setTrustedVoicesLoading(false);
-    });
-  }, [activeTag, pubkey, scores, flaggedPubkeys, injectScores]);
 
   const relatedTags = useMemo(() => {
     if (!activeTag || tagPosts.length === 0) return [];
@@ -2382,10 +2284,6 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
                 <SaveFrequencyButton query={`#${activeTag}`} hashtags={[activeTag]} />
               </div>
             </div>
-            <p className="text-xs text-muted-foreground leading-snug -mt-2">
-              <span className="text-foreground">Follow</span> adds #{activeTag} to your portable hashtags (shared across all your Nostr apps).{" "}
-              <span className="text-foreground">Save Feed</span> keeps a custom feed here in Relay Outpost.
-            </p>
             {relatedTags.length > 0 && (
               <div>
                 <p className="text-[12px] text-muted-foreground mb-2 font-medium">Related</p>
@@ -2406,54 +2304,6 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-            {trustedVoices.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-2.5">
-                  <Brain className="w-3.5 h-3.5 text-brand" />
-                  <span className="text-[12px] font-semibold text-foreground">Trusted voices</span>
-                  <span className="text-[13px] text-muted-foreground tabular-nums">{trustedVoices.length}</span>
-                </div>
-                <div className="hidden sm:flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
-                  {trustedVoices.map(({ event: profile, tier, influence }) => {
-                    const content = (() => { try { return getProfileContent(profile); } catch { return null; } })();
-                    const npub = formatNpub(profile.pubkey);
-                    const ringColor = getSignalTierRingColor(tier);
-                    return (
-                      <div key={profile.pubkey} className="flex flex-col items-center gap-1 w-[76px] shrink-0 group">
-                        <Link href={`/profile/${npub}`}>
-                          <div className="flex flex-col items-center gap-1 cursor-pointer">
-                            <div className="relative">
-                              <Avatar className={`w-11 h-11 ring-2 ${ringColor} border-2 border-background`}>
-                                <AvatarImage src={content?.picture} alt={content?.display_name || content?.name || "User"} />
-                                <AvatarFallback className="bg-foreground/[0.08] text-foreground/80 text-[10px] font-bold">
-                                  {(content?.display_name || content?.name || "?").slice(0, 2).toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
-                              {getTrustMark(tier) && (
-                                <span className="absolute -bottom-0.5 -right-0.5 bg-background rounded-full p-0.5">
-                                  <TrustMark tier={tier} className="w-3 h-3" />
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[12px] text-foreground group-hover:text-brand transition-colors truncate w-full text-center leading-tight">
-                              {content?.display_name || content?.name || shortenNpub(npub)}
-                            </span>
-                          </div>
-                        </Link>
-                        <QuickFollowButton targetPubkey={profile.pubkey} isFollowed={followSet.has(profile.pubkey)} />
-                      </div>
-                    );
-                  })}
-                </div>
-                <MobileTrustedVoices voices={trustedVoices} followSet={followSet} />
-              </div>
-            )}
-            {trustedVoicesLoading && trustedVoices.length === 0 && (
-              <div className="flex items-center gap-2 py-2">
-                <RelayOutpostInlineLoader className="w-4 h-4 text-muted-foreground" />
-                <span className="text-[13px] text-muted-foreground">Finding people your network trusts…</span>
               </div>
             )}
             {visibleTagPosts.length > 0 ? (
@@ -3258,6 +3108,7 @@ function SaveFrequencyButton({ query, hashtags }: { query: string; hashtags?: st
       onClick={handleSave}
       disabled={isSaving || saved}
       data-testid="button-save-frequency"
+      title={saved ? "Saved as one of your feeds here in Relay Outpost." : "Keep this as a custom feed here in Relay Outpost."}
     >
       {saved ? <Check className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
       {saved ? "Saved" : isSaving ? "Saving..." : "Save Feed"}

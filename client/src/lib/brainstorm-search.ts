@@ -1,26 +1,6 @@
-import type { Event } from "nostr-tools";
 import { ownMapScores } from "./own-trust-map";
-import { searchPeopleRanked } from "./people-search";
-import { registerProfileInAllCaches } from "./nostr";
 import { createScoreBatcher } from "./score-batch";
 import { WOT_BATCH_MAX } from "@shared/wot-batch";
-
-
-/**
- * People around a topic, ranked through the viewer's web of trust. Uses the
- * same NIP-50 relay as people search; the relay returns no numeric scores, so
- * `wotScores` is empty and badges come from the normal score path.
- */
-export async function discoverByTopic(topic: string, limit: number = 20): Promise<{ events: Event[]; wotScores: Map<string, number | null> }> {
-  const wotScores = new Map<string, number | null>();
-  try {
-    const ranked = await searchPeopleRanked(topic, limit);
-    for (const event of ranked.data) registerProfileInAllCaches(event);
-    return { events: ranked.data, wotScores };
-  } catch {
-    return { events: [], wotScores };
-  }
-}
 
 
 let _batchCooldownUntil = 0;

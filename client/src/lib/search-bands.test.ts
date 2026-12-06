@@ -17,6 +17,15 @@ describe("bandPeople: your people, then vouched, then the rest folded away", () 
     expect(got.shown.map((r) => [r.pubkey, r.band])).toEqual([["friend1", "yours"], ["known1", "vouched"]]);
     expect(got.folded.map((r) => r.pubkey)).toEqual(["stranger"]);
   });
+  it("puts vouched people someone you follow follows ahead of the rest, keeping the given order inside each", () => {
+    const shared = new Set(["known2", "known4"]);
+    const got = bandPeople(
+      [person("known1"), person("known2"), person("friend1"), person("known3"), person("known4")],
+      "ana",
+      { ...signals, isSharedFollow: (p: string) => shared.has(p) },
+    );
+    expect(got.shown.map((r) => r.pubkey)).toEqual(["friend1", "known2", "known4", "known1", "known3"]);
+  });
   it("never shows a flagged account, folded or not", () => {
     const got = bandPeople([person("bad1"), person("friend1")], "x", signals);
     expect([...got.shown, ...got.folded].map((r) => r.pubkey)).toEqual(["friend1"]);
