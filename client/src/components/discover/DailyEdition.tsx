@@ -61,6 +61,8 @@ import { getOptimalRelaysForFeed } from "@/lib/outbox";
 import { queryAnswered, type Reached } from "@/lib/relay-reach";
 import { fetchCircleTrending } from "@/lib/circle-trending-source";
 import { rankCircleTrending, type Interaction, type TrendingRow } from "@/lib/circle-trending";
+import { fallbackVoices, shouldFallBack } from "@/lib/trending-fallback";
+import { useExcludedTiers } from "@/lib/trust-filter";
 import { getDisplayName, getAvatarUrl } from "@/lib/nostr-helpers";
 import { useDeletedEvents, deletedByAuthor } from "@/lib/deleted-events";
 
@@ -532,8 +534,9 @@ function useWider(enabled: boolean, pubkey: string | null, follows: string[]) {
 
   const { filter: spamFilter } = useSpamFilter();
   const noFollows = useMemo<string[]>(() => [], []);
-  const { fofSet } = useFollowsOfFollows(enabled ? follows : noFollows);
-  const { scores, flaggedPubkeys } = useGrapeRankScores();
+  const { fofSet, fofCounts } = useFollowsOfFollows(enabled ? follows : noFollows);
+  const { scores, flaggedPubkeys, wotEnabled, wotReady, getAuthorTier, requestScoresBulk } = useGrapeRankScores();
+  const { excludedTiers } = useExcludedTiers();
   // Who follows whom arrives a list at a time, after the posts. Until it has
   // had a fair chance, a post we can't place yet is "not known", not "nothing".
   const [graceOver, setGraceOver] = useState(false);
@@ -570,7 +573,86 @@ function useWider(enabled: boolean, pubkey: string | null, follows: string[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [got, followsKey, pubkey, spamFilter, fofSet, scores, flaggedPubkeys]);
   const settled = got !== null && (!got.reached || rows.length > 0 || !undecided || graceOver);
-  return { rows, settled, reached: got?.reached ?? false, retry: load };
+
+  // A small circle seldom has two people reacting to one post. When yours has
+  // nothing, the same question goes one step out (lib/trending-fallback.ts).
+  const hiddenByChoice = useCallback(
+    (p: string) => wotEnabled && wotReady && !!scores?.has(p) && excludedTiers.has(getAuthorTier(p)),
+    [wotEnabled, wotReady, scores, excludedTiers, getAuthorTier],
+  );
+  const voices = useMemo(() => fallbackVoices({
+    fofCounts,
+    me: pubkey,
+    isFollowed: (p) => follows.includes(p),
+    isFlagged: (p) => !!flaggedPubkeys?.has(p),
+    isExcluded: hiddenByChoice,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [fofCounts, pubkey, followsKey, flaggedPubkeys, hiddenByChoice]);
+  const voicesRef = useRef(voices);
+  voicesRef.current = voices;
+  const wantFallback = enabled && shouldFallBack({ widerNetworkOn: true, circleReached: got?.reached ?? false, circleLoading: !settled, circleRows: rows.length, voices: voices.length });
+  const [fallback, setFallback] = useState<{ state: "loading" | "done" | "unreached"; posts: Event[]; interactions: Interaction[] } | null>(null);
+  // One ask per circle answer. A newer circle answer makes an older ask stale.
+  const fallbackSeq = useRef(0);
+  const fallbackAskedFor = useRef<unknown>(null);
+  useEffect(() => { fallbackSeq.current++; fallbackAskedFor.current = null; setFallback(null); }, [got]);
+  useEffect(() => {
+    if (!wantFallback || fallbackAskedFor.current === got) return;
+    fallbackAskedFor.current = got;
+    const id = ++fallbackSeq.current;
+    const stale = () => fallbackSeq.current !== id;
+    const asked = voicesRef.current;
+    setFallback({ state: "loading", posts: [], interactions: [] });
+    const relays = Array.from(new Set([...feedBaseRelays(), ...getOptimalRelaysForFeed(asked.slice(0, 300), 6)]));
+    fetchCircleTrending({
+      follows: asked,
+      since: Math.floor((Date.now() - DAY_MS) / 1000),
+      relays,
+      query: (r: string[], f: Record<string, unknown>) => queryAnswered(r, f as Filter, 12_000),
+      maxPages: 1,
+    }).then((res) => {
+      if (stale()) return;
+      for (const e of res.posts) eventStore.add(e);
+      const writers = Array.from(new Set(res.posts.map((e) => e.pubkey)));
+      fetchProfilesCached(writers);
+      if (writers.length > 0) requestScoresBulk(writers);
+      setFallback({ state: res.reached ? "done" : "unreached", posts: res.posts, interactions: res.interactions });
+    }).catch(() => { if (!stale()) setFallback({ state: "unreached", posts: [], interactions: [] }); });
+  }, [wantFallback, got, requestScoresBulk]);
+  const fallbackRows = useMemo<TrendingRow<Event>[]>(() => {
+    if (!wantFallback || fallback?.state !== "done") return [];
+    const followSet = new Set(follows);
+    const voiceSet = new Set(voices);
+    const vouched = (pk: string) => articleBand(pk, {
+      me: pubkey,
+      isFollowed: (p) => followSet.has(p),
+      followedByFollows: (p) => fofSet.has(p),
+      trustScore: (p) => scores?.get(p),
+      flagged: (p) => !!flaggedPubkeys?.has(p),
+      widerNetworkOn: true,
+    }) === "circle";
+    // The trust choice applies here as on Home: "no score" hides only once trust is ready.
+    const hidden = (pk: string) => wotEnabled && wotReady && excludedTiers.size > 0
+      && excludedTiers.has(flaggedPubkeys?.has(pk) ? "flagged" : getAuthorTier(pk));
+    const candidates = spamFilter(fallback.posts, { follows: followSet, followsOfFollows: fofSet, reachDepth: "off" })
+      .filter((e) => vouched(e.pubkey) && !hidden(e.pubkey));
+    return rankCircleTrending(candidates, fallback.interactions, {
+      me: pubkey,
+      isFollowed: (p) => followSet.has(p),
+      inCircle: (p) => voiceSet.has(p) || vouched(p),
+      circleWords: "people your network trusts",
+    }, Math.floor(Date.now() / 1000)).slice(0, WIDER_SHOWN);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantFallback, fallback, followsKey, voices, pubkey, spamFilter, fofSet, scores, flaggedPubkeys, wotEnabled, wotReady, excludedTiers, getAuthorTier]);
+  const fallbackWaiting = wantFallback && (fallback === null || fallback.state === "loading");
+  const usingFallback = rows.length === 0 && fallbackRows.length > 0;
+  return {
+    rows: usingFallback ? fallbackRows : rows,
+    fromNetwork: usingFallback,
+    settled: settled && !fallbackWaiting,
+    reached: got?.reached ?? false,
+    retry: load,
+  };
 }
 
 function Wider({ wider }: { wider: ReturnType<typeof useWider> }) {
@@ -580,7 +662,11 @@ function Wider({ wider }: { wider: ReturnType<typeof useWider> }) {
   else if (wider.rows.length === 0) body = <Note head="Nothing stood out today." testId="edition-wider-quiet">This section shows posts that at least two people you follow reacted to.</Note>;
   else body = (
     <>
-      <p className="text-[13px] text-muted-foreground mb-2.5">Three at most, chosen by what your circle is reading.</p>
+      <p className="text-[13px] text-muted-foreground mb-2.5" data-testid={wider.fromNetwork ? "edition-wider-fallback" : undefined}>
+        {wider.fromNetwork
+          ? "Nothing stood out in your circle today. These are popular with people your network trusts."
+          : "Three at most, chosen by what your circle is reading."}
+      </p>
       <div className="divide-y divide-border md:divide-y-0 md:grid md:grid-cols-3 md:gap-6">
         {wider.rows.map((r) => <PersonRow key={r.post.id} post={r.post} reason={r.reason} />)}
       </div>
