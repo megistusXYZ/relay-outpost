@@ -1546,7 +1546,7 @@ export default function MyOutpost() {
                   <div className="flex items-start gap-2.5 min-w-0">
                     <BrainstormIcon className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5 drop-shadow-[0_0_4px_rgba(52,211,153,0.3)]" />
                     <div className="min-w-0">
-                      <span className="text-xs font-bold text-white/95 block leading-snug whitespace-nowrap">
+                      <span className="text-xs font-bold text-white block leading-snug whitespace-nowrap">
                         Trust service provider
                       </span>
                       <p className="text-xs text-white leading-snug">NIP-85 Declaration</p>
@@ -3026,7 +3026,7 @@ function UpcomingStreamsSection({
                   <button
                     type="button"
                     onClick={() => startGoLive(stream)}
-                    className="p-1 rounded text-success dark:text-green-400/60 hover:text-green-700 dark:hover:text-green-300 transition-colors"
+                    className="p-1 rounded text-success dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 transition-colors"
                     title="Go Live"
                   >
                     <Play className="w-3.5 h-3.5" />
@@ -3043,7 +3043,7 @@ function UpcomingStreamsSection({
                     type="button"
                     onClick={() => handleCancel(stream)}
                     disabled={publishing}
-                    className="p-1 rounded text-danger dark:text-red-500/50 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                    className="p-1 rounded text-danger dark:text-red-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                     title="Cancel stream"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -3796,7 +3796,7 @@ function PeopleTab({ profiles, loaded, emptyText, onLoadMore, hasMore, loadingMo
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
                     </span>
                     <span className="text-[12px] font-semibold text-danger dark:text-red-400">Live now</span>
-                    <span className="text-xs text-danger dark:text-red-400/50 font-medium">{liveCount} broadcasting</span>
+                    <span className="text-xs text-danger dark:text-red-400 font-medium">{liveCount} broadcasting</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {processedProfiles.slice(0, liveCount).map(renderCard)}
@@ -3980,7 +3980,7 @@ const ACTIVITY_TYPE_CONFIG: Record<ActivityType, { label: string; icon: typeof F
   reply: { label: "Replied", icon: CornerUpLeft, colorClass: "text-brand" },
   reaction: { label: "Reacted", icon: Heart, colorClass: "text-pink-600 dark:text-pink-400" },
   repost: { label: "Reposted", icon: Repeat2, colorClass: "text-success dark:text-green-400" },
-  zap: { label: "Zapped", icon: BtcZapIcon as unknown as typeof FileText, colorClass: "text-amber-600 dark:text-amber-400" },
+  zap: { label: "Zapped", icon: BtcZapIcon as unknown as typeof FileText, colorClass: "text-warning" },
   follow: { label: "Followed", icon: Users, colorClass: "text-success dark:text-emerald-400" },
   unfollow: { label: "Unfollowed", icon: EyeOff, colorClass: "text-slate-500 dark:text-slate-400" },
   mute: { label: "Muted", icon: EyeOff, colorClass: "text-orange-600 dark:text-orange-400" },
@@ -4579,7 +4579,7 @@ function FlightLogTab({ pubkey }: { pubkey: string }) {
             { label: "Replies", value: weekStats.replies, color: "text-brand", icon: CornerUpLeft, filter: "reply" as ActivityType | "all" },
             { label: "Reactions", value: weekStats.reactions, color: "text-pink-600 dark:text-pink-400", icon: Heart, filter: "reaction" as ActivityType | "all" },
             { label: "Reposts", value: weekStats.reposts, color: "text-success dark:text-green-400", icon: Repeat2, filter: "repost" as ActivityType | "all" },
-            { label: "Zaps", value: weekStats.zaps, color: "text-amber-600 dark:text-amber-400", icon: BtcZapIcon as typeof FileText, filter: "zap" as ActivityType | "all" },
+            { label: "Zaps", value: weekStats.zaps, color: "text-warning", icon: BtcZapIcon as typeof FileText, filter: "zap" as ActivityType | "all" },
             { label: "Sats Sent", value: weekStats.totalSats > 999 ? `${(weekStats.totalSats / 1000).toFixed(1)}k` : weekStats.totalSats, color: "text-amber-600 dark:text-amber-300", icon: BtcZapIcon as typeof FileText, filter: "zap" as ActivityType | "all" },
             { label: "Follows", value: weekStats.follows + weekStats.unfollows, color: "text-success dark:text-emerald-400", icon: Users, filter: "follow" as ActivityType | "all" },
             { label: "Mutes", value: weekStats.mutes + weekStats.unmutes, color: "text-orange-600 dark:text-orange-400", icon: EyeOff, filter: "mute" as ActivityType | "all" },
@@ -4670,7 +4670,7 @@ function FlightLogTab({ pubkey }: { pubkey: string }) {
                             <span className="text-sm">{entry.reactionContent}</span>
                           )}
                           {entry.type === "report" && entry.reportReason && (
-                            <span className="text-[13px] text-danger dark:text-red-400/60 font-medium capitalize">{entry.reportReason}</span>
+                            <span className="text-[13px] text-danger dark:text-red-400 font-medium capitalize">{entry.reportReason}</span>
                           )}
                           {targetProfile && (
                             <span className="text-xs text-foreground truncate">

@@ -51,8 +51,8 @@ function MutedUserRow({ pubkey, onUnmute }: { pubkey: string; onUnmute: (pk: str
         </Avatar>
       </Link>
       <Link href={href} className="flex-1 min-w-0">
-        <span className="block text-sm font-medium text-foreground/85 truncate hover:text-foreground transition-colors">{name}</span>
-        <span className="block text-[11px] text-muted-foreground/50 font-mono truncate">{npub ? shortenNpub(npub) : ""}</span>
+        <span className="block text-sm font-medium text-foreground truncate hover:text-foreground transition-colors">{name}</span>
+        <span className="block text-xs text-muted-foreground font-mono truncate">{npub ? shortenNpub(npub) : ""}</span>
       </Link>
       <Button
         variant="outline"
@@ -145,22 +145,22 @@ export default function MuteList() {
       {isLoading ? (
         <Card className="glass-card p-8 flex items-center justify-center gap-2">
           <RelayOutpostInlineLoader className="w-4 h-4 text-brand" />
-          <span className="text-xs text-muted-foreground/60">Loading your mute list…</span>
+          <span className="text-xs text-muted-foreground">Loading your mute list…</span>
         </Card>
       ) : hasNothing ? (
         <Card className="glass-card p-8 text-center space-y-2">
           <VolumeX className="h-6 w-6 mx-auto text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground/70">You haven't muted anyone or any words yet.</p>
+          <p className="text-sm text-muted-foreground">You haven't muted anyone or any words yet.</p>
         </Card>
       ) : (
         <>
           <section className="space-y-2">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/60 font-medium">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
               <UserX className="h-3.5 w-3.5" />
-              People <span className="text-muted-foreground/40">· {mutedPubkeys.length}</span>
+              People <span className="text-muted-foreground">· {mutedPubkeys.length}</span>
             </div>
             {mutedPubkeys.length === 0 ? (
-              <p className="text-xs text-muted-foreground/50 px-1">No muted people.</p>
+              <p className="text-xs text-muted-foreground px-1">No muted people.</p>
             ) : (
               <div className="space-y-1.5" data-testid="list-muted-pubkeys">
                 {mutedPubkeys.map((pk) => (
@@ -171,18 +171,18 @@ export default function MuteList() {
           </section>
 
           <section className="space-y-2">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/60 font-medium">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
               <Hash className="h-3.5 w-3.5" />
-              Words <span className="text-muted-foreground/40">· {mutedKeywords.length}</span>
+              Words <span className="text-muted-foreground">· {mutedKeywords.length}</span>
             </div>
             {mutedKeywords.length === 0 ? (
-              <p className="text-xs text-muted-foreground/50 px-1">No muted words.</p>
+              <p className="text-xs text-muted-foreground px-1">No muted words.</p>
             ) : (
               <div className="flex flex-wrap gap-2" data-testid="list-muted-keywords">
                 {mutedKeywords.map((kw) => (
                   <span
                     key={kw}
-                    className="inline-flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1 text-xs text-foreground/80"
+                    className="inline-flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1 text-xs text-foreground"
                     style={{ border: "1px solid hsl(var(--border))", background: "hsl(var(--foreground) / 0.04)" }}
                     data-testid={`muted-keyword-${kw.replace(/[^a-z0-9]/gi, "-")}`}
                   >
@@ -205,13 +205,13 @@ export default function MuteList() {
             <section className="space-y-2">
               <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
                 <Hash className="h-3.5 w-3.5" />
-                Hashtags <span className="text-muted-foreground/60">· {mutedHashtags.length}</span>
+                Hashtags <span className="text-muted-foreground">· {mutedHashtags.length}</span>
               </div>
               <div className="flex flex-wrap gap-2" data-testid="list-muted-hashtags">
                 {mutedHashtags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border pl-3 pr-1.5 py-1 text-xs text-foreground/80"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border pl-3 pr-1.5 py-1 text-xs text-foreground"
                   >
                     #{tag}
                     <button
@@ -232,7 +232,7 @@ export default function MuteList() {
             <section className="space-y-2">
               <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
                 <VolumeX className="h-3.5 w-3.5" />
-                Threads <span className="text-muted-foreground/60">· {mutedThreads.length}</span>
+                Threads <span className="text-muted-foreground">· {mutedThreads.length}</span>
               </div>
               <div className="space-y-1.5" data-testid="list-muted-threads">
                 {mutedThreads.map((id) => {

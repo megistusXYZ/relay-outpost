@@ -114,7 +114,7 @@ function PrivacyToggleBadge({
   return (
     <button
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}
-      className={`inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
+      className={`inline-flex items-center gap-1 text-xs uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
         isPrivate
           ? "bg-brand/10 border-brand/25 text-brand hover:bg-brand/20"
           : "bg-brand/10 border-brand/25 text-brand dark:text-brand hover:bg-brand/20"
@@ -158,7 +158,7 @@ function BookmarkedPost({
           <PrivacyToggleBadge isPrivate={isPrivate} onToggle={onTogglePrivacy} testId={`badge-privacy-missing-${eventId.slice(0, 8)}`} />
           <div>
             <p className="text-sm text-muted-foreground">Post not found on relays</p>
-            <p className="text-xs text-muted-foreground/80 font-mono truncate max-w-xs">{eventId.slice(0, 24)}...</p>
+            <p className="text-xs text-muted-foreground font-mono truncate max-w-xs">{eventId.slice(0, 24)}...</p>
           </div>
         </div>
         <Button
@@ -225,7 +225,7 @@ function BookmarkedArticle({ coord, isPrivate, onRemove, onTogglePrivacy }: { co
           <PrivacyToggleBadge isPrivate={isPrivate} onToggle={onTogglePrivacy} testId={`badge-privacy-article-missing-${dTag.slice(0, 8)}`} />
           <div>
             <p className="text-sm text-muted-foreground">Article not found on relays</p>
-            <p className="text-xs text-muted-foreground/80 font-mono truncate max-w-xs">{coord.slice(0, 40)}...</p>
+            <p className="text-xs text-muted-foreground font-mono truncate max-w-xs">{coord.slice(0, 40)}...</p>
           </div>
         </div>
         <Button
@@ -265,10 +265,10 @@ function BookmarkedArticle({ coord, isPrivate, onRemove, onTogglePrivacy }: { co
                 <AvatarImage src={avatarUrl} alt={displayName} />
                 <AvatarFallback className="text-[6px] bg-muted">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
-              <span className="text-[11px] text-muted-foreground">{displayName}</span>
+              <span className="text-xs text-muted-foreground">{displayName}</span>
             </Link>
-            <span className="text-[11px] text-muted-foreground/70">{timeAgo}</span>
-            <span className="text-[11px] text-muted-foreground/70 flex items-center gap-0.5">
+            <span className="text-xs text-muted-foreground">{timeAgo}</span>
+            <span className="text-xs text-muted-foreground flex items-center gap-0.5">
               <Clock className="w-2.5 h-2.5" /> {readTime} min
             </span>
           </div>
@@ -276,7 +276,7 @@ function BookmarkedArticle({ coord, isPrivate, onRemove, onTogglePrivacy }: { co
             <div className="flex-1" />
             <button
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRemove(); }}
-              className="p-1 rounded-md text-muted-foreground/50 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0 cursor-pointer"
+              className="p-1 rounded-md text-muted-foreground hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0 cursor-pointer"
               data-testid={`button-remove-bookmark-article-${article.event.id}`}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -309,7 +309,7 @@ function BookmarkedRSSItem({ item, onRemove }: { item: RSSBookmarkItem; onRemove
         <h3 className="text-sm font-semibold line-clamp-2">{item.title || "Untitled"}</h3>
         <div className="flex items-center gap-2 flex-wrap">
           {item.author && <span className="text-[12px] text-muted-foreground truncate max-w-[120px] font-medium">{item.author}</span>}
-          {timeAgo && <span className="text-[11px] text-muted-foreground/80">{timeAgo}</span>}
+          {timeAgo && <span className="text-xs text-muted-foreground">{timeAgo}</span>}
         </div>
         <div className="flex items-center gap-1 pt-0.5">
           <a href={item.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
@@ -320,7 +320,7 @@ function BookmarkedRSSItem({ item, onRemove }: { item: RSSBookmarkItem; onRemove
           <div className="flex-1" />
           <button
             onClick={onRemove}
-            className="p-1 rounded-md text-muted-foreground/50 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0 cursor-pointer"
+            className="p-1 rounded-md text-muted-foreground hover:text-red-700 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0 cursor-pointer"
             data-testid={`button-remove-bookmark-rss-${item.link}`}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -630,17 +630,17 @@ export default function Bookmarks({ embedded = false }: { embedded?: boolean } =
                     key={f.key}
                     variant={isActive ? "default" : "ghost"}
                     size="sm"
-                    className={`gap-1 sm:gap-1.5 text-[11px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3 transition-all duration-200 ${
+                    className={`gap-1 sm:gap-1.5 text-xs h-7 sm:h-8 px-2 sm:px-3 transition-all duration-200 ${
                       isActive
                         ? ""
-                        : "text-muted-foreground/70"
+                        : "text-muted-foreground"
                     }`}
                     onClick={() => setActiveFilter(f.key)}
                     data-testid={`button-filter-${f.key}`}
                   >
                     <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     <span className={f.key === "all" ? "" : "hidden sm:inline"}>{f.label}</span>
-                    <span className={`text-[10px] ${isActive ? "opacity-70" : "opacity-50"}`}>
+                    <span className={`text-xs ${isActive ? "opacity-70" : "opacity-50"}`}>
                       {count}
                     </span>
                   </Button>
@@ -650,7 +650,7 @@ export default function Bookmarks({ embedded = false }: { embedded?: boolean } =
               <Button
                 variant="ghost"
                 size="sm"
-                className="gap-1 text-[11px] sm:text-xs h-7 sm:h-8 px-2 sm:px-3 ml-auto text-muted-foreground/60"
+                className="gap-1 text-xs sm:text-xs h-7 sm:h-8 px-2 sm:px-3 ml-auto text-muted-foreground"
                 onClick={() => setSortNewest((p) => !p)}
                 data-testid="button-sort-bookmarks"
               >
@@ -681,7 +681,7 @@ export default function Bookmarks({ embedded = false }: { embedded?: boolean } =
                         {group.label}
                       </span>
                       <div className="flex-1 h-px bg-border/30" />
-                      <span className="text-[11px] text-muted-foreground/50">{group.items.length}</span>
+                      <span className="text-xs text-muted-foreground">{group.items.length}</span>
                     </div>
                     <div className="space-y-3">
                       {group.items.map((item) => {

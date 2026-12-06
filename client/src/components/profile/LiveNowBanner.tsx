@@ -84,7 +84,7 @@ export function LiveBannerOverlay({ stream, placement = "bottom", contentClassNa
               Live
             </span>
             {typeof viewers === "number" && viewers > 0 && (
-              <span className="inline-flex items-center gap-1 text-[12px] font-medium text-white/85" data-testid="profile-live-viewers">
+              <span className="inline-flex items-center gap-1 text-[12px] font-medium text-white" data-testid="profile-live-viewers">
                 <Users className="w-3 h-3" />
                 {viewers.toLocaleString()}
               </span>

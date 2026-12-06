@@ -40,10 +40,10 @@ import type { Event as NostrEvent } from "nostr-tools";
 // The words come from the shared statusLabel() — the operator's screen uses the
 // same ones, so the person who reported something sees what the operator set.
 const STATUS_COLOR: Record<FeedbackStatus, string> = {
-  open: "border-emerald-400/40 text-success dark:text-emerald-300/80 bg-emerald-500/10",
-  draft: "border-amber-400/40 text-amber-700 dark:text-amber-300/80 bg-amber-500/10",
-  resolved: "border-blue-400/40 text-blue-700 dark:text-blue-300/80 bg-blue-500/10",
-  closed: "border-muted-foreground/30 text-muted-foreground/60 bg-muted/20",
+  open: "border-emerald-400/40 text-success dark:text-emerald-300 bg-emerald-500/10",
+  draft: "border-amber-400/40 text-amber-700 dark:text-amber-300 bg-amber-500/10",
+  resolved: "border-blue-400/40 text-blue-700 dark:text-blue-300 bg-blue-500/10",
+  closed: "border-muted-foreground/30 text-muted-foreground bg-muted/20",
 };
 const TYPE_LABEL: Record<FeedbackType, string> = { bug: "Bug", idea: "Idea", ux: "UX", question: "Question" };
 
@@ -60,7 +60,7 @@ function PersonChip({ pubkey, fallbackLabel }: { pubkey: string; fallbackLabel?:
           {(name || "?").slice(0, 2).toUpperCase()}
         </AvatarFallback>
       </Avatar>
-      <span className="text-[11px] truncate max-w-[140px]">{name}</span>
+      <span className="text-xs truncate max-w-[140px]">{name}</span>
     </div>
   );
 }
@@ -161,7 +161,7 @@ export default function MyTickets() {
         <Card className="glass-card p-6 text-center">
           <Inbox className="w-9 h-9 mx-auto text-brand/60 mb-3" />
           <h2 className="text-base mb-1 font-medium">Your tickets</h2>
-          <p className="text-sm text-muted-foreground/70">Sign in to see the feedback you've sent and any replies.</p>
+          <p className="text-sm text-muted-foreground">Sign in to see the feedback you've sent and any replies.</p>
         </Card>
       </div>
     );
@@ -178,18 +178,18 @@ export default function MyTickets() {
 
         <Card className="glass-card p-4">
           <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <Badge variant="outline" className={`text-[10px] ${STATUS_COLOR[selected.status]}`}>{statusLabel(selected.status)}</Badge>
+            <Badge variant="outline" className={`text-xs ${STATUS_COLOR[selected.status]}`}>{statusLabel(selected.status)}</Badge>
             {selected.type.map((t) => (
-              <Badge key={t} variant="outline" className="text-[10px] border-brand/40 text-brand">{TYPE_LABEL[t]}</Badge>
+              <Badge key={t} variant="outline" className="text-xs border-brand/40 text-brand">{TYPE_LABEL[t]}</Badge>
             ))}
-            <span className="text-[10px] text-muted-foreground/50 ml-auto">{formatDistanceToNow(selected.createdAt * 1000, { addSuffix: true })}</span>
+            <span className="text-xs text-muted-foreground ml-auto">{formatDistanceToNow(selected.createdAt * 1000, { addSuffix: true })}</span>
           </div>
           <h3 className="text-base font-medium mb-1">{selected.title}</h3>
-          <div className="text-[11px] text-muted-foreground/60 mb-2 flex items-center gap-1.5">
+          <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1.5">
             <span>to</span>
             {recipient.operatorPubkey ? <PersonChip pubkey={recipient.operatorPubkey} fallbackLabel={recipient.label} /> : <span>{recipient.label}</span>}
           </div>
-          <p className="text-sm whitespace-pre-wrap text-foreground/80">{stripContextBlock(selected.event.content) || <span className="text-muted-foreground/50 italic">No additional details.</span>}</p>
+          <p className="text-sm whitespace-pre-wrap text-foreground">{stripContextBlock(selected.event.content) || <span className="text-muted-foreground italic">No additional details.</span>}</p>
         </Card>
 
         {/* Chat thread */}
@@ -200,7 +200,7 @@ export default function MyTickets() {
               const who = item.by === pubkey ? "You" : null;
               return (
                 <p key={`s-${item.at}-${item.status}`} className="text-center text-[12px] text-muted-foreground py-1" data-testid="myticket-status-line">
-                  {who ?? <PersonChip pubkey={item.by} fallbackLabel={recipient.label} />} marked this <span className="font-medium text-foreground/80">{statusLabel(item.status)}</span> · {formatDistanceToNow(item.at * 1000, { addSuffix: true })}
+                  {who ?? <PersonChip pubkey={item.by} fallbackLabel={recipient.label} />} marked this <span className="font-medium text-foreground">{statusLabel(item.status)}</span> · {formatDistanceToNow(item.at * 1000, { addSuffix: true })}
                 </p>
               );
             }
@@ -210,14 +210,14 @@ export default function MyTickets() {
               <div key={c.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 ${mine ? "bg-brand/15 rounded-br-sm" : "bg-muted/40 rounded-bl-sm"}`}>
                   {!mine && <div className="mb-1"><PersonChip pubkey={c.pubkey} fallbackLabel={recipient.label} /></div>}
-                  <p className="text-sm whitespace-pre-wrap text-foreground/85">{c.content}</p>
-                  <p className="text-[9px] text-muted-foreground/45 mt-0.5 text-right">{formatDistanceToNow(c.created_at * 1000, { addSuffix: true })}</p>
+                  <p className="text-sm whitespace-pre-wrap text-foreground">{c.content}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 text-right">{formatDistanceToNow(c.created_at * 1000, { addSuffix: true })}</p>
                 </div>
               </div>
             );
           })}
           {threadItems(selected).length === 0 && (
-            <p className="text-center text-xs text-muted-foreground/50 py-4">No replies yet. You'll be notified when the operator responds.</p>
+            <p className="text-center text-xs text-muted-foreground py-4">No replies yet. You'll be notified when the operator responds.</p>
           )}
         </div>
 
@@ -256,7 +256,7 @@ export default function MyTickets() {
 
       {tickets.length === 0 ? (
         <Card className="glass-card p-6 text-center space-y-3">
-          <p className="text-sm text-muted-foreground/60">You haven't sent any feedback yet.</p>
+          <p className="text-sm text-muted-foreground">You haven't sent any feedback yet.</p>
           <Button
             variant="outline"
             size="sm"
@@ -283,9 +283,9 @@ export default function MyTickets() {
                   {t.private
                     ? <Lock className="w-3 h-3 text-brand/70" aria-label="Private" />
                     : <Globe className="w-3 h-3 text-muted-foreground/50" aria-label="Public" />}
-                  <Badge variant="outline" className={`text-[9px] ${STATUS_COLOR[t.status]}`}>{statusLabel(t.status)}</Badge>
+                  <Badge variant="outline" className={`text-xs ${STATUS_COLOR[t.status]}`}>{statusLabel(t.status)}</Badge>
                   {t.type.map((ty) => (
-                    <Badge key={ty} variant="outline" className="text-[9px] border-brand/40 text-brand">{TYPE_LABEL[ty]}</Badge>
+                    <Badge key={ty} variant="outline" className="text-xs border-brand/40 text-brand">{TYPE_LABEL[ty]}</Badge>
                   ))}
                   {unread && <span className="w-1.5 h-1.5 rounded-full bg-brand" data-testid={`dot-myticket-unread-${t.event.id.slice(0, 8)}`} />}
                 </div>
@@ -293,10 +293,10 @@ export default function MyTickets() {
                 <div className="flex items-center gap-3 mt-1.5">
                   {recipient.operatorPubkey
                     ? <PersonChip pubkey={recipient.operatorPubkey} fallbackLabel={recipient.label} />
-                    : <span className="text-[11px] text-muted-foreground/60">{recipient.label}</span>}
-                  <span className="text-[10px] text-muted-foreground/50">{formatDistanceToNow(t.latestActivityAt * 1000, { addSuffix: true })}</span>
+                    : <span className="text-xs text-muted-foreground">{recipient.label}</span>}
+                  <span className="text-xs text-muted-foreground">{formatDistanceToNow(t.latestActivityAt * 1000, { addSuffix: true })}</span>
                   {renderableComments(t.comments).length > 0 && (
-                    <span className="text-[10px] text-muted-foreground/50 inline-flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
                       <MessageSquare className="w-2.5 h-2.5" />{renderableComments(t.comments).length}
                     </span>
                   )}

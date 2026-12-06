@@ -103,10 +103,10 @@ function AuthoredReviewCard({
             <AvatarFallback className="text-[10px]">{profile.name.slice(0, 2).toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <span className="block text-sm font-semibold text-foreground/90 truncate group-hover:text-foreground transition-colors">
+            <span className="block text-sm font-semibold text-foreground truncate group-hover:text-foreground transition-colors">
               {profile.name}
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-muted-foreground/50">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="h-2.5 w-2.5" />
               {relativeTime(review.timestamp)}
             </span>
@@ -116,9 +116,9 @@ function AuthoredReviewCard({
         <div className="flex items-center gap-1.5 shrink-0">
           <Badge
             variant="outline"
-            className={`gap-1 text-[10px] h-5 px-1.5 font-medium ${
+            className={`gap-1 text-xs h-5 px-1.5 font-medium ${
               isIdentity
-                ? "text-muted-foreground/70 bg-muted/20 border-border/30"
+                ? "text-muted-foreground bg-muted/20 border-border/30"
                 : "text-success dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
             }`}
           >
@@ -152,7 +152,7 @@ function AuthoredReviewCard({
       </div>
 
       {note ? (
-        <p className="text-sm leading-relaxed text-foreground/80 whitespace-pre-wrap break-words">
+        <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words">
           {shown}
           {isLong && (
             <button
@@ -165,7 +165,7 @@ function AuthoredReviewCard({
           )}
         </p>
       ) : (
-        <p className="text-xs italic text-muted-foreground/50">Silent vouch (no note).</p>
+        <p className="text-xs italic text-muted-foreground">Silent vouch (no note).</p>
       )}
     </div>
   );
@@ -213,7 +213,7 @@ function ByYouTimeline({ pubkey }: { pubkey: string }) {
     return (
       <div className="flex items-center justify-center gap-2 py-10">
         <RelayOutpostInlineLoader className="w-4 h-4 text-brand" />
-        <span className="text-xs text-muted-foreground/60">Loading your reviews…</span>
+        <span className="text-xs text-muted-foreground">Loading your reviews…</span>
       </div>
     );
   }
@@ -222,8 +222,8 @@ function ByYouTimeline({ pubkey }: { pubkey: string }) {
     return (
       <div className="text-center py-10 space-y-2" data-testid="empty-authored-reviews">
         <Heart className="h-6 w-6 mx-auto text-muted-foreground/40" />
-        <p className="text-sm text-muted-foreground/70">You haven't vouched for anyone yet.</p>
-        <p className="text-xs text-muted-foreground/50">Open someone's profile and leave a vouch to build up your network's trust.</p>
+        <p className="text-sm text-muted-foreground">You haven't vouched for anyone yet.</p>
+        <p className="text-xs text-muted-foreground">Open someone's profile and leave a vouch to build up your network's trust.</p>
       </div>
     );
   }
@@ -294,7 +294,7 @@ export default function TrustReviews() {
           aria-selected={tab === "about"}
           onClick={() => setTab("about")}
           className={`flex-1 min-h-11 rounded-md text-sm font-medium transition-colors ${
-            tab === "about" ? "bg-foreground text-background shadow-sm" : "text-muted-foreground/70 hover:text-foreground"
+            tab === "about" ? "bg-foreground text-background shadow-sm" : "text-muted-foreground hover:text-foreground"
           }`}
           data-testid="tab-about-you"
         >
@@ -305,7 +305,7 @@ export default function TrustReviews() {
           aria-selected={tab === "by"}
           onClick={() => setTab("by")}
           className={`flex-1 min-h-11 rounded-md text-sm font-medium transition-colors ${
-            tab === "by" ? "bg-foreground text-background shadow-sm" : "text-muted-foreground/70 hover:text-foreground"
+            tab === "by" ? "bg-foreground text-background shadow-sm" : "text-muted-foreground hover:text-foreground"
           }`}
           data-testid="tab-by-you"
         >
@@ -313,7 +313,7 @@ export default function TrustReviews() {
         </button>
       </div>
 
-      <p className="text-sm text-muted-foreground/70 leading-relaxed">
+      <p className="text-sm text-muted-foreground leading-relaxed">
         {tab === "about"
           ? "Vouches people in your network have left about you. Trusted voices lead."
           : "Reviews you've written about other people. Edit or remove any of them."}

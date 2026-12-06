@@ -35,7 +35,7 @@ export default function WhereNostrIsHeading() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             Nostr is still early. Right now it's mostly known as "the decentralized Twitter." But that dramatically undersells what's coming. The protocol is evolving fast, and what's being built on top of it goes far beyond social media. AI agents with verifiable identities. Decentralized marketplaces with instant settlement. Community-governed spaces that can't be captured by corporations. Here's the roadmap for the next phase of the internet.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
@@ -56,15 +56,15 @@ export default function WhereNostrIsHeading() {
               <div className="space-y-1.5 mt-2">
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Verifiable AI identity</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">An AI agent can have its own Nostr key pair. Every message it sends is cryptographically signed — you can verify exactly which agent said what, and who operates it.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">An AI agent can have its own Nostr key pair. Every message it sends is cryptographically signed — you can verify exactly which agent said what, and who operates it.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Agent-to-agent communication</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Nostr relays become the communication backbone for AI agents. Agents can discover each other, negotiate, and transact — all on an open network anyone can join.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Nostr relays become the communication backbone for AI agents. Agents can discover each other, negotiate, and transact — all on an open network anyone can join.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Micropayments for AI services</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Combined with Lightning, AI agents can charge per-request. Need a translation? Pay 10 sats. Need data analysis? Pay 100 sats. No API keys, no subscriptions, no corporate gatekeepers.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Combined with Lightning, AI agents can charge per-request. Need a translation? Pay 10 sats. Need data analysis? Pay 100 sats. No API keys, no subscriptions, no corporate gatekeepers.</p>
                 </div>
               </div>
               <p className="text-[12px] text-muted-foreground">Imagine a world where your personal AI assistant has a Nostr identity, communicates with other agents over relays, and pays for services with Lightning — all without any company controlling the flow.</p>
@@ -79,7 +79,7 @@ export default function WhereNostrIsHeading() {
           description={
             <>
               <p>E-commerce on the internet runs through a handful of large marketplaces that decide who can sell and on what terms. Nostr enables something different:</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>Seller identity is portable</strong> — your reputation follows your key, not a platform account. Build trust once, sell everywhere.</li>
                 <li><strong>Instant settlement</strong> — Lightning payments settle in seconds, not weeks. No 30-day payment holds.</li>
                 <li><strong>Direct transactions</strong> — the sale is between buyer and seller, with Lightning handling the payment.</li>
@@ -97,7 +97,7 @@ export default function WhereNostrIsHeading() {
           description={
             <>
               <p>The ad-supported internet created a perverse incentive: content is "free" because you pay with your attention and data. Lightning and Nostr enable a completely different model: <strong>value-for-value</strong>.</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>Content creators</strong> can be supported directly by their audience — no ads or sponsors required.</li>
                 <li><strong>Podcasters</strong> can receive small optional tips that listeners stream while they listen.</li>
                 <li><strong>Developers</strong> can be funded directly by users of their open-source tools.</li>
@@ -118,15 +118,15 @@ export default function WhereNostrIsHeading() {
               <div className="space-y-1.5 mt-2">
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Community governance</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Relay operators can implement community-driven moderation and governance. Not through a smart contract nobody understands, but through clear, auditable relay policies.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Relay operators can implement community-driven moderation and governance. Not through a smart contract nobody understands, but through clear, auditable relay policies.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Shared infrastructure</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Multiple communities can share relay infrastructure while maintaining independent governance. Costs go down, resilience goes up.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Multiple communities can share relay infrastructure while maintaining independent governance. Costs go down, resilience goes up.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Treasury management</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Community treasuries funded by voluntary contributions, managed transparently with Bitcoin multi-sig wallets. Every sat accounted for, on-chain.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Community treasuries funded by voluntary contributions, managed transparently with Bitcoin multi-sig wallets. Every sat accounted for, on-chain.</p>
                 </div>
               </div>
               <p className="text-[12px] text-muted-foreground">This isn't theoretical. Communities are already organizing around relays, pooling resources, and building shared infrastructure — without any corporation involved.</p>
@@ -141,7 +141,7 @@ export default function WhereNostrIsHeading() {
           description={
             <>
               <p>Nostr's design makes it uniquely adaptable. New capabilities are added through NIPs (Nostr Implementation Possibilities) — proposals that anyone can write and any client can implement:</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>Long-form content</strong> — articles, blogs, and wikis published to Nostr, owned by the author</li>
                 <li><strong>Marketplace listings</strong> — buy and sell goods with Lightning, reputation tied to your key</li>
                 <li><strong>Calendar events</strong> — decentralized event coordination (already live in Relay Outpost)</li>
@@ -161,7 +161,7 @@ export default function WhereNostrIsHeading() {
           description={
             <>
               <p>The internet is going through a phase transition. The old model — centralized platforms controlling identity, content, and payments — is breaking down under its own weight:</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>AI makes content creation free</strong> — when anyone can generate unlimited text, images, and video, the scarce resource becomes trust and verification, not content</li>
                 <li><strong>Data fragmentation accelerates</strong> — your digital life is scattered across 50+ platforms, each with their own login, each harvesting your data independently</li>
                 <li><strong>Users are waking up</strong> — deplatforming, algorithmic manipulation, and data breaches are pushing mainstream users to seek alternatives</li>
@@ -170,11 +170,11 @@ export default function WhereNostrIsHeading() {
               <div className="space-y-1.5 mt-2">
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Nostr: the identity and communication layer</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Verifiable identity, communication no single company can block, and data you can take anywhere — without any company in the middle.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Verifiable identity, communication no single company can block, and data you can take anywhere — without any company in the middle.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">Bitcoin: the value transfer layer</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Instant, global payments anyone can send — from micropayments to major transactions, with no bank, no processor, and no borders.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Instant, global payments anyone can send — from micropayments to major transactions, with no bank, no processor, and no borders.</p>
                 </div>
               </div>
               <p className="text-[12px] text-muted-foreground mt-2">Together, they create an internet where you own your identity, control your data, communicate freely, and transact directly. That's not utopia — it's infrastructure. And it's being built right now.</p>
