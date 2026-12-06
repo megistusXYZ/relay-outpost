@@ -2,7 +2,6 @@ import { useWiderNetwork } from "@/lib/network-mode";
 import { OttoEmpty } from "@/components/OttoEmpty";
 import { WiderNetworkDoor } from "@/components/wider-network/WiderNetworkDoor";
 import React, { useEffect, useState, useCallback, useMemo, useRef, lazy, Suspense } from "react";
-import { SEARCH_RELAYS } from "@/lib/relay-constants";
 import { useLocation, useSearch, Link } from "wouter";
 import { use$ } from "applesauce-react/hooks";
 import { NostrPost } from "@/components/NostrPost";
@@ -16,7 +15,7 @@ import { NewsIcon } from "@/components/icons/NewsIcon";
 import { searchUsersWithStatus, getLastBrainstormWotScores, fetchTrendingHashtags, fetchTrendingFeed, type TrendingHashtag, type SearchUsersStatus } from "@/lib/primal-cache";
 import { discoverByTopic } from "@/lib/brainstorm-search";
 import { lookupProfileDirect } from "@/lib/profile-direct";
-import { getRelaysForPurpose, pool, DEFAULT_RELAYS, fetchProfilesCached, eventStore, feedBaseRelays, publishEvent, verifySignedEventKind } from "@/lib/nostr";
+import { getRelaysForPurpose, fetchProfilesCached, eventStore, feedBaseRelays, publishEvent, verifySignedEventKind } from "@/lib/nostr";
 import { queryAnswered } from "@/lib/relay-reach";
 import { getDisplayName, getAvatarUrl, getProfileContent, formatNpub, shortenNpub, KIND_LIVE_EVENT, KIND_METADATA, KIND_FOLLOW_LIST, LIVE_STREAM_RELAYS } from "@/lib/nostr-helpers";
 import { signWithTimeout } from "@/lib/signer-timeout";
@@ -91,6 +90,9 @@ import { useToast } from "@/hooks/use-toast";
 import { nip19 } from "nostr-tools";
 import type { Event } from "nostr-tools";
 import { lazyRetry } from "@/lib/lazy-retry";
+import { bandPeople, hashtagBands, pastedTarget } from "@/lib/search-bands";
+import { fallbackVoices } from "@/lib/trending-fallback";
+import { useExcludedTiers } from "@/lib/trust-filter";
 import { circleHashtags, peopleToMeet, liveRank, sharedLine, landingRows, minPeopleFor } from "@/lib/search-landing";
 import { getRecentSearches, recordRecentSearch, clearRecentSearches } from "@/lib/recent-searches";
 import { isMutedPubkey } from "@/lib/spam-filter";
@@ -99,7 +101,6 @@ import { articleBand } from "@/lib/article-band";
 import { getOptimalRelaysForFeed } from "@/lib/outbox";
 import { SEARCH_VIEWS, parseSearchView, topVerdict, hashtagMatches, type SearchView, type SearchGroup, type GroupCount } from "@/lib/search-view";
 import {
-  queryWithTimeout,
   getSessionCache, setSessionCache,
 } from "@/lib/follow-packs";
 
@@ -323,6 +324,9 @@ export default function Search() {
   }
 
   const view = activeTab as SearchView;
+  // A pasted post, community, article or stream link: one row to open, and
+  // nothing opens by itself. (A person's address is the people search's.)
+  const pasted = pastedTarget(urlQuery);
   const door = <div className="pt-2"><WiderNetworkDoor testId="wider-network-door-search" /></div>;
 
   // overflow-x-CLIP (not hidden): hidden promotes the page root into a scroll
@@ -355,7 +359,20 @@ export default function Search() {
               onChange={(key) => handleTabChange(key as SearchTab)}
               tabs={SEARCH_VIEWS.map((v) => ({ key: v.key, label: v.label }))}
             />
-            {view === "top" && (
+            {pasted && (
+              <Link
+                href={pasted.href}
+                className="flex items-center justify-between gap-3 min-h-11 mb-4 px-4 py-3 rounded-[14px] border border-border hover:border-foreground/40 transition-colors"
+                data-testid="search-exact-match"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[13px] text-muted-foreground">Exact match</span>
+                  <span className="block text-[15px] font-semibold text-foreground">{pasted.label}</span>
+                </span>
+                <span className="text-[14px] font-medium text-brand shrink-0">Open</span>
+              </Link>
+            )}
+            {view === "top" && pasted ? null : view === "top" && (
               <TopView urlQuery={urlQuery} updateUrl={updateUrl} widerNetworkOn={searchWiderNetworkOn} onOpen={handleTabChange} />
             )}
             {/* Finding a person is your space (a friend to follow); every other
@@ -468,12 +485,94 @@ function TopView({ urlQuery, updateUrl, widerNetworkOn, onOpen }: {
   );
 }
 
+// ── A person in results ──────────────────────────────────────────────────────
+// Name, verified address, the trust word, who you share, and Follow (owner,
+// 2026-12-06). No numbers on people. Someone shown only because the name or
+// address matched exactly says so: "No ties yet".
+
+function PersonRow({ profile, tier, shared, noTies = false, isFollowed }: {
+  profile: Event;
+  tier?: SignalTier;
+  /** "Followed by Bo and 3 others", when you share someone. */
+  shared?: string;
+  noTies?: boolean;
+  isFollowed: boolean;
+}) {
+  const pk = profile.pubkey;
+  const npub = formatNpub(pk);
+  const name = getDisplayName(profile) || shortenNpub(npub);
+  let nip05 = "";
+  try { nip05 = getProfileContent(profile)?.nip05 || ""; } catch {}
+  return (
+    <div className="flex items-center gap-3 py-3" data-testid="person-row" data-pubkey={pk.slice(0, 8)} data-no-ties={noTies ? "true" : undefined}>
+      <Link href={`/profile/${npub}`} className="flex items-center gap-3 min-w-0 flex-1 min-h-11">
+        <Avatar className="w-11 h-11 shrink-0 border border-border/40">
+          <AvatarImage src={getAvatarUrl(profile)} alt={name} />
+          <AvatarFallback className="bg-muted text-foreground/60"><UserIcon className="w-4 h-4" /></AvatarFallback>
+        </Avatar>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-foreground truncate">{name}</span>
+          <span className="flex flex-wrap items-center gap-x-1 min-w-0">
+            {nip05 && <Nip05Badge nip05={nip05} pubkey={pk} className="truncate max-w-[180px]" textClassName="text-[13px] text-success" iconClassName="w-3 h-3" />}
+            {noTies
+              ? <span className="text-[13px] text-muted-foreground truncate" data-testid="person-no-ties">{nip05 ? "· " : ""}No ties yet</span>
+              : tier && <TrustPhrase tier={tier} bare={!nip05} className="!text-[13px]" />}
+          </span>
+          {shared && <span className="block text-[13px] text-muted-foreground truncate" data-testid="person-shared">{shared}</span>}
+        </span>
+      </Link>
+      <QuickFollowButton targetPubkey={pk} isFollowed={isFollowed} />
+    </div>
+  );
+}
+
+type FoundPerson = { pubkey: string; name: string; address: string; event: Event; tier: SignalTier };
+
+/** The People results: bands in order, the rest folded behind one button. */
+function BandedPeople({ shown, folded, sharedFor, followSet }: {
+  shown: { pubkey: string; noTies: boolean; item: FoundPerson }[];
+  folded: { pubkey: string; noTies: boolean; item: FoundPerson }[];
+  sharedFor: (pubkey: string) => string;
+  followSet: Set<string>;
+}) {
+  const [visibleCount, setVisibleCount] = useState(RESULTS_PAGE_SIZE);
+  const [showOthers, setShowOthers] = useState(false);
+  const key = shown.map((r) => r.pubkey).join(",") + "|" + folded.length;
+  useEffect(() => { setVisibleCount(RESULTS_PAGE_SIZE); setShowOthers(false); }, [key]);
+  const row = (r: { pubkey: string; noTies: boolean; item: FoundPerson }) => (
+    <ProfileCardErrorBoundary key={r.pubkey}>
+      <PersonRow profile={r.item.event} tier={r.item.tier} shared={sharedFor(r.pubkey)} noTies={r.noTies} isFollowed={followSet.has(r.pubkey)} />
+    </ProfileCardErrorBoundary>
+  );
+  return (
+    <div data-testid="container-people-results">
+      {shown.length > 0 && <div className="divide-y divide-border">{shown.slice(0, visibleCount).map(row)}</div>}
+      {visibleCount < shown.length && (
+        <Button variant="ghost" className="w-full min-h-11 text-[13px] text-muted-foreground hover:text-foreground" onClick={() => setVisibleCount((c) => c + RESULTS_PAGE_SIZE)}>
+          Show more ({shown.length - visibleCount} remaining)
+        </Button>
+      )}
+      {folded.length > 0 && !showOthers && (
+        <div className={shown.length > 0 ? "pt-3" : ""}>
+          {shown.length === 0 && <p className="text-[14px] text-muted-foreground mb-1" data-testid="people-only-others">Nobody you know matches.</p>}
+          <button type="button" onClick={() => setShowOthers(true)} className="min-h-11 text-[14px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid="button-show-others">
+            Show {folded.length} {folded.length === 1 ? "other" : "others"} with no ties to you
+          </button>
+        </div>
+      )}
+      {showOthers && <div className="divide-y divide-border border-t border-border mt-3" data-testid="people-others">{folded.map(row)}</div>}
+    </div>
+  );
+}
+
 // ── Before anything is typed ─────────────────────────────────────────────────
 // Recent searches, who is live, the hashtags your circle uses, people to meet
 // (lib/search-landing.ts). A row with nothing in it is left out; an account
 // too new to fill any row gets the people-worth-knowing list instead.
 
 const LANDING_TAGS = 8;
+/** Who your people follow can take this long to arrive; after it, stop waiting. */
+const VOICES_WAIT_MS = 25_000;
 const LANDING_PEOPLE = 5;
 
 function SearchLanding({ updateUrl, onOpen, widerNetworkOn }: {
@@ -626,22 +725,7 @@ function SearchLanding({ updateUrl, onOpen, widerNetworkOn }: {
             {meetRows.map(({ pk, profile }) => {
               const by = fofBy.get(pk) ?? [];
               const line = sharedLine(by.map(nameOf).filter(Boolean).slice(0, 2), fofCounts.get(pk) ?? by.length);
-              const name = getDisplayName(profile) || shortenNpub(formatNpub(pk));
-              return (
-                <div key={pk} className="flex items-center gap-3 py-3" data-testid="landing-person">
-                  <Link href={`/profile/${formatNpub(pk)}`} className="flex items-center gap-3 min-w-0 flex-1 min-h-11">
-                    <Avatar className="w-11 h-11 shrink-0 border border-border/40">
-                      <AvatarImage src={getAvatarUrl(profile)} alt={name} />
-                      <AvatarFallback className="bg-muted text-foreground/60"><UserIcon className="w-4 h-4" /></AvatarFallback>
-                    </Avatar>
-                    <span className="min-w-0">
-                      <span className="block text-[15px] font-semibold text-foreground truncate">{name}</span>
-                      {line && <span className="block text-[13px] text-muted-foreground truncate" data-testid="landing-person-shared">{line}</span>}
-                    </span>
-                  </Link>
-                  <QuickFollowButton targetPubkey={pk} isFollowed={followSet.has(pk)} />
-                </div>
-              );
+              return <PersonRow key={pk} profile={profile} shared={line} isFollowed={followSet.has(pk)} />;
             })}
           </div>
         </section>
@@ -925,7 +1009,7 @@ async function resolveNip05ToPubkey(identifier: string): Promise<Nip05ResolveRes
 function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   const tierOf = useTrustTierOf();
   const { pubkey, follows } = useNostrAuth();
-  const { scores, loading: scoresLoading, wotEnabled, wotReady, requestScoresBulk, injectScores, followedByPubkeys, flaggedPubkeys } = useGrapeRankScores();
+  const { scores, loading: scoresLoading, wotEnabled, wotReady, requestScoresBulk, injectScores, isSharedOnly, followedByPubkeys, flaggedPubkeys } = useGrapeRankScores();
   const [query, setQuery] = useState(urlQuery);
   const [searchResults, setSearchResults] = useState<Event[]>([]);
   const [searched, setSearched] = useState(!!urlQuery);
@@ -1489,28 +1573,60 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
     });
   }, [searchResults, scores, flaggedPubkeys]);
 
+  // Bands (lib/search-bands.ts): your people, then vouched, then the rest
+  // folded away. A flagged account is never shown.
+  const peopleWiderOn = useWiderNetwork(pubkey);
+  const { fofSet: peopleFofSet, fofCounts: peopleFofCounts, fofBy: peopleFofBy } = useFollowsOfFollows(follows ?? undefined);
+  const banded = useMemo(() => {
+    // A trust word here is a claim about the reader's own network, so a score
+    // that is still only the shared list's does not count: that person is
+    // unknown until their own network answers.
+    const found: FoundPerson[] = [...(directMatch ? [directMatch] : []), ...searchProfilesWithTier].map(({ event, tier }) => {
+      let address = "";
+      try { address = getProfileContent(event)?.nip05 || ""; } catch {}
+      const own: SignalTier = tier !== "flagged" && isSharedOnly(event.pubkey) ? "none" : tier;
+      return { pubkey: event.pubkey, name: getDisplayName(event) || "", address, event, tier: own };
+    });
+    const tierOfPk = new Map(found.map((f) => [f.pubkey, f.tier]));
+    return bandPeople(found, urlQuery, {
+      me: pubkey,
+      isFollowed: (p) => followSet.has(p),
+      isVouched: (p) => peopleFofSet.has(p) || ["strong", "moderate", "low"].includes(tierOfPk.get(p) ?? "none"),
+      isFlagged: (p) => tierOfPk.get(p) === "flagged" || !!flaggedPubkeys?.has(p),
+      widerNetworkOn: peopleWiderOn,
+    }, directMatch?.event.pubkey);
+  }, [directMatch, searchProfilesWithTier, urlQuery, pubkey, followSet, peopleFofSet, flaggedPubkeys, peopleWiderOn, isSharedOnly]);
+  const sharedFor = (pk: string) => {
+    const by = peopleFofBy.get(pk) ?? [];
+    const names = by.map((p) => { const e = eventStore.getReplaceable(KIND_METADATA, p) as Event | undefined; return e ? getDisplayName(e) : ""; }).filter(Boolean).slice(0, 2);
+    return sharedLine(names, peopleFofCounts.get(pk) ?? by.length);
+  };
+
   // As a section of Top: say how many were found, and show the best few.
   const topCount: GroupCount = !searched || loading ? null
     : backendFailed && !directMatch && searchProfilesWithTier.length === 0 ? "unreached"
-    : (directMatch ? 1 : 0) + searchProfilesWithTier.filter((p) => p.event.pubkey !== directMatch?.event.pubkey).length;
+    : banded.shown.length + banded.folded.length;
   const reportCount = top?.onCount;
   useEffect(() => { reportCount?.(topCount); }, [reportCount, topCount]);
   if (top) {
     if (typeof topCount !== "number" || topCount === 0) return null;
-    const rows = [
-      ...(directMatch ? [directMatch] : []),
-      ...searchProfilesWithTier.filter((p) => p.event.pubkey !== directMatch?.event.pubkey),
-    ].slice(0, top.limit);
+    const rows = banded.shown.slice(0, top.limit);
     return (
       <section data-testid="top-people">
         <TopHead title="People" onSeeAll={top.onSeeAll} testId="top-people-all" />
-        <div className="space-y-6">
-          {rows.map(({ event: profile, tier }) => (
-            <ProfileCardErrorBoundary key={profile.pubkey}>
-              <ProfileCard profile={profile} tier={tier} isFollowed={followSet.has(profile.pubkey)} followsYou={followedByPubkeys?.has(profile.pubkey) ?? false} />
-            </ProfileCardErrorBoundary>
-          ))}
-        </div>
+        {rows.length > 0 ? (
+          <div className="divide-y divide-border">
+            {rows.map((r) => (
+              <ProfileCardErrorBoundary key={r.pubkey}>
+                <PersonRow profile={r.item.event} tier={r.item.tier} shared={sharedFor(r.pubkey)} noTies={r.noTies} isFollowed={followSet.has(r.pubkey)} />
+              </ProfileCardErrorBoundary>
+            ))}
+          </div>
+        ) : (
+          <p className="text-[14px] text-muted-foreground" data-testid="top-people-only-others">
+            Nobody you know matches. {banded.folded.length} {banded.folded.length === 1 ? "other has" : "others have"} no ties to you.
+          </p>
+        )}
       </section>
     );
   }
@@ -1611,33 +1727,7 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
             </div>
           )
         ) : (
-          <div className="space-y-6" data-testid="container-people-results">
-            {directMatch && (
-              <div data-testid="direct-match-section">
-                <div className="flex items-center gap-1.5 mb-2">
-                  <Signal className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="text-[14px] font-semibold text-foreground">Direct match</span>
-                </div>
-                <div className="rounded-[16px] border border-border/60 bg-card p-1.5">
-                  <ProfileCardErrorBoundary>
-                    <ProfileCard
-                      profile={directMatch.event}
-                      tier={directMatch.tier}
-                      isFollowed={followSet.has(directMatch.event.pubkey)}
-                      followsYou={followedByPubkeys?.has(directMatch.event.pubkey) ?? false}
-                    />
-                  </ProfileCardErrorBoundary>
-                </div>
-              </div>
-            )}
-            {searchProfilesWithTier.length > 0 && (
-              <PeopleSearchResults
-                profiles={searchProfilesWithTier}
-                followSet={followSet}
-                followedByPubkeys={followedByPubkeys}
-              />
-            )}
-          </div>
+          <BandedPeople shown={banded.shown} folded={banded.folded} sharedFor={sharedFor} followSet={followSet} />
         )
       ) : (
         <div data-testid="container-people-discovery">
@@ -1775,41 +1865,6 @@ function TierSection({ tierKey, tierLabel, profiles, followSet, followedByPubkey
 }
 
 const RESULTS_PAGE_SIZE = 20;
-
-function PeopleSearchResults({ profiles, followSet, followedByPubkeys }: {
-  profiles: { event: Event; tier: SignalTier; influence: number | null }[];
-  followSet: Set<string>;
-  followedByPubkeys: Set<string> | null;
-}) {
-  const [visibleCount, setVisibleCount] = useState(RESULTS_PAGE_SIZE);
-
-  useEffect(() => {
-    setVisibleCount(RESULTS_PAGE_SIZE);
-  }, [profiles]);
-
-  const visible = profiles.slice(0, visibleCount);
-  const hasMore = visibleCount < profiles.length;
-
-  return (
-    <div className="space-y-6" data-testid="container-people-results">
-      <p className="text-[13px] text-muted-foreground mb-2">{profiles.length} result{profiles.length !== 1 ? "s" : ""}</p>
-      {visible.map(({ event: profile, tier, influence }) => (
-        <ProfileCardErrorBoundary key={profile.pubkey}>
-          <ProfileCard profile={profile} tier={tier} isFollowed={followSet.has(profile.pubkey)} followsYou={followedByPubkeys?.has(profile.pubkey) ?? false} />
-        </ProfileCardErrorBoundary>
-      ))}
-      {hasMore && (
-        <Button
-          variant="ghost"
-          className="w-full min-h-11 text-[13px] text-muted-foreground hover:text-foreground"
-          onClick={() => setVisibleCount(c => c + RESULTS_PAGE_SIZE)}
-        >
-          Show more ({profiles.length - visibleCount} remaining)
-        </Button>
-      )}
-    </div>
-  );
-}
 
 function ProfileCard({ profile, tier, isFollowed, followsYou, grouped = false }: {
   profile: Event;
@@ -2038,7 +2093,38 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
   const [trendingLoading, setTrendingLoading] = useState(true);
   const [tagPosts, setTagPosts] = useState<Event[]>([]);
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const visibleTagPosts = useMemo(() => moderationFilter(tagPosts), [tagPosts, moderationFilter]);
+  // A hashtag shows your people, then writers your network vouches for, and no
+  // strangers (owner, 2026-12-06; lib/search-bands.ts). Only those two groups
+  // are ever asked about, so the open network's posts never arrive here.
+  const { wotEnabled, wotReady, getAuthorTier } = useGrapeRankScores();
+  const { excludedTiers } = useExcludedTiers();
+  const followList = useMemo(() => follows ?? [], [follows]);
+  const { fofSet, fofCounts } = useFollowsOfFollows(followList);
+  const hiddenByChoice = useCallback(
+    (p: string) => wotEnabled && wotReady && !!scores?.has(p) && excludedTiers.has(getAuthorTier(p)),
+    [wotEnabled, wotReady, scores, excludedTiers, getAuthorTier],
+  );
+  // With the wider network off, only your own people are asked about.
+  const tagWiderOn = useWiderNetwork(pubkey);
+  const voices = useMemo(() => tagWiderOn ? fallbackVoices({
+    fofCounts,
+    me: pubkey,
+    isFollowed: (p) => followSet.has(p),
+    isFlagged: (p) => !!flaggedPubkeys?.has(p),
+    isExcluded: hiddenByChoice,
+  }) : [], [tagWiderOn, fofCounts, pubkey, followSet, flaggedPubkeys, hiddenByChoice]);
+  const askRef = useRef({ follows: followList, voices });
+  askRef.current = { follows: followList, voices };
+  const [tagUnreached, setTagUnreached] = useState(false);
+  const bands = useMemo(() => hashtagBands(moderationFilter(tagPosts), {
+    me: pubkey,
+    isFollowed: (p) => followSet.has(p),
+    isVouched: (p) => fofSet.has(p) || (scores?.get(p) ?? 0) > 0,
+    isFlagged: (p) => !!flaggedPubkeys?.has(p),
+    isHiddenByChoice: hiddenByChoice,
+    widerNetworkOn: tagWiderOn,
+  }), [tagPosts, moderationFilter, pubkey, followSet, fofSet, scores, flaggedPubkeys, hiddenByChoice, tagWiderOn]);
+  const visibleTagPosts = useMemo(() => [...bands.yours, ...bands.vouched], [bands]);
   const [searched, setSearched] = useState(!!urlQuery);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
@@ -2100,30 +2186,10 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
     tagPostIdsRef.current.clear();
     setTagPosts([]);
 
+    setTagUnreached(false);
     try {
-      const tagFilter: any = { kinds: [1], "#t": [cleaned], limit: SEARCH_PAGE_SIZE };
-      const searchFilter: any = { kinds: [1], search: `#${cleaned}`, limit: SEARCH_PAGE_SIZE };
-      // The viewer's own notes relays FIRST: the Discover "Talking about"
-      // chips count tags from follows' posts on these relays — a search that
-      // skipped them answered "0 posts" for tags the strip had just counted.
-      const tagRelays = Array.from(new Set([...getRelaysForPurpose("notes"), ...DEFAULT_RELAYS])).slice(0, 8);
-      const nip50Relays = SEARCH_RELAYS;
-      console.log(`[HashtagSearch] Searching "#${cleaned}" — tag filter to ${tagRelays.length} relays, NIP-50 to ${nip50Relays.length} relays`);
-      const relayResults = await Promise.allSettled([
-        queryWithTimeout(pool.querySync(tagRelays, tagFilter), 10000, []),
-        queryWithTimeout(pool.querySync(nip50Relays, searchFilter), 10000, []),
-      ]);
-      const allEvents: Event[] = [];
-      for (const r of relayResults) {
-        if (r.status === "fulfilled") {
-          console.log(`[HashtagSearch] Strategy returned ${r.value.length} events`);
-          allEvents.push(...r.value);
-        } else {
-          console.warn(`[HashtagSearch] Strategy failed:`, r.reason);
-        }
-      }
-      console.log(`[HashtagSearch] Total raw events: ${allEvents.length}`);
-      const unique = allEvents.filter(e => {
+      const got = await askTag(cleaned);
+      const unique = got.events.filter(e => {
         if (tagPostIdsRef.current.has(e.id)) return false;
         tagPostIdsRef.current.add(e.id);
         return true;
@@ -2131,16 +2197,66 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
       for (const e of unique) eventStore.add(e);
       const sorted = unique.sort((a, b) => b.created_at - a.created_at);
       setTagPosts(sorted);
+      // Never reached is not the same as nobody posted (RELAY_REACHABILITY.md).
+      setTagUnreached(!got.answered && sorted.length === 0);
       if (sorted.length < SEARCH_PAGE_SIZE) setHasMore(false);
       const profilePks = Array.from(new Set(sorted.map(e => e.pubkey))).slice(0, 50);
       if (profilePks.length > 0) fetchProfilesCached(profilePks);
     } catch {
       setTagPosts([]);
+      setTagUnreached(true);
       setHasMore(false);
     } finally {
       setLoading(false);
     }
   }, [updateUrl]);
+
+  // The tag's posts by the people you follow and by the people they follow.
+  // Authors are named in the question, so nobody else's posts come back.
+  const askTag = async (tag: string, until?: number, who: "all" | "voices" = "all") => {
+    const { follows: mine, voices: theirs } = askRef.current;
+    const authors = who === "voices" ? theirs : [...mine.slice(0, 500), ...theirs];
+    if (authors.length === 0) return { events: [] as Event[], answered: true };
+    const relays = Array.from(new Set([...getRelaysForPurpose("notes"), ...feedBaseRelays(), ...getOptimalRelaysForFeed(mine.slice(0, 300), 6)])).slice(0, 10);
+    const chunks: string[][] = [];
+    for (let k = 0; k < authors.length; k += 250) chunks.push(authors.slice(k, k + 250));
+    const answers = await Promise.all(chunks.map((chunk) =>
+      queryAnswered(relays, { kinds: [1], "#t": [tag], authors: chunk, limit: SEARCH_PAGE_SIZE, ...(until !== undefined ? { until } : {}) }, 10_000)));
+    return { events: answers.flatMap((a) => a.events as Event[]), answered: answers.some((a) => a.answered) };
+  };
+
+  // Who your people follow arrives a few seconds after the page: when it
+  // does, the tag is asked about again for them.
+  const haveVoices = voices.length > 0;
+  const voicesAskedRef = useRef<string | null>(null);
+  // The tag whose wider question has been answered (or given up on). Until
+  // then "nobody has used it" would be a claim made before asking.
+  const [voicesSettledFor, setVoicesSettledFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!activeTag) return;
+    const tag = activeTag;
+    const t = setTimeout(() => setVoicesSettledFor(tag), VOICES_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [activeTag]);
+  const stillAsking = tagWiderOn && followList.length > 0 && !!activeTag && voicesSettledFor !== activeTag;
+  useEffect(() => {
+    if (!activeTag || !haveVoices || loading || voicesAskedRef.current === activeTag) return;
+    voicesAskedRef.current = activeTag;
+    const tag = activeTag;
+    askTag(tag, undefined, "voices").then((got) => {
+      const fresh = got.events.filter(e => {
+        if (tagPostIdsRef.current.has(e.id)) return false;
+        tagPostIdsRef.current.add(e.id);
+        return true;
+      });
+      if (fresh.length === 0) return;
+      for (const e of fresh) eventStore.add(e);
+      fetchProfilesCached(Array.from(new Set(fresh.map(e => e.pubkey))).slice(0, 50));
+      setTagPosts(prev => (voicesAskedRef.current === tag ? [...prev, ...fresh].sort((a, b) => b.created_at - a.created_at) : prev));
+      setTagUnreached(false);
+    }).catch(() => {}).finally(() => setVoicesSettledFor(tag));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTag, haveVoices, loading]);
 
   const loadMore = useCallback(async () => {
     if (loadingMoreRef.current || !hasMore || !activeTag) return;
@@ -2151,17 +2267,8 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
     if (!oldest) { setHasMore(false); loadingMoreRef.current = false; setIsLoadingMore(false); return; }
 
     try {
-      const tagFilter: any = { kinds: [1], "#t": [activeTag], limit: SEARCH_PAGE_SIZE, until: oldest.created_at - 1 };
-      const searchFilter: any = { kinds: [1], search: `#${activeTag}`, limit: SEARCH_PAGE_SIZE, until: oldest.created_at - 1 };
-      const relayResults = await Promise.allSettled([
-        queryWithTimeout(pool.querySync(DEFAULT_RELAYS.slice(0, 5), tagFilter), 10000, []),
-        queryWithTimeout(pool.querySync(SEARCH_RELAYS, searchFilter), 10000, []),
-      ]);
-      const events: Event[] = [];
-      for (const r of relayResults) {
-        if (r.status === "fulfilled") events.push(...r.value);
-      }
-      const newPosts = events.filter(e => {
+      const got = await askTag(activeTag, oldest.created_at - 1);
+      const newPosts = got.events.filter(e => {
         if (tagPostIdsRef.current.has(e.id)) return false;
         tagPostIdsRef.current.add(e.id);
         return true;
@@ -2180,6 +2287,7 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
       loadingMoreRef.current = false;
       setIsLoadingMore(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTag, tagPosts, hasMore]);
 
   const handleSubmit = () => {
@@ -2348,26 +2456,46 @@ function HashtagsTab({ urlQuery, updateUrl, embedded }: TabProps) {
                 <span className="text-[13px] text-muted-foreground">Finding people your network trusts…</span>
               </div>
             )}
-            {tagPosts.length > 0 ? (
-              <div className="space-y-3">
-                <p className="text-[13px] text-muted-foreground">
-                  {visibleTagPosts.length} post{visibleTagPosts.length !== 1 ? "s" : ""} mentioning #{activeTag}
-                </p>
-                {/* Virtualized: a spammed hashtag can return a wall of
-                    media-heavy posts — rendering them all at once OOM-kills
-                    mobile Safari (white screen). Constant DOM cost instead. */}
+            {visibleTagPosts.length > 0 ? (
+              <div className="space-y-3" data-testid="hashtag-posts">
+                {/* Virtualized: a busy tag can return a wall of media-heavy
+                    posts, and rendering them all at once OOM-kills mobile
+                    Safari. One list, with a heading where each band starts. */}
                 <VirtualFeed
                   items={visibleTagPosts}
                   getKey={(event) => event.id}
                   estimateSize={340}
                   gap={12}
                   onReachEnd={loadMore}
-                  renderItem={(event) => <PostBoundary id={event.id}><NostrPost event={event} /></PostBoundary>}
+                  renderItem={(event) => (
+                    <>
+                      {event.id === bands.yours[0]?.id && (
+                        <h3 className="text-[15px] font-semibold text-foreground mb-3" data-testid="hashtag-band-yours">From your people</h3>
+                      )}
+                      {event.id === bands.vouched[0]?.id && (
+                        <h3 className={`text-[15px] font-semibold text-foreground mb-3 ${bands.yours.length > 0 ? "mt-4" : ""}`} data-testid="hashtag-band-vouched">From people your network trusts</h3>
+                      )}
+                      <PostBoundary id={event.id}><NostrPost event={event} /></PostBoundary>
+                    </>
+                  )}
                 />
                 <ScrollSentinel onLoadMore={loadMore} isLoading={isLoadingMore} hasMore={hasMore} />
               </div>
+            ) : stillAsking ? (
+              <div className="flex items-center justify-center gap-2 py-10" data-testid="hashtag-asking">
+                <RelayOutpostInlineLoader className="w-4 h-4 text-muted-foreground" />
+                <span className="text-[14px] text-muted-foreground">Asking people your network trusts…</span>
+              </div>
+            ) : tagUnreached ? (
+              <p className="py-10 text-center text-[14px] text-muted-foreground" data-testid="hashtag-unreached">
+                We couldn't reach your relays just now, so nothing is known about #{activeTag}. Try again in a moment.
+              </p>
             ) : (
-              <EmptyState icon={Hash} message={`No posts found for #${activeTag}`} hint="Try a different hashtag or check trending tags below." />
+              <EmptyState
+                icon={Hash}
+                message={`Nobody you know has used #${activeTag} lately`}
+                hint="This shows posts by people you follow and people your network trusts. Follow the tag to keep an eye on it."
+              />
             )}
           </div>
         )

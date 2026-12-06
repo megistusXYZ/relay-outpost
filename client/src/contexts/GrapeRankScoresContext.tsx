@@ -94,6 +94,9 @@ interface GrapeRankScoresContextValue {
   requestScore: (pubkey: string) => void;
   requestScoresBulk: (pubkeys: string[]) => void;
   injectScores: (newScores: Map<string, number | null>) => void;
+  /** True while a score is only the shared list's: the reader's own network
+   *  has not answered for this account yet. Changes with `scores`. */
+  isSharedOnly: (pubkey: string) => boolean;
   diagnostics: WotDiagnostics;
   retryAuth: () => Promise<boolean>;
   clearCooldownAndRefresh: () => void;
@@ -138,6 +141,7 @@ const GrapeRankScoresContext = createContext<GrapeRankScoresContextValue>({
   requestScore: () => {},
   requestScoresBulk: () => {},
   injectScores: () => {},
+  isSharedOnly: () => false,
   diagnostics: emptyDiagnostics(),
   retryAuth: async () => false,
   clearCooldownAndRefresh: () => {},
@@ -890,6 +894,8 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
     };
   }, [recalculating, pubkey, wotEnabled]);
 
+  const isSharedOnly = useCallback((pk: string) => provisionalRef.current.has(pk), []);
+
   const injectScores = useCallback((newScores: Map<string, number | null>) => {
     setScores(prev => {
       const merged = new Map(prev ?? []);
@@ -975,9 +981,9 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
   }, [wotReady, pubkey]);
 
   const value = useMemo(() => ({
-    scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores,
+    scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores, isSharedOnly,
     diagnostics, retryAuth, clearCooldownAndRefresh,
-  }), [scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores, diagnostics, retryAuth, clearCooldownAndRefresh]);
+  }), [scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores, isSharedOnly, diagnostics, retryAuth, clearCooldownAndRefresh]);
 
   return (
     <GrapeRankScoresContext.Provider value={value}>
