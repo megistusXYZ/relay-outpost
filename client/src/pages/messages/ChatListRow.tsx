@@ -324,7 +324,7 @@ function DmChatRow({
               fires navigation instead. `focus:opacity-100` is covered by
               .reveal-on-hover's own :focus-within. */}
           <button
-            className="reveal-on-hover touch-target p-2 mr-1 text-muted-foreground/50 cursor-pointer shrink-0"
+            className="reveal-on-hover touch-target p-2 mr-1 text-muted-foreground cursor-pointer shrink-0"
             aria-label="Conversation options"
             title="Conversation options"
             data-testid={`button-conv-menu-${item.pubkey.slice(0, 8)}`}

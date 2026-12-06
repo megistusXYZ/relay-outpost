@@ -267,7 +267,7 @@ export function AddPeopleDialog({
                 </Avatar>
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm truncate">{r.name || shortKey(r.pubkey)}</span>
-                  <span className="block text-[11px] text-muted-foreground truncate">{r.nip05 || shortKey(r.pubkey)}</span>
+                  <span className="block text-xs text-muted-foreground truncate">{r.nip05 || shortKey(r.pubkey)}</span>
                 </span>
                 {isIn && <Check className="w-4 h-4 text-brand shrink-0" aria-label="Already in the chat" />}
               </button>

@@ -49,7 +49,7 @@ export function VideoChannelTheater({ urls, startIndex, onClose }: { urls: strin
         className="flex items-center justify-between px-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 shrink-0 bg-gradient-to-b from-black/70 to-transparent"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="text-white/80 text-sm tabular-nums font-medium" data-testid="theater-counter">
+        <span className="text-white text-sm tabular-nums font-medium" data-testid="theater-counter">
           {i + 1} <span className="text-white/40">/</span> {urls.length}
         </span>
         <button

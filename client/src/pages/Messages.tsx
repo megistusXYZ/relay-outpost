@@ -736,7 +736,7 @@ function DMMessageContent({ content, userPubkey, fileMetadata, isMine }: { conte
           className={`${isMine ? "text-[#f2f3f4]" : ""} ${isEmojiOnly ? "whitespace-pre-wrap break-words text-4xl leading-tight" : "reply-content-text whitespace-pre-wrap break-words"}`}
           testId="dm-message-text"
           toggleTestId="button-dm-message-more"
-          toggleClassName={`mt-1 text-xs font-medium ${isMine ? "text-white/85" : "text-brand"}`}
+          toggleClassName={`mt-1 text-xs font-medium ${isMine ? "text-white" : "text-brand"}`}
           expanded={expanded}
           onExpandedChange={setExpanded}
         >
@@ -3624,7 +3624,7 @@ export default function Messages() {
                           className={`shrink-0 ${beside} cursor-pointer hover:ring-2 hover:ring-foreground/20 rounded-full transition-all`}
                           aria-label={`Open ${nameOf(msg.from)}'s profile`}
                         >
-                          <PersonAvatar pubkey={msg.from} name={nameOf(msg.from)} picture={profiles.get(msg.from)?.picture} alt={nameOf(msg.from)} className="w-6 h-6 md:w-7 md:h-7 border border-border/60" fallbackClassName="text-[9px] bg-muted text-muted-foreground" />
+                          <PersonAvatar pubkey={msg.from} name={nameOf(msg.from)} picture={profiles.get(msg.from)?.picture} alt={nameOf(msg.from)} className="w-6 h-6 md:w-7 md:h-7 border border-border/60" fallbackClassName="text-xs bg-muted text-muted-foreground" />
                         </button>
                       ) : (
                         <div className="w-6 md:w-7 shrink-0" />
@@ -3671,7 +3671,7 @@ export default function Messages() {
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); retryMessage(msg); }}
-                                className="inline-flex items-center text-danger dark:text-red-500/80 hover:text-red-500 transition-colors"
+                                className="inline-flex items-center text-danger dark:text-red-500 hover:text-red-500 transition-colors"
                                 title="Didn't send — tap to retry"
                                 data-testid={`button-retry-${msg.id}`}
                               >

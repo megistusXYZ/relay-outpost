@@ -27,8 +27,8 @@ export function ReplyQuote({
       className={`mb-1.5 block w-full text-left rounded-md border-l-2 px-2 py-1 ${mine ? "border-white/50 bg-white/10" : "border-foreground/30 bg-foreground/[0.04]"} ${onOpen ? "cursor-pointer" : "cursor-default"}`}
       data-testid={testId}
     >
-      {author && <span className={`block text-[12px] font-semibold truncate ${mine ? "text-white/90" : "text-foreground/85"}`}>{author}</span>}
-      <span className={`block text-[12px] truncate ${mine ? "text-white/70" : "text-muted-foreground"}`}>{text}</span>
+      {author && <span className={`block text-[12px] font-semibold truncate ${mine ? "text-white" : "text-foreground"}`}>{author}</span>}
+      <span className={`block text-[12px] truncate ${mine ? "text-white" : "text-muted-foreground"}`}>{text}</span>
     </button>
   );
 }

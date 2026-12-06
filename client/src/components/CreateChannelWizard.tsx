@@ -139,19 +139,19 @@ export function CreateChannelWizard({
   const whereStep = (
     <div className="space-y-3 py-1">
       {capLoading ? (
-        <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground/60">
+        <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
           <RelayOutpostInlineLoader className="w-4 h-4" /> Checking which relays can host rooms…
         </div>
       ) : (
         <>
-          <p className="text-xs text-muted-foreground/70 leading-relaxed">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             Rooms live on a relay that hosts them. <strong>{currentRelayLabel}</strong> doesn’t,
             so pick a home for your room:
           </p>
 
           {otherCapable.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[13px] text-brand/60 font-medium">Your room's relays</p>
+              <p className="text-[13px] text-brand font-medium">Your room's relays</p>
               {otherCapable.map((o) => (
                 <button
                   key={o.url}
@@ -162,7 +162,7 @@ export function CreateChannelWizard({
                   <MessagesSquare className="w-4 h-4 text-brand/70 shrink-0" />
                   <span className="flex-1 min-w-0">
                     <span className="block text-xs font-medium truncate">{o.label}</span>
-                    {o.software && <span className="block text-[10px] text-muted-foreground/50 truncate">{o.software}</span>}
+                    {o.software && <span className="block text-xs text-muted-foreground truncate">{o.software}</span>}
                   </span>
                   <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground/40 rotate-180 shrink-0" />
                 </button>
@@ -187,7 +187,7 @@ export function CreateChannelWizard({
                   : <Hash className="w-4 h-4 text-muted-foreground/40 shrink-0" />}
                 <span className="flex-1 min-w-0">
                   <span className="block text-xs font-medium truncate">{r.label}</span>
-                  <span className="block text-[10px] text-muted-foreground/50 truncate">{r.note}</span>
+                  <span className="block text-xs text-muted-foreground truncate">{r.note}</span>
                 </span>
                 <Plus className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
               </button>
@@ -195,7 +195,7 @@ export function CreateChannelWizard({
           </div>
 
           <details className="rounded-lg border border-border/20 bg-muted/5 px-3 py-2">
-            <summary className="text-[11px] text-muted-foreground/60 cursor-pointer flex items-center gap-1.5">
+            <summary className="text-xs text-muted-foreground cursor-pointer flex items-center gap-1.5">
               <Server className="w-3 h-3" /> Run your own relay
             </summary>
             <div className="mt-2 space-y-2">
@@ -207,10 +207,10 @@ export function CreateChannelWizard({
                   rel="noopener noreferrer"
                   className="block rounded-md bg-muted/10 hover:bg-muted/20 px-2.5 py-1.5 transition-colors"
                 >
-                  <span className="text-[11px] font-medium text-brand inline-flex items-center gap-1">
+                  <span className="text-xs font-medium text-brand inline-flex items-center gap-1">
                     {s.name} <ExternalLink className="w-2.5 h-2.5" />
                   </span>
-                  <span className="block text-[10px] text-muted-foreground/55 leading-snug">{s.blurb}</span>
+                  <span className="block text-xs text-muted-foreground leading-snug">{s.blurb}</span>
                 </a>
               ))}
             </div>
@@ -223,13 +223,13 @@ export function CreateChannelWizard({
   const detailsStep = (
     <div className="space-y-4 py-1">
       {(currentCapable || otherCapable.length > 0) && (
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Check className="w-3 h-3 text-emerald-500" />
-          Creating in <strong className="text-foreground/80">{currentRelayLabel}</strong>
+          Creating in <strong className="text-foreground">{currentRelayLabel}</strong>
         </div>
       )}
       <div className="space-y-2">
-        <Label htmlFor="wiz-channel-name" className="text-xs font-medium text-muted-foreground/80">Room name</Label>
+        <Label htmlFor="wiz-channel-name" className="text-xs font-medium text-muted-foreground">Room name</Label>
         <Input
           id="wiz-channel-name"
           value={name}
@@ -242,8 +242,8 @@ export function CreateChannelWizard({
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="wiz-channel-about" className="text-xs font-medium text-muted-foreground/80">
-          Description <span className="text-muted-foreground/40">(optional)</span>
+        <Label htmlFor="wiz-channel-about" className="text-xs font-medium text-muted-foreground">
+          Description <span className="text-muted-foreground">(optional)</span>
         </Label>
         <Textarea
           id="wiz-channel-about"
@@ -255,8 +255,8 @@ export function CreateChannelWizard({
         />
       </div>
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-muted-foreground/80">
-          Room image <span className="text-muted-foreground/40">(optional)</span>
+        <Label className="text-xs font-medium text-muted-foreground">
+          Room image <span className="text-muted-foreground">(optional)</span>
         </Label>
         <input
           ref={picInputRef}
@@ -289,7 +289,7 @@ export function CreateChannelWizard({
             className="w-16 h-16 rounded-lg border-2 border-dashed border-border/30 bg-muted/10 flex flex-col items-center justify-center gap-1 hover:bg-muted/20 hover:border-brand/30 transition-colors"
           >
             <ImagePlus className="w-4 h-4 text-muted-foreground/40" />
-            <span className="text-[8px] text-muted-foreground/40">Upload</span>
+            <span className="text-xs text-muted-foreground">Upload</span>
           </button>
         )}
       </div>
@@ -298,7 +298,7 @@ export function CreateChannelWizard({
 
   const typeStep = (
     <div className="space-y-2 py-1">
-      <p className="text-xs text-muted-foreground/70">Who can join and contribute?</p>
+      <p className="text-xs text-muted-foreground">Who can join and contribute?</p>
       {TYPE_OPTIONS.map((opt) => {
         const Icon = opt.icon;
         const active = type === opt.id;
@@ -316,7 +316,7 @@ export function CreateChannelWizard({
             <Icon className={`w-4 h-4 shrink-0 ${active ? "text-brand" : "text-muted-foreground/50"}`} />
             <span className="flex-1 min-w-0">
               <span className="block text-xs font-medium">{opt.label}</span>
-              <span className="block text-[10px] text-muted-foreground/55 leading-snug">{opt.desc}</span>
+              <span className="block text-xs text-muted-foreground leading-snug">{opt.desc}</span>
             </span>
             <span className={`w-3.5 h-3.5 rounded-full border shrink-0 flex items-center justify-center ${active ? "border-brand bg-brand" : "border-border/40"}`}>
               {active && <Check className="w-2.5 h-2.5 text-white" />}
@@ -340,7 +340,7 @@ export function CreateChannelWizard({
     <Button
       variant="ghost"
       size="sm"
-      className="h-8 text-xs gap-1 text-muted-foreground/70"
+      className="h-8 text-xs gap-1 text-muted-foreground"
       onClick={close}
       disabled={creating}
       data-testid="wizard-cancel"
@@ -392,7 +392,7 @@ export function CreateChannelWizard({
   const title = (
     <span className="text-brand flex items-center gap-2 font-medium">
       <Plus className="w-4 h-4" /> Create room
-      {step !== "where" && <span className="text-[10px] font-mono text-muted-foreground/40 tracking-normal normal-case">{stepNum} of {totalSteps}</span>}
+      {step !== "where" && <span className="text-xs font-mono text-muted-foreground tracking-normal normal-case">{stepNum} of {totalSteps}</span>}
     </span>
   );
 
