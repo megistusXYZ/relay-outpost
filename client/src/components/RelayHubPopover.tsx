@@ -34,12 +34,12 @@ const PUBLISH_PRESETS: { key: RelayPreset; label: string; description: string; i
 function getModeIconColor(preset: RelayPreset): { text: string; hover: string; glow: string } | null {
   switch (preset) {
     case "private": return {
-      text: "text-amber-500/80 dark:text-amber-400/70",
+      text: "text-amber-500 dark:text-amber-400",
       hover: "hover:text-amber-500 dark:hover:text-amber-400 hover:bg-amber-500/10 dark:hover:bg-amber-400/10",
       glow: "drop-shadow-[0_0_4px_rgba(245,158,11,0.3)]",
     };
     case "public": return {
-      text: "text-success dark:text-green-400/70",
+      text: "text-success dark:text-green-400",
       hover: "hover:text-green-500 dark:hover:text-green-400 hover:bg-green-500/10 dark:hover:bg-green-400/10",
       glow: "drop-shadow-[0_0_4px_rgba(34,197,94,0.3)]",
     };
@@ -49,7 +49,7 @@ function getModeIconColor(preset: RelayPreset): { text: string; hover: string; g
       glow: "drop-shadow-[0_0_4px_rgba(243,245,248,0.3)]",
     };
     case "custom": return {
-      text: "text-slate-500/80 dark:text-slate-400/70",
+      text: "text-slate-500 dark:text-slate-400",
       hover: "hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-500/10 dark:hover:bg-slate-400/10",
       glow: "drop-shadow-[0_0_4px_rgba(100,116,139,0.25)]",
     };
@@ -122,7 +122,7 @@ function HubContent({
           {preset === "custom" && (
             <div className="flex items-center gap-2.5 px-2.5 py-1.5 mt-0.5">
               <SlidersHorizontal className="w-3 h-3 text-slate-400/60 shrink-0" />
-              <span className="text-xs text-slate-400/60 font-medium">Custom selection active</span>
+              <span className="text-xs text-slate-400 font-medium">Custom selection active</span>
             </div>
           )}
           <div className="h-px bg-black/[0.06] dark:bg-white/[0.06] my-1" />

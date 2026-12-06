@@ -68,7 +68,7 @@ function FlyoutResultRow({
       </Avatar>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] leading-tight">{match.name}</span>
-        <span className="block truncate text-[10px] leading-tight text-muted-foreground/60">
+        <span className="block truncate text-xs leading-tight text-muted-foreground">
           {match.url.replace(/^wss?:\/\//, "")}
         </span>
       </span>
@@ -118,7 +118,7 @@ function FlyoutSearchResults({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13px] font-medium leading-tight">Join group chat</span>
-            <span className="block truncate text-[10px] leading-tight text-muted-foreground/60">
+            <span className="block truncate text-xs leading-tight text-muted-foreground">
               {groupInvite.host ? `Invite from ${groupInvite.host}` : "Encrypted group invite"}
             </span>
           </span>
@@ -138,7 +138,7 @@ function FlyoutSearchResults({
             <span className="block truncate text-[13px] font-medium leading-tight">
               Open {urlToOpen.replace(/^wss?:\/\//, "")}
             </span>
-            <span className="block truncate text-[10px] leading-tight text-muted-foreground/60">
+            <span className="block truncate text-xs leading-tight text-muted-foreground">
               Go straight to this community
             </span>
           </span>
@@ -156,7 +156,7 @@ function FlyoutSearchResults({
               onOpen={onOpen}
               testId={`rail-flyout-joined-${encodeURIComponent(m.url).slice(0, 24)}`}
               trailing={
-                <span className="shrink-0 text-[9px] text-success dark:text-emerald-400/80">Joined</span>
+                <span className="shrink-0 text-xs text-success dark:text-emerald-400">Joined</span>
               }
             />
           ))}
@@ -168,7 +168,7 @@ function FlyoutSearchResults({
         </p>
       )}
       {loading && dirMatches.length === 0 && (
-        <div className="flex items-center gap-2 px-2 py-1.5 text-[11px] text-muted-foreground/60">
+        <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
           <RelayOutpostInlineLoader className="h-3 w-3" /> Searching…
         </div>
       )}
@@ -180,7 +180,7 @@ function FlyoutSearchResults({
           testId={`rail-flyout-dir-${encodeURIComponent(m.url).slice(0, 24)}`}
           trailing={
             (m.activeUserCount ?? 0) > 0 ? (
-              <span className="shrink-0 tabular-nums text-[9px] text-muted-foreground/50">
+              <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
                 ~{m.activeUserCount}
               </span>
             ) : undefined
@@ -188,12 +188,12 @@ function FlyoutSearchResults({
         />
       ))}
       {nothing && (
-        <p className="px-2 py-3 text-[11px] text-muted-foreground/60" data-testid="rail-flyout-empty">
+        <p className="px-2 py-3 text-xs text-muted-foreground" data-testid="rail-flyout-empty">
           No communities found — try another name, or paste a link.
         </p>
       )}
       {moreCount > 0 && (
-        <p className="px-2 pb-2 pt-1 text-[10px] tabular-nums text-muted-foreground/40">
+        <p className="px-2 pb-2 pt-1 text-xs tabular-nums text-muted-foreground">
           +{moreCount} more — keep typing to narrow it down
         </p>
       )}
@@ -297,7 +297,7 @@ function RailNode({
         {destination.id === "you" ? (
           <YouAvatarIcon
             className="h-6 w-6"
-            glyphClassName={active ? "text-primary dark:text-brand" : "text-foreground/75 dark:text-white/85"}
+            glyphClassName={active ? "text-primary dark:text-brand" : "text-foreground dark:text-white/85"}
             active={active}
           />
         ) : (
@@ -308,7 +308,7 @@ function RailNode({
       </span>
       {destination.count !== undefined && (
         <span
-          className="absolute -right-1.5 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-sidebar shadow-sm"
+          className="absolute -right-1.5 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground ring-2 ring-sidebar shadow-sm"
           data-testid={`${testId}-count`}
         >
           {fmtCount(destination.count)}
@@ -551,7 +551,7 @@ export function DesktopStoriesRail() {
                     <button
                       type="button"
                       onClick={() => goToCommunities()}
-                      className="flex min-h-[44px] items-center justify-between gap-2 px-4 py-3 text-[12px] font-semibold text-brand/80 transition-colors hover:text-brand dark:text-brand/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex min-h-[44px] items-center justify-between gap-2 px-4 py-3 text-[12px] font-semibold text-brand transition-colors hover:text-brand dark:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       data-testid="rail-communities-flyout-header"
                     >
                       <span>Communities</span>

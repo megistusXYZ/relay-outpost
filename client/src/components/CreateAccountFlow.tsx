@@ -105,7 +105,7 @@ function FieldInfo({ title, body, testId }: { title: string; body: React.ReactNo
       >
         <div className="space-y-1.5">
           <p className="text-[13px] text-brand font-medium">{title}</p>
-          <div className="text-xs leading-relaxed text-white/90 [&_strong]:font-semibold [&_strong]:text-white">
+          <div className="text-xs leading-relaxed text-white [&_strong]:font-semibold [&_strong]:text-white">
             {body}
           </div>
         </div>
@@ -958,7 +958,7 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
                 )}
                 {bannerUploading && bannerStatus && (
                   <div className="absolute top-2 left-2 z-10">
-                    <span className="text-xs text-white/90 bg-black/55 backdrop-blur-sm rounded-full px-2.5 py-1 flex items-center gap-1.5 font-medium">
+                    <span className="text-xs text-white bg-black/55 backdrop-blur-sm rounded-full px-2.5 py-1 flex items-center gap-1.5 font-medium">
                       <RelayOutpostInlineLoader className="w-3 h-3 text-white" />
                       {bannerStatus}
                     </span>

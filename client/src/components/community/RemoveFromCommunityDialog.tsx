@@ -26,7 +26,7 @@ export function RemoveFromCommunityDialog({ open, kind, communityName, reason, o
       <AlertDialogContent className="glass-dialog-card max-w-sm" data-testid="dialog-remove-from-community">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-sm font-brand tracking-wide">{words.title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-xs text-muted-foreground/70">{words.description}</AlertDialogDescription>
+          <AlertDialogDescription className="text-xs text-muted-foreground">{words.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <Input
           value={reason}

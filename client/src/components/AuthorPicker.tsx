@@ -289,7 +289,7 @@ export function AuthorPicker({ value, onChange }: AuthorPickerProps) {
                 {chip.displayName.slice(0, 1).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <span className="truncate text-foreground/80">{chip.displayName}</span>
+            <span className="truncate text-foreground">{chip.displayName}</span>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); removePubkey(chip.pubkey); }}
@@ -319,13 +319,13 @@ export function AuthorPicker({ value, onChange }: AuthorPickerProps) {
           className="absolute left-0 right-0 top-full mt-1 z-[60] max-h-[240px] overflow-y-auto rounded-lg border border-white/10 bg-[#1a1625]/95 backdrop-blur-xl shadow-xl"
         >
           {results.length === 0 && !isSearching && searchQuery.length > 0 && !parsePubkey(searchQuery) && (
-            <div className="px-3 py-3 text-xs text-white/30 text-center">
+            <div className="px-3 py-3 text-xs text-white text-center">
               No users found for "{searchQuery}"
             </div>
           )}
 
           {results.length === 0 && isSearching && (
-            <div className="px-3 py-3 flex items-center justify-center gap-2 text-xs text-white/40">
+            <div className="px-3 py-3 flex items-center justify-center gap-2 text-xs text-white">
               <RelayOutpostInlineLoader className="w-3 h-3" />
               Searching...
             </div>
@@ -338,7 +338,7 @@ export function AuthorPicker({ value, onChange }: AuthorPickerProps) {
               className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors cursor-pointer ${
                 idx === selectedIndex
                   ? "bg-brand/20 text-white"
-                  : "text-white/80 hover:bg-white/[0.06]"
+                  : "text-white hover:bg-white/[0.06]"
               }`}
               onMouseDown={(e) => {
                 e.preventDefault();
@@ -355,7 +355,7 @@ export function AuthorPicker({ value, onChange }: AuthorPickerProps) {
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium truncate">{result.displayName}</div>
                 {result.nip05 && (
-                  <div className="text-[11px] text-brand/60 truncate">{result.nip05}</div>
+                  <div className="text-xs text-brand truncate">{result.nip05}</div>
                 )}
               </div>
               <UserPlus className="w-3 h-3 text-white/20 shrink-0" />
@@ -363,14 +363,14 @@ export function AuthorPicker({ value, onChange }: AuthorPickerProps) {
           ))}
 
           {isSearching && results.length > 0 && (
-            <div className="px-3 py-1.5 flex items-center gap-1.5 text-[10px] text-white/25 border-t border-white/5">
+            <div className="px-3 py-1.5 flex items-center gap-1.5 text-xs text-white border-t border-white/5">
               <RelayOutpostInlineLoader className="w-2.5 h-2.5" />
               Searching more...
             </div>
           )}
 
           {results.length > 0 && (
-            <div className="px-3 py-1 text-[10px] text-white/15 border-t border-white/5 hidden md:block">
+            <div className="px-3 py-1 text-xs text-white border-t border-white/5 hidden md:block">
               <span className="mr-2">↑↓ navigate</span>
               <span className="mr-2">↵ select</span>
               <span>esc dismiss</span>

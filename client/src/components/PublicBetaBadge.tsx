@@ -92,13 +92,13 @@ function PublicBetaDialog({ open, onOpenChange, onNavigate }: { open: boolean; o
         </p>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <Link href="/help" onClick={close} className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/[0.12]" data-testid="link-beta-help">
+          <Link href="/help" onClick={close} className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-primary/[0.12]" data-testid="link-beta-help">
             <BookOpen className="h-3.5 w-3.5 text-brand" /> FAQ &amp; guides
           </Link>
-          <Link href="/terms" onClick={close} className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/[0.12]" data-testid="link-beta-terms">
+          <Link href="/terms" onClick={close} className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-primary/[0.12]" data-testid="link-beta-terms">
             <FileText className="h-3.5 w-3.5 text-brand" /> Terms
           </Link>
-          <Link href="/privacy" onClick={close} className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/[0.12]" data-testid="link-beta-privacy">
+          <Link href="/privacy" onClick={close} className="flex items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-primary/[0.12]" data-testid="link-beta-privacy">
             <ShieldCheck className="h-3.5 w-3.5 text-brand" /> Privacy
           </Link>
         </div>
@@ -114,8 +114,8 @@ function PublicBetaDialog({ open, onOpenChange, onNavigate }: { open: boolean; o
             <MessageSquarePlus className="h-4 w-4" /> Found a bug or have an idea? Tell us
           </Button>
         ) : (
-          <p className="text-center text-xs text-muted-foreground/70">
-            Found a bug or have an idea? Sign in and use <span className="text-foreground/80">Send feedback</span> anytime.
+          <p className="text-center text-xs text-muted-foreground">
+            Found a bug or have an idea? Sign in and use <span className="text-foreground">Send feedback</span> anytime.
           </p>
         )}
       </DialogContent>

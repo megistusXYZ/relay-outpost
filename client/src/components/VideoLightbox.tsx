@@ -531,7 +531,7 @@ export function VideoLightbox({
           />
           {hlsError && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-20">
-              <p className="text-white/80 text-sm mb-3">Stream unavailable</p>
+              <p className="text-white text-sm mb-3">Stream unavailable</p>
               <button
                 onClick={handleClose}
                 className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm transition-colors"
@@ -588,7 +588,7 @@ export function VideoLightbox({
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
-            <span className="text-white/50 text-xs font-mono tabular-nums ml-1">
+            <span className="text-white text-xs font-mono tabular-nums ml-1">
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
           </div>
@@ -602,13 +602,13 @@ export function VideoLightbox({
                     {authorInfo.displayName.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-xs text-white/70 truncate hidden sm:block" data-testid={`${testIdPrefix}-author`}>
+                <span className="text-xs text-white truncate hidden sm:block" data-testid={`${testIdPrefix}-author`}>
                   {authorInfo.displayName}
                 </span>
                 {authorInfo.postUrl && (
                   <Link
                     href={authorInfo.postUrl}
-                    className="shrink-0 text-[11px] text-white/50 hover:text-white transition-colors"
+                    className="shrink-0 text-xs text-white/50 hover:text-white transition-colors"
                     onClick={(e) => e.stopPropagation()}
                     data-testid={`${testIdPrefix}-view-post`}
                   >

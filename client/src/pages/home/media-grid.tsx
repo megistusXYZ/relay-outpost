@@ -335,7 +335,7 @@ function PagerBottomBar({ event, onNavigate }: { event: Event; onNavigate: (url:
             <AvatarImage src={avatarUrl} alt={displayName} />
             <AvatarFallback className="text-[10px] bg-black/40 text-white">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
           </Avatar>
-          <span className="text-sm font-medium text-white/95 truncate max-w-[9rem] sm:max-w-[14rem] drop-shadow">{displayName}</span>
+          <span className="text-sm font-medium text-white truncate max-w-[9rem] sm:max-w-[14rem] drop-shadow">{displayName}</span>
         </button>
         {caption ? (
           <button

@@ -143,7 +143,7 @@ export function PrivateReplyDialog({ open, onOpenChange, event }: PrivateReplyDi
                 {authorName.slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <span className="text-xs font-medium text-foreground/80 truncate">{authorName}</span>
+            <span className="text-xs font-medium text-foreground truncate">{authorName}</span>
           </div>
           <p className="text-sm text-muted-foreground whitespace-pre-wrap [overflow-wrap:anywhere] line-clamp-4">
             {snippet || "(no text)"}
@@ -160,7 +160,7 @@ export function PrivateReplyDialog({ open, onOpenChange, event }: PrivateReplyDi
         />
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] text-muted-foreground/60 flex items-center gap-1">
+          <span className="text-xs text-muted-foreground flex items-center gap-1">
             <Lock className="w-3 h-3" />
             End-to-end encrypted
           </span>

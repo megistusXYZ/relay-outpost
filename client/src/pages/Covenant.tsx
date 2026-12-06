@@ -23,7 +23,7 @@ function Section({
         </div>
         <h2 className="text-[16px] font-semibold text-foreground">{title}</h2>
       </div>
-      <div className="text-[15px] text-foreground/80 leading-relaxed space-y-2">
+      <div className="text-[15px] text-foreground leading-relaxed space-y-2">
         {children}
       </div>
     </section>
@@ -57,13 +57,13 @@ export default function Covenant() {
       {/* Public-beta notice. */}
       <div className="mt-6 rounded-[20px] border border-amber-500/30 dark:border-amber-500/20 bg-amber-500/[0.06] p-4 flex items-start gap-3">
         <FlaskConical className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-        <p className="text-[15px] text-foreground/80 leading-relaxed">
+        <p className="text-[15px] text-foreground leading-relaxed">
           <strong>Public beta.</strong> Relay Outpost is early software. Things may change, break, or be removed while we build. Use it with that in mind, and keep a backup of your key.
         </p>
       </div>
 
       <div className="mt-4 mb-6 rounded-[20px] border border-border/60 bg-card p-5">
-        <p className="text-sm text-foreground/85 dark:text-foreground/80 leading-relaxed">
+        <p className="text-sm text-foreground leading-relaxed">
           These are the terms for using Relay Outpost, written plainly. They're short because Relay Outpost is a thin client onto the Nostr network — a window, not a walled platform. The one thing to take away sits right at the top: <strong>your keys are yours, and we can't recover them.</strong>
         </p>
         <p className="text-[12px] text-muted-foreground mt-3 pt-3 border-t border-border/20">
@@ -74,7 +74,7 @@ export default function Covenant() {
       {/* At a glance. */}
       <div className="mb-6 rounded-[20px] border border-border/60 bg-card p-5">
         <p className="text-[15px] font-semibold text-foreground mb-3">At a glance</p>
-        <ul className="space-y-2 text-[13px] text-foreground/85 dark:text-foreground/80">
+        <ul className="space-y-2 text-[13px] text-foreground">
           {[
             "Your key is yours — there's no password reset, so back it up.",
             "You're responsible for what you publish.",
@@ -132,7 +132,7 @@ export default function Covenant() {
         </Section>
 
         <Section icon={Scale} title="Formal language">
-          <p className="text-[12px] text-foreground/70 dark:text-foreground/65">
+          <p className="text-[12px] text-foreground">
             THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           </p>
           <p>
@@ -141,7 +141,7 @@ export default function Covenant() {
         </Section>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-3 text-[12px] text-muted-foreground/70">
+      <div className="mt-8 flex flex-wrap gap-3 text-[12px] text-muted-foreground">
         <Link href="/privacy" className="hover:text-foreground transition-colors underline decoration-dotted" data-testid="link-to-privacy">
           Privacy
         </Link>

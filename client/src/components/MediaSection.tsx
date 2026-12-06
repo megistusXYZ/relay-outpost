@@ -800,7 +800,7 @@ function AudioSubTab({ tracks, loaded, isOwnProfile, onRefresh, liveStreams, con
                     <Mic className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                     <span className="text-xs text-muted-foreground truncate flex-1">{connectedPodcastFeed}</span>
                     {onDisconnectPodcast && (
-                      <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-red-700/70 dark:text-red-400/70 hover:text-red-700 dark:hover:text-red-400" onClick={onDisconnectPodcast}>
+                      <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-red-700 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400" onClick={onDisconnectPodcast}>
                         Disconnect
                       </Button>
                     )}
@@ -1019,7 +1019,7 @@ function AudioSubTab({ tracks, loaded, isOwnProfile, onRefresh, liveStreams, con
             <div className="mb-3" data-testid="container-live-streams">
               <div className="flex items-center gap-2 mb-2">
                 <Radio className="w-3.5 h-3.5 text-red-500 live-dot" />
-                <span className="text-[13px] text-danger dark:text-red-500/80 font-bold">Live now</span>
+                <span className="text-[13px] text-danger dark:text-red-500 font-bold">Live now</span>
               </div>
               <div className="space-y-2">
                 {liveNow.map((stream) => (
@@ -1203,7 +1203,7 @@ function AudioSubTab({ tracks, loaded, isOwnProfile, onRefresh, liveStreams, con
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-xs text-red-500/70 hover:text-red-500 hover:bg-red-500/10"
+              className="h-6 px-2 text-xs text-red-500 hover:text-red-500 hover:bg-red-500/10"
               onClick={() => {
                 if (onDisconnectPodcast) onDisconnectPodcast();
                 setPodcastConnectOpen(false);

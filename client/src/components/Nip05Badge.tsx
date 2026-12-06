@@ -29,7 +29,7 @@ export function Nip05Badge({ nip05, pubkey, showText = true, className = "", tex
   if (status === "loading") {
     return (
       <span className={`inline-flex items-center gap-0.5 ${className}`}>
-        <BadgeCheck className={`shrink-0 text-muted-foreground/30 animate-pulse ${iconClassName}`} />
+        <BadgeCheck className={`shrink-0 text-muted-foreground animate-pulse ${iconClassName}`} />
         {showText && <span className={`truncate ${textClassName}`}>{displayNip05}</span>}
       </span>
     );

@@ -182,7 +182,7 @@ export function InlineAudio({
           )}
           <div className="flex-1 min-w-0">
             {title && (
-              <p className="text-sm font-medium text-foreground/90 truncate">{title}</p>
+              <p className="text-sm font-medium text-foreground truncate">{title}</p>
             )}
             {hasRichCredit ? (
               <div className="mt-0.5">
@@ -194,13 +194,13 @@ export function InlineAudio({
                   <Link
                     href={artistHref}
                     onClick={(e) => e.stopPropagation()}
-                    className="text-xs text-brand/80 hover:text-brand-strong dark:hover:text-brand hover:underline transition-colors truncate block max-w-full cursor-pointer"
+                    className="text-xs text-brand hover:text-brand-strong dark:hover:text-brand hover:underline transition-colors truncate block max-w-full cursor-pointer"
                     data-testid="inline-audio-artist-link"
                   >
                     {credit?.artist || artist}
                   </Link>
                 ) : (
-                  <p className="text-xs text-muted-foreground/80 truncate">{credit?.artist || artist}</p>
+                  <p className="text-xs text-muted-foreground truncate">{credit?.artist || artist}</p>
                 )
               )
             )}
@@ -235,7 +235,7 @@ export function InlineAudio({
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-[11px] text-muted-foreground/80 tabular-nums w-12">{formatTime(currentTime)}</span>
+        <span className="text-xs text-muted-foreground tabular-nums w-12">{formatTime(currentTime)}</span>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -271,7 +271,7 @@ export function InlineAudio({
             </div>
           </Button>
         </div>
-        <span className="text-[11px] text-muted-foreground/80 tabular-nums w-12 text-right">{formatTime(totalDuration)}</span>
+        <span className="text-xs text-muted-foreground tabular-nums w-12 text-right">{formatTime(totalDuration)}</span>
       </div>
     </div>
   );

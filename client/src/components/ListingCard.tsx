@@ -165,7 +165,7 @@ export function ListingDialog({ listing, open, onOpenChange }: { listing: Listin
           )}
           <div className="p-5 space-y-4">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-[13px] text-brand/70 font-medium">
+              <div className="flex items-center gap-2 text-[13px] text-brand font-medium">
                 <Tag className="w-3 h-3" />
                 <span>Listing</span>
                 {listing.sold && <SoldChip />}
@@ -271,7 +271,7 @@ export function ListingCard({ listing, compact = false }: { listing: Listing; co
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-[13px] text-brand/70 font-medium">
+          <div className="flex items-center gap-2 text-[13px] text-brand font-medium">
             <Tag className="w-3 h-3 shrink-0" />
             <span>For sale</span>
             {listing.sold && <SoldChip />}
@@ -381,7 +381,7 @@ export function ProfileListingsStrip({ pubkey }: { pubkey: string }) {
   if (listings.length === 0) return null;
   return (
     <div className="mt-4" data-testid="profile-listings-strip">
-      <div className="flex items-center gap-2 text-[13px] text-brand/70 mb-2 font-medium">
+      <div className="flex items-center gap-2 text-[13px] text-brand mb-2 font-medium">
         <Tag className="w-3 h-3" />
         <span>For sale</span>
       </div>

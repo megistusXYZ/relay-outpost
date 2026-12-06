@@ -82,10 +82,10 @@ export function SuggestedFollowsStrip({ limit = 8, className }: Props) {
   return (
     <div className={`w-full max-w-md space-y-3 ${className ?? ""}`} data-testid="container-suggested-follows">
       <div className="text-center space-y-1">
-        <p className="text-[13px] text-muted-foreground/60 font-medium">
+        <p className="text-[13px] text-muted-foreground font-medium">
           A few operators to start with
         </p>
-        <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+        <p className="text-xs text-muted-foreground leading-relaxed">
           Follow one or two to prime your feed. You can change who you follow any time.
         </p>
       </div>
@@ -116,7 +116,7 @@ export function SuggestedFollowsStrip({ limit = 8, className }: Props) {
                     {name.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <p className="text-[10px] font-medium truncate w-full text-center" title={name}>
+                <p className="text-xs font-medium truncate w-full text-center" title={name}>
                   {name}
                 </p>
               </Link>
@@ -124,7 +124,7 @@ export function SuggestedFollowsStrip({ limit = 8, className }: Props) {
                 size="sm"
                 variant={done ? "secondary" : "outline"}
                 disabled={loading || done}
-                className="h-6 px-1.5 text-[10px] w-full gap-1"
+                className="h-6 px-1.5 text-xs w-full gap-1"
                 onClick={() => handleFollow(pk)}
                 data-testid={`button-follow-${pk.slice(0, 8)}`}
               >

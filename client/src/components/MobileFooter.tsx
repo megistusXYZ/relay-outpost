@@ -58,7 +58,7 @@ function FooterTab({ tab, active, onNavigate, pill = false }: {
         <span className="relative [&_svg]:h-6 [&_svg]:w-6" data-testid={`mobile-nav-icon-${testId}`}>
           {Bespoke ? <Bespoke active={active} /> : <Shared className="w-6 h-6" />}
           {!!tab.count && tab.count > 0 && (
-            <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-foreground text-background text-[10px] font-bold px-1" data-testid={`mobile-nav-${testId}-badge`}>
+            <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-foreground text-background text-xs font-bold px-1" data-testid={`mobile-nav-${testId}-badge`}>
               {tab.count > 9 ? "9+" : tab.count}
             </span>
           )}
@@ -87,7 +87,7 @@ function FooterTab({ tab, active, onNavigate, pill = false }: {
             : <Shared className={`w-[24px] h-[24px] ${active ? "opacity-100" : "opacity-85"}`} />}
           {!!tab.count && tab.count > 0 && (
             <span
-              className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground px-1"
+              className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground px-1"
               data-testid={`mobile-nav-${testId}-badge`}
             >
               {tab.count > 9 ? "9+" : tab.count}

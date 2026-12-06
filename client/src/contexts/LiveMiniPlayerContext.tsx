@@ -159,7 +159,7 @@ function FloatingPlayer({ state, onClose }: { state: LiveMiniState; onClose: () 
         onPointerUp={onPointerUp}
       >
         <GripVertical className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0" />
-        <span className="text-[11px] text-foreground/70 truncate flex-1">{state.title || "Live"}</span>
+        <span className="text-xs text-foreground truncate flex-1">{state.title || "Live"}</span>
         <button
           onClick={(e) => { e.stopPropagation(); const v = videoRef.current; if (v) { v.muted = !v.muted; setMuted(v.muted); } }}
           className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:text-foreground"

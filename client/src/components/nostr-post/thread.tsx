@@ -1369,7 +1369,7 @@ export function ThreadReplyItem({ event, childCount = 0, opPubkey, showParentCue
       <div className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2.5 sm:py-2.5 overflow-hidden ${isBubbles ? "glass-header rounded-t-xl" : ""}`} onClick={(e) => e.stopPropagation()}>
         <AuthorHoverCard pubkey={event.pubkey} profile={authorProfile}>
           <Link href={profileUrl} data-testid={`link-thread-avatar-${event.id}`}>
-            <PersonAvatar pubkey={event.pubkey} profile={authorProfile} alt={displayName} className={`w-7 h-7 sm:w-6 sm:h-6 shrink-0 ring-1 ${isOP ? "ring-foreground/40" : "ring-border"} border border-background cursor-pointer`} fallbackClassName="bg-foreground/[0.08] text-foreground/80 font-bold text-xs sm:text-[11px]" />
+            <PersonAvatar pubkey={event.pubkey} profile={authorProfile} alt={displayName} className={`w-7 h-7 sm:w-6 sm:h-6 shrink-0 ring-1 ${isOP ? "ring-foreground/40" : "ring-border"} border border-background cursor-pointer`} fallbackClassName="bg-foreground/[0.08] text-foreground font-bold text-xs sm:text-[11px]" />
           </Link>
         </AuthorHoverCard>
         <div className="flex-1 min-w-0">

@@ -75,7 +75,7 @@ export function DeletePostConfirm({ event, open, onOpenChange, onDeleted }: {
 /** Where a deleted post stood in a thread, so the replies under it keep their place. */
 export function DeletedPost({ id, className = "" }: { id: string; className?: string }) {
   return (
-    <div className={`px-3.5 sm:px-5 py-3 text-sm italic text-muted-foreground/60 ${className}`} data-testid={`deleted-post-${id}`}>
+    <div className={`px-3.5 sm:px-5 py-3 text-sm italic text-muted-foreground ${className}`} data-testid={`deleted-post-${id}`}>
       This post was deleted by its author.
     </div>
   );

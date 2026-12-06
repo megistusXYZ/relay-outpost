@@ -102,10 +102,10 @@ function WiderNetworkSheetBody() {
         </SheetDescription>
       </SheetHeader>
 
-      <ul className="space-y-2.5 text-sm leading-relaxed text-foreground/85" data-testid="wider-network-lines">
-        <li className="flex gap-2.5"><span className="text-muted-foreground/60 select-none">—</span><span>What opens up: people and posts from everywhere, trending, places to explore.</span></li>
-        <li className="flex gap-2.5"><span className="text-muted-foreground/60 select-none">—</span><span>What you should know: anyone can post anything there, and nobody checks it all first. Some of it is for adults only. We filter for you.</span></li>
-        <li className="flex gap-2.5"><span className="text-muted-foreground/60 select-none">—</span><span>You can turn it off again any time. Your people and your communities stay as they are.</span></li>
+      <ul className="space-y-2.5 text-sm leading-relaxed text-foreground" data-testid="wider-network-lines">
+        <li className="flex gap-2.5"><span className="text-muted-foreground select-none">—</span><span>What opens up: people and posts from everywhere, trending, places to explore.</span></li>
+        <li className="flex gap-2.5"><span className="text-muted-foreground select-none">—</span><span>What you should know: anyone can post anything there, and nobody checks it all first. Some of it is for adults only. We filter for you.</span></li>
+        <li className="flex gap-2.5"><span className="text-muted-foreground select-none">—</span><span>You can turn it off again any time. Your people and your communities stay as they are.</span></li>
       </ul>
 
       <label className="flex items-center justify-between gap-4 rounded-xl border border-border/40 px-4 min-h-[56px] py-3 cursor-pointer" data-testid="wider-network-switch-row">
@@ -125,7 +125,7 @@ function WiderNetworkSheetBody() {
             <Checkbox checked={understood} onCheckedChange={(v) => setUnderstood(v === true)} className="mt-0.5" data-testid="wider-network-consent-check" aria-label="I'm 18 or older, and I understand that the wider network isn't moderated" />
             <span className="text-sm leading-relaxed">I'm 18 or older, and I understand that the wider network isn't moderated.</span>
           </label>
-          <p className="text-xs leading-relaxed text-muted-foreground/80">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             You can turn it off again any time. Our <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms</Link> say more.
           </p>
           <AlertDialogFooter>
@@ -135,7 +135,7 @@ function WiderNetworkSheetBody() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <p className="text-xs leading-relaxed text-muted-foreground/80" data-testid="wider-network-floor-note">
+      <p className="text-xs leading-relaxed text-muted-foreground" data-testid="wider-network-floor-note">
         Either way, your profile and messages are reachable through two relays ({floorHosts}) so friends on other apps can find you.
       </p>
     </div>

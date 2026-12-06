@@ -193,7 +193,7 @@ export function MusicLinkCard({ url, service, compact = false }: MusicLinkCardPr
         <p className={`font-semibold text-foreground truncate ${compact ? "text-xs" : "text-sm"}`}>
           {title}
         </p>
-        <p className="text-[11px] text-muted-foreground truncate">{meta.name}</p>
+        <p className="text-xs text-muted-foreground truncate">{meta.name}</p>
       </div>
       <span
         className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-full text-white text-xs font-semibold px-3.5 py-1.5 group-hover/music:brightness-110 transition-[filter]"

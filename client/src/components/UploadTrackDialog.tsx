@@ -260,7 +260,7 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
 
         <div className="space-y-4 mt-1 min-w-0 w-full">
           <div className="rounded-xl bg-brand/[0.04]/[0.06] border border-brand/15 dark:border-brand/20 p-3 sm:p-4 shadow-sm shadow-brand/5 dark:shadow-brand/10 transition-all duration-300">
-            <p className="text-[13px] text-brand/60 mb-2.5 font-medium">Audio file</p>
+            <p className="text-[13px] text-brand mb-2.5 font-medium">Audio file</p>
             {audioUrl ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -269,7 +269,7 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium truncate" data-testid="text-audio-filename">{audioFileName || "Audio uploaded"}</p>
-                    <p className="text-[10px] text-muted-foreground/50 break-all line-clamp-1 mt-0.5">{audioUrl}</p>
+                    <p className="text-xs text-muted-foreground break-all line-clamp-1 mt-0.5">{audioUrl}</p>
                   </div>
                 </div>
                 <Button
@@ -296,20 +296,20 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
                 </Button>
                 <div className="flex items-start gap-1.5">
                   <ShieldCheck className="w-3 h-3 text-green-500/70 shrink-0 mt-0.5" />
-                  <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     MP3, WAV, and FLAC metadata (GPS, device info, ID3 tags) is automatically scrubbed before upload.
                   </p>
                 </div>
               </div>
             )}
             {audioUploading && audioUploadStatus && (
-              <span className="text-[10px] text-brand/60 flex items-center gap-1 mt-2">
+              <span className="text-xs text-brand flex items-center gap-1 mt-2">
                 <RelayOutpostInlineLoader className="w-2.5 h-2.5" />
                 {audioUploadStatus}
               </span>
             )}
             {audioUrl && !audioUploading && (
-              <span className={`text-[10px] flex items-center gap-1 mt-2 ${audioMetadataStripped ? "text-success dark:text-green-500/70" : "text-amber-500/70"}`}>
+              <span className={`text-xs flex items-center gap-1 mt-2 ${audioMetadataStripped ? "text-success dark:text-green-500" : "text-amber-500"}`}>
                 {audioMetadataStripped ? <ShieldCheck className="w-2.5 h-2.5" /> : <AlertTriangle className="w-2.5 h-2.5" />}
                 {audioMetadataStripped ? "Metadata scrubbed" : "Metadata could not be scrubbed for this format"}
               </span>
@@ -392,7 +392,7 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
                 </Button>
               )}
               {coverUploading && coverUploadStatus && (
-                <span className="text-[10px] text-brand/60 flex items-center gap-1 mt-1.5">
+                <span className="text-xs text-brand flex items-center gap-1 mt-1.5">
                   <ShieldCheck className="w-2.5 h-2.5" />
                   {coverUploadStatus}
                 </span>
@@ -428,7 +428,7 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
             {isPublishing ? "Publishing..." : "Publish Track"}
           </Button>
 
-          <p className="text-[10px] text-muted-foreground/40 text-center">
+          <p className="text-xs text-muted-foreground text-center">
             Your track will be published as a music post — playable in any compatible app.
           </p>
         </div>

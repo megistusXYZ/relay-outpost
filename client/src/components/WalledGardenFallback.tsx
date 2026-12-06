@@ -52,7 +52,7 @@ export function WalledGardenFallback({
         <div className="flex items-center gap-3 px-3 py-2.5">
           <RelayOutpostGlyph
             className={`w-5 h-5 shrink-0 ${
-              dark ? "text-white/70" : "text-muted-foreground"
+              dark ? "text-white" : "text-muted-foreground"
             }`}
           />
           <div className="flex-1 min-w-0">

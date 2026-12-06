@@ -28,12 +28,12 @@ export function ImpersonationChip({
     <span
       title={TOOLTIP}
       data-testid={`chip-impersonation-${(pubkey ?? "").slice(0, 8)}`}
-      className={`inline-flex items-center gap-1 max-w-full min-w-0 rounded-full border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-amber-700 dark:text-amber-400 ${className}`}
+      className={`inline-flex items-center gap-1 max-w-full min-w-0 rounded-full border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-xs font-medium leading-none text-amber-700 dark:text-amber-400 ${className}`}
     >
       <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
       <span className="truncate">
         Resembles {verdict.match.displayName}
-        {!compact && <span className="text-amber-700/70 dark:text-amber-400/70"> · not the same account</span>}
+        {!compact && <span className="text-amber-700 dark:text-amber-400"> · not the same account</span>}
       </span>
     </span>
   );

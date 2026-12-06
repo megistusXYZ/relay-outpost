@@ -88,7 +88,7 @@ export function PetnameDialog({
           <DialogTitle>Rename for you</DialogTitle>
           {/* The reveal: the real name lives here, always. */}
           <DialogDescription data-testid="petname-real-name">
-            Real name: <span className="text-foreground/90 font-medium">{realName}</span>. Only you see your version — it never leaves your account.
+            Real name: <span className="text-foreground font-medium">{realName}</span>. Only you see your version — it never leaves your account.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -101,7 +101,7 @@ export function PetnameDialog({
             data-testid="petname-name-input"
           />
           <div>
-            <p className="text-[12px] font-medium text-muted-foreground/60 mb-1.5">Photo</p>
+            <p className="text-[12px] font-medium text-muted-foreground mb-1.5">Photo</p>
             <div className="flex items-center gap-3">
               {previewUrl ? (
                 <img src={previewUrl} alt="" className="w-12 h-12 rounded-full object-cover border border-border" data-testid="petname-photo-preview" />
@@ -118,7 +118,7 @@ export function PetnameDialog({
                   <button
                     type="button"
                     onClick={() => { setPickedBlob(null); setRemovePhoto(true); setPickedUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return null; }); }}
-                    className="flex items-center gap-1 text-[11px] text-muted-foreground/70 hover:text-foreground text-left"
+                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground text-left"
                     data-testid="petname-photo-remove"
                   >
                     <X className="w-3 h-3" /> Remove photo
@@ -127,7 +127,7 @@ export function PetnameDialog({
                 {/* The honest trade, stated where the choice is made: photos
                     stay on THIS device (uploading one anywhere would break
                     "it never leaves your account"); name & icon still sync. */}
-                <span className="text-[10px] text-muted-foreground/50">Stays on this device · metadata removed</span>
+                <span className="text-xs text-muted-foreground">Stays on this device · metadata removed</span>
               </div>
               <input
                 ref={fileRef}
@@ -140,7 +140,7 @@ export function PetnameDialog({
             </div>
           </div>
           <div>
-            <p className="text-[12px] font-medium text-muted-foreground/60 mb-1.5">Icon</p>
+            <p className="text-[12px] font-medium text-muted-foreground mb-1.5">Icon</p>
             <div className="flex flex-wrap gap-1.5">
               {EMOJIS.map((e) => (
                 <button
@@ -160,7 +160,7 @@ export function PetnameDialog({
             </div>
           </div>
           <div>
-            <p className="text-[12px] font-medium text-muted-foreground/60 mb-1.5">Color</p>
+            <p className="text-[12px] font-medium text-muted-foreground mb-1.5">Color</p>
             <div className="flex gap-1.5">
               {SWATCHES.map((c) => (
                 <button

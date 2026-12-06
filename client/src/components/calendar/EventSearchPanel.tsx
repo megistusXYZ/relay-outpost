@@ -361,7 +361,7 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
               {ce.hashtags.length > 0 && (
                 <div className="flex gap-1 flex-wrap">
                   {ce.hashtags.slice(0, 3).map((tag) => (
-                    <Badge key={tag} variant="outline" className="text-[8px] px-1.5 py-0">
+                    <Badge key={tag} variant="outline" className="text-xs px-1.5 py-0">
                       #{tag}
                     </Badge>
                   ))}
@@ -417,7 +417,7 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <div className="text-[13px] text-sky-400/70 font-medium">Events by</div>
+                <div className="text-[13px] text-sky-400 font-medium">Events by</div>
                 <div className="text-xs font-medium text-foreground truncate">{authorFilter.name}</div>
               </div>
               <Button

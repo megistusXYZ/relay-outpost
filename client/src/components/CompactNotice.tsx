@@ -47,7 +47,7 @@ export function CompactNotice({
       <div className="min-w-0 flex-1 text-[13px] leading-5">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <p className="min-w-0">
-            {title && <span className="font-medium text-foreground/90">{title}</span>}
+            {title && <span className="font-medium text-foreground">{title}</span>}
             {title && body && <span className="text-muted-foreground"> · </span>}
             {body && <span className="text-muted-foreground">{body}</span>}
           </p>
@@ -87,7 +87,7 @@ export function NoticeAction({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="-my-3 inline-flex min-h-11 items-center whitespace-nowrap text-[13px] font-medium text-brand hover:text-brand/80 disabled:opacity-60"
+      className="-my-3 inline-flex min-h-11 items-center whitespace-nowrap text-[13px] font-medium text-brand hover:text-brand disabled:opacity-60"
       data-testid={testId}
     >
       {children}

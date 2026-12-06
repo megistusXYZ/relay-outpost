@@ -55,17 +55,17 @@ function ProfileResult({ event, onSelect }: { event: Event; onSelect: (r: Select
         </AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-foreground/90 dark:text-white/85 truncate">
+        <div className="text-sm font-medium text-foreground truncate">
           {name || `npub1...${event.pubkey.slice(-6)}`}
         </div>
         {nip05 && (
-          <div className="text-[11px] text-muted-foreground/60 truncate">{nip05}</div>
+          <div className="text-xs text-muted-foreground truncate">{nip05}</div>
         )}
       </div>
       {lnAddr && (
         <div className="flex items-center gap-1 shrink-0">
           <Zap className="w-3 h-3 text-amber-500/60" />
-          <span className="text-[10px] text-muted-foreground/50 max-w-[120px] truncate font-mono">{lnAddr}</span>
+          <span className="text-xs text-muted-foreground max-w-[120px] truncate font-mono">{lnAddr}</span>
         </div>
       )}
     </div>
@@ -121,15 +121,15 @@ function SelectedRecipientCard({ recipient, onClear }: { recipient: SelectedReci
         </Avatar>
       )}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-foreground/90 dark:text-white/85 truncate">{name}</div>
+        <div className="text-sm font-medium text-foreground truncate">{name}</div>
         {lnAddr && (
           <div className="flex items-center gap-1 mt-0.5">
             <Zap className="w-3 h-3 text-amber-500/50" />
-            <span className="text-[11px] text-muted-foreground/60 truncate font-mono">{lnAddr}</span>
+            <span className="text-xs text-muted-foreground truncate font-mono">{lnAddr}</span>
           </div>
         )}
         {recipient.type === "invoice" && recipient.invoice && (
-          <span className="text-[11px] text-muted-foreground/60 truncate font-mono block mt-0.5">
+          <span className="text-xs text-muted-foreground truncate font-mono block mt-0.5">
             {recipient.invoice.slice(0, 30)}...
           </span>
         )}
@@ -315,7 +315,7 @@ export function ProfileSearchInput({ onSelect, selected, placeholder }: ProfileS
         const n = normalizeInput(query);
         const nl = n.toLowerCase();
         return (
-          <div className="mt-1.5 text-[11px] text-muted-foreground/50">
+          <div className="mt-1.5 text-xs text-muted-foreground">
             {n.includes("@") ? "Press Enter to use as lightning address" :
              nl.startsWith("lnbc") ? "Press Enter to use as invoice" :
              nl.startsWith("npub") ? "Press Enter to look up this npub" :

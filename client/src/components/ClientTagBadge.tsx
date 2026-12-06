@@ -132,7 +132,7 @@ export function ClientTagBadge({ display }: { display: ClientDisplay }) {
 
   const inner = (
     <>
-      <span className="text-muted-foreground/40 select-none">Posted with</span>
+      <span className="text-muted-foreground select-none">Posted with</span>
       <span className="truncate">{display.name}</span>
     </>
   );
@@ -145,7 +145,7 @@ export function ClientTagBadge({ display }: { display: ClientDisplay }) {
           e.stopPropagation();
           navigate(`/profile/${handlerNpub}`);
         }}
-        className="inline-flex items-center gap-1 max-w-full text-[11px] text-muted-foreground/60 hover:text-muted-foreground align-middle transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1 max-w-full text-xs text-muted-foreground hover:text-muted-foreground align-middle transition-colors cursor-pointer"
         title="Self-reported client — not verified"
         data-testid="client-tag-badge"
       >
@@ -156,7 +156,7 @@ export function ClientTagBadge({ display }: { display: ClientDisplay }) {
 
   return (
     <span
-      className="inline-flex items-center gap-1 max-w-full text-[11px] text-muted-foreground/60 align-middle"
+      className="inline-flex items-center gap-1 max-w-full text-xs text-muted-foreground align-middle"
       title="Self-reported client — not verified"
       data-testid="client-tag-badge"
     >

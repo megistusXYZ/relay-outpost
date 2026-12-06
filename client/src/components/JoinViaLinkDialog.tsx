@@ -42,7 +42,7 @@ export default function JoinViaLinkDialog({ onClose }: { onClose: () => void }) 
             <Link2 className="w-4 h-4 text-brand" />
             <span className="text-sm font-semibold">Join via link</span>
           </div>
-          <p id="join-via-link-desc" className="text-xs text-muted-foreground/70">
+          <p id="join-via-link-desc" className="text-xs text-muted-foreground">
             Paste a group chat invite link — from Relay Outpost or any other Concord app — and it opens here.
           </p>
           <form

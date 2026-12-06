@@ -802,7 +802,7 @@ function WavePostCard({
         >
           <ArrowBigUp className={`w-5 h-5 ${userVote === "up" ? "fill-current" : ""}`} />
         </button>
-        <span className={`text-xs font-bold tabular-nums text-center min-w-[20px] ${userVote === "up" ? "text-foreground" : userVote === "down" ? "text-foreground" : "text-foreground/70"}`}>
+        <span className={`text-xs font-bold tabular-nums text-center min-w-[20px] ${userVote === "up" ? "text-foreground" : userVote === "down" ? "text-foreground" : "text-foreground"}`}>
           {reactionCount || 0}
         </span>
         <button

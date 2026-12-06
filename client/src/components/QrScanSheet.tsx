@@ -157,7 +157,7 @@ export default function QrScanSheet({ onClose }: { onClose: () => void }) {
             {!scanning && !error && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
                 <Camera className="w-8 h-8 text-white/30 animate-pulse" />
-                <span className="text-xs text-white/40">Starting camera…</span>
+                <span className="text-xs text-white">Starting camera…</span>
               </div>
             )}
           </div>
@@ -170,7 +170,7 @@ export default function QrScanSheet({ onClose }: { onClose: () => void }) {
           )}
 
           {!error && !unknown && (
-            <p className="text-xs text-muted-foreground/70 text-center">
+            <p className="text-xs text-muted-foreground text-center">
               Point at a group invite, a profile QR, or any code someone shared.
             </p>
           )}
@@ -178,7 +178,7 @@ export default function QrScanSheet({ onClose }: { onClose: () => void }) {
           {unknown && (
             <div className="space-y-2" data-testid="container-qr-scan-confirm">
               <p className="text-xs font-medium text-muted-foreground">This code isn't an invite or a profile:</p>
-              <p className="text-[11px] font-mono break-all max-h-24 overflow-y-auto rounded-md bg-muted/30 border border-border/30 p-2">
+              <p className="text-xs font-mono break-all max-h-24 overflow-y-auto rounded-md bg-muted/30 border border-border/30 p-2">
                 {unknown.value}
               </p>
               <div className="flex gap-2">

@@ -24,7 +24,7 @@ export function NewPostsBanner({ count, onClick }: NewPostsBannerProps) {
     <div className="sticky top-12 md:top-14 z-40 flex justify-center py-2" data-testid="container-new-posts-banner">
       <button
         ref={btnRef}
-        className="glass-bubble-other flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs text-brand/80 cursor-pointer transition-opacity hover:opacity-90"
+        className="glass-bubble-other flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs text-brand cursor-pointer transition-opacity hover:opacity-90"
         onClick={handleClick}
         data-testid="button-show-new-posts"
       >

@@ -68,7 +68,7 @@ export function WavlakeInlinePlayer({ url, compact = false }: WavlakeInlinePlaye
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center gap-1.5 text-[11px] text-brand/80 hover:text-brand-strong transition-colors px-1"
+        className="inline-flex items-center gap-1.5 text-xs text-brand hover:text-brand-strong transition-colors px-1"
         data-testid="wavlake-attribution-link"
       >
         <Zap className="w-3 h-3 fill-current" />

@@ -240,14 +240,14 @@ export function HolidayRow({ holiday, onShare }: { holiday: Holiday; onShare?: (
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-amber-700 dark:text-amber-300">{holiday.name}</p>
         {holiday.note && (
-          <p className="text-xs text-amber-600/70 dark:text-amber-400/60 mt-0.5 line-clamp-2">{holiday.note}</p>
+          <p className="text-xs text-warning mt-0.5 line-clamp-2">{holiday.note}</p>
         )}
         {holiday.url && (
           <a
             href={holiday.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-amber-600 dark:text-amber-400 hover:text-amber-500 dark:hover:text-amber-300 flex items-center gap-1 mt-1 truncate"
+            className="text-xs text-warning hover:text-amber-500 dark:hover:text-amber-300 flex items-center gap-1 mt-1 truncate"
           >
             <Link2 className="w-2.5 h-2.5 flex-shrink-0" />
             {holiday.url.replace(/^https?:\/\//, "").slice(0, 50)}
@@ -255,11 +255,11 @@ export function HolidayRow({ holiday, onShare }: { holiday: Holiday; onShare?: (
         )}
       </div>
       <div className="flex flex-col items-end gap-1 flex-shrink-0">
-        <Badge variant="outline" className="text-[12px] bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-500/30 font-medium">
+        <Badge variant="outline" className="text-[12px] bg-amber-100 dark:bg-amber-500/15 text-warning border-amber-300 dark:border-amber-500/30 font-medium">
           {holiday.isBuiltIn ? "Holiday" : "Reminder"}
         </Badge>
         {!holiday.isBuiltIn && holiday.recurrence && holiday.recurrence !== "once" && (
-          <span className="text-[12px] text-amber-500/60 dark:text-amber-400/50 font-medium capitalize">
+          <span className="text-[12px] text-amber-500 dark:text-amber-400 font-medium capitalize">
             {holiday.recurrence}
           </span>
         )}
@@ -267,7 +267,7 @@ export function HolidayRow({ holiday, onShare }: { holiday: Holiday; onShare?: (
           <Button
             variant="ghost"
             size="sm"
-            className="h-5 w-5 p-0 text-amber-500/50 hover:text-amber-800 dark:hover:text-amber-400"
+            className="h-5 w-5 p-0 text-amber-500 hover:text-amber-800 dark:hover:text-amber-400"
             onClick={() => onShare(holiday)}
             title="Share via DM"
           >

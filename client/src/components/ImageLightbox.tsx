@@ -518,7 +518,7 @@ export function ImageLightbox({
         </button>
 
         {total > 1 && (
-          <span className="text-white/60 text-xs font-mono tracking-wider">
+          <span className="text-white text-xs font-mono tracking-wider">
             {index + 1} / {total}
           </span>
         )}
@@ -614,7 +614,7 @@ export function ImageLightbox({
             its meaning. URLs/#tags are live; the raw media URL is stripped upstream. */}
         {captionText && (
           <div className="mb-2.5 max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="inline-block rounded-2xl rounded-bl-md bg-white/10 backdrop-blur-md ring-1 ring-white/15 px-3.5 py-2.5 text-[13px] leading-relaxed text-white/90 whitespace-pre-wrap break-words max-h-36 overflow-y-auto" data-testid={`${testIdPrefix}-caption`}>
+            <div className="inline-block rounded-2xl rounded-bl-md bg-white/10 backdrop-blur-md ring-1 ring-white/15 px-3.5 py-2.5 text-[13px] leading-relaxed text-white whitespace-pre-wrap break-words max-h-36 overflow-y-auto" data-testid={`${testIdPrefix}-caption`}>
               {renderCaption(captionText)}
             </div>
           </div>
@@ -629,17 +629,17 @@ export function ImageLightbox({
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <span className="text-sm font-medium text-white/90 truncate block" data-testid={`${testIdPrefix}-author`}>
+                <span className="text-sm font-medium text-white truncate block" data-testid={`${testIdPrefix}-author`}>
                   {authorInfo.displayName}
                 </span>
                 {(current.timestamp || authorInfo.timestamp) && (
-                  <span className="text-[11px] text-white/40 font-mono block" data-testid={`${testIdPrefix}-time`}>
+                  <span className="text-xs text-white font-mono block" data-testid={`${testIdPrefix}-time`}>
                     {current.timestamp || authorInfo.timestamp}
                   </span>
                 )}
               </div>
               {reactionCount > 0 && (
-                <span className="shrink-0 inline-flex items-center gap-1 text-[12px] text-white/60" data-testid={`${testIdPrefix}-resonance`}>
+                <span className="shrink-0 inline-flex items-center gap-1 text-[12px] text-white" data-testid={`${testIdPrefix}-resonance`}>
                   <Heart className="w-3.5 h-3.5" /> {reactionCount}
                 </span>
               )}

@@ -23,7 +23,7 @@ function Section({
         </div>
         <h2 className="text-[16px] font-semibold text-foreground">{title}</h2>
       </div>
-      <div className="text-[15px] text-foreground/80 leading-relaxed space-y-2">
+      <div className="text-[15px] text-foreground leading-relaxed space-y-2">
         {children}
       </div>
     </section>
@@ -57,13 +57,13 @@ export default function Privacy() {
       {/* Public-beta notice — set expectations honestly. */}
       <div className="mt-6 rounded-[20px] border border-amber-500/30 dark:border-amber-500/20 bg-amber-500/[0.06] p-4 flex items-start gap-3">
         <FlaskConical className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-        <p className="text-[15px] text-foreground/80 leading-relaxed">
+        <p className="text-[15px] text-foreground leading-relaxed">
           <strong>Public beta.</strong> Relay Outpost is new and still evolving. Some features are experimental, and this page may change as the app grows. Whatever happens, your account lives in your key — keep a backup of it.
         </p>
       </div>
 
       <div className="mt-4 mb-6 rounded-[20px] border border-border/60 bg-card p-5">
-        <p className="text-sm text-foreground/85 dark:text-foreground/80 leading-relaxed">
+        <p className="text-sm text-foreground leading-relaxed">
           The short version: almost everything you do happens between your device and the relays you choose — not on our servers. Your posts are signed on your device and sent straight to those relays. This page explains the few places our infrastructure does sit in the middle, and what we do (and don't) do there.
         </p>
         <p className="text-[12px] text-muted-foreground mt-3 pt-3 border-t border-border/20">
@@ -74,7 +74,7 @@ export default function Privacy() {
       {/* At a glance — scannable summary before the detail. */}
       <div className="mb-6 rounded-[20px] border border-border/60 bg-card p-5">
         <p className="text-[15px] font-semibold text-foreground mb-3">At a glance</p>
-        <ul className="space-y-2 text-[13px] text-foreground/85 dark:text-foreground/80">
+        <ul className="space-y-2 text-[13px] text-foreground">
           {[
             "Your key never reaches our servers.",
             "Relay Outpost doesn't show ads or track your activity.",
@@ -138,7 +138,7 @@ export default function Privacy() {
         </Section>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-3 text-[12px] text-muted-foreground/70">
+      <div className="mt-8 flex flex-wrap gap-3 text-[12px] text-muted-foreground">
         <Link href="/terms" className="hover:text-foreground transition-colors underline decoration-dotted" data-testid="link-to-covenant">
           Terms
         </Link>

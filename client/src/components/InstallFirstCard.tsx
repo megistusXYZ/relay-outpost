@@ -100,14 +100,14 @@ export function InstallFirstCard({ pubkey, className = "" }: { pubkey: string; c
           {pwa.installMethod === "in-app-browser" && guide ? (
             <>
               <p className="mt-3 text-[13px] font-medium text-foreground">{guide.title}</p>
-              <InAppBrowserEscape guide={guide} className="mt-2 text-foreground/85" />
+              <InAppBrowserEscape guide={guide} className="mt-2 text-foreground" />
               <button type="button" onClick={dismiss} className="mt-1 text-xs text-muted-foreground hover:text-foreground min-h-[44px]" data-testid="link-install-first-skip">
                 Not now
               </button>
             </>
           ) : guide?.action === "prompt" ? (
             <>
-              {showSteps && fallback && <InstallSteps guide={fallback} className="mt-3 text-foreground/85" />}
+              {showSteps && fallback && <InstallSteps guide={fallback} className="mt-3 text-foreground" />}
               <div className="mt-3 flex items-center gap-3">
                 <Button size="sm" className="h-9" onClick={install} disabled={installing} data-testid="button-install-first">
                   {installing ? "Installing…" : "Install"}
@@ -119,7 +119,7 @@ export function InstallFirstCard({ pubkey, className = "" }: { pubkey: string; c
             </>
           ) : showSteps && guide ? (
             <>
-              <InstallSteps guide={guide} className="mt-3 text-foreground/85" />
+              <InstallSteps guide={guide} className="mt-3 text-foreground" />
               {handoff && <p className="mt-2 text-xs leading-relaxed text-muted-foreground" data-testid="text-install-handoff">{handoff}</p>}
             </>
           ) : (

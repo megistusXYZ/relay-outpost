@@ -78,7 +78,7 @@ export function ResponsiveFormPanel({
               {title}
             </DrawerTitle>
             {description ? (
-              <DrawerDescription className="text-xs text-muted-foreground/60">
+              <DrawerDescription className="text-xs text-muted-foreground">
                 {description}
               </DrawerDescription>
             ) : null}
@@ -124,7 +124,7 @@ export function ResponsiveFormPanel({
             {title}
           </AlertDialogTitle>
           {description ? (
-            <AlertDialogDescription className="text-xs text-muted-foreground/60">
+            <AlertDialogDescription className="text-xs text-muted-foreground">
               {description}
             </AlertDialogDescription>
           ) : null}

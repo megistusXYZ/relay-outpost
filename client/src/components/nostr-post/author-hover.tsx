@@ -293,7 +293,7 @@ export function ThreadTrustBar({ replies, excludedTiers, onFilterChange }: {
               aria-pressed={!excluded}
               title={excluded ? `Show ${seg.label}` : `Hide ${seg.label}`}
               onClick={() => toggleTier(seg.tierId)}
-              className={`hit-area inline-flex items-center gap-1.5 text-[12px] rounded-full px-1.5 -mx-1.5 py-0.5 hover:bg-foreground/[0.05] transition-colors duration-150 cursor-pointer ${excluded ? "text-muted-foreground line-through decoration-1" : "text-foreground/80"}`}
+              className={`hit-area inline-flex items-center gap-1.5 text-[12px] rounded-full px-1.5 -mx-1.5 py-0.5 hover:bg-foreground/[0.05] transition-colors duration-150 cursor-pointer ${excluded ? "text-muted-foreground line-through decoration-1" : "text-foreground"}`}
             >
               {seg.glyph
                 ? <TrustTierGlyph tier={seg.glyph} size={seg.glyph === "flagged" ? "w-3 h-3" : "w-2 h-2"} decorative className={excluded ? "opacity-40" : undefined} />

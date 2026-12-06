@@ -910,7 +910,7 @@ export function FeedTierFilter({ excludedTiers, onToggle, onClear }: {
               onClick={() => onToggle(tier)}
               title={fullLabel}
               aria-label={fullLabel}
-              className={`flex items-center gap-1 px-1 sm:px-2 py-0.5 rounded-sm text-[10px] font-medium transition-all duration-150 cursor-pointer ${
+              className={`flex items-center gap-1 px-1 sm:px-2 py-0.5 rounded-sm text-xs font-medium transition-all duration-150 cursor-pointer ${
                 excluded
                   ? "opacity-40 line-through text-muted-foreground dark:text-neutral-500 hover:opacity-60"
                   : hasFilters

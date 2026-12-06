@@ -38,7 +38,7 @@ export default function SettingUpOutpost() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             A community is a private place for your people: group chats with rooms, end-to-end encrypted, where you pick who's in it. This guide starts with making your own, then covers finding and joining other people's, and opening up to the wider network when you choose.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
@@ -56,7 +56,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>The quickest way to a place of your own, and the first thing a new account is offered:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>On <strong>Welcome</strong>, or from your <strong>Account</strong> page, tap <strong>Name your community</strong></li>
                 <li>Give it a name. That's it: it exists, end-to-end encrypted, with you as its owner</li>
                 <li>The invite opens by itself. Send the link, or invite a person directly. Only people with an invite can join</li>
@@ -74,7 +74,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>Communities spread person to person — you find them through people, not a catalog:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Open an <strong>invite link</strong> a friend sends you — that's the front door</li>
                 <li>Tap a community on someone's <strong>profile</strong> (shared ones say "You're both here")</li>
                 <li>Search a name or paste a relay address into the <strong>Communities</strong> page's search bar</li>
@@ -92,7 +92,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>Found a community that resonates? Joining is one tap. Here's what happens:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Open the Community and tap <strong>Join</strong> in its header — private communities say <strong>Request</strong>, and the operator approves</li>
                 <li>The relay is added to your relay list automatically</li>
                 <li>You'll start seeing Community content in your feeds</li>
@@ -110,7 +110,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>Every Community is more than just a feed. Each one comes with built-in sections designed for different types of interaction:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Posts</strong> — The main feed of posts from community members</li>
                 <li><strong>Discussions</strong> — Topic threads with upvotes, like a forum</li>
                 <li><strong>Chat</strong> — Real-time group chat rooms for live conversation</li>
@@ -129,7 +129,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>Ready to contribute? When you're inside a Community, your posts go to that community's relay.</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Write a post in the Community's timeline — it goes to members of that relay</li>
                 <li>Start a post to kick off a threaded discussion</li>
                 <li>Drop into a Room for real-time chat</li>
@@ -147,7 +147,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>Each Community is powered by a relay. Understanding your relay connection gives you more control:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>View your connected relays on the <strong>Relays</strong> page</li>
                 <li>Set read/write preferences per relay</li>
                 <li>Monitor relay health and connection status</li>
@@ -165,7 +165,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>Most people simply <strong>join</strong> communities — that's the whole experience. But if you run a relay (or want to), you can host your own. <Link href="/help/relay-communities" className="text-brand underline underline-offset-2">Learn how relay communities work →</Link></p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Add your relay's address on the <strong>Communities</strong> page — it becomes your Community</li>
                 <li>Open <strong>Manage</strong> inside your Community to configure it</li>
                 <li>Set each room's name, description, and picture in <strong>Room settings</strong> — and its doors: <strong>Let people in one at a time</strong> and <strong>Members only</strong></li>
@@ -183,7 +183,7 @@ export default function SettingUpOutpost() {
           description={
             <>
               <p>For relay operators, <strong>the console</strong> is where you run your community:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Monitor relay performance and connected users</li>
                 <li>Manage access controls and moderation</li>
                 <li>Review event logs and relay health metrics</li>

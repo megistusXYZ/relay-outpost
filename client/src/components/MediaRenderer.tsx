@@ -1653,7 +1653,7 @@ function NostrNoteEmbedInner({
             </AvatarFallback>
           </Avatar>
         </Link>
-        <Link href={`/profile/${npub}`} className="text-xs font-medium text-foreground/90 truncate cursor-pointer">
+        <Link href={`/profile/${npub}`} className="text-xs font-medium text-foreground truncate cursor-pointer">
           {displayName}
         </Link>
         <span className="text-xs text-muted-foreground">{shortenNpub(npub)}</span>

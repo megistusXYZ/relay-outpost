@@ -103,7 +103,7 @@ export function SpaceOverflowMenu({
           {triggerContent ?? <MoreHorizontal className={triggerIconClassName} />}
           {showAttention && (
             <span
-              className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-[9px] font-semibold leading-4 text-black"
+              className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-xs font-semibold leading-4 text-black"
               aria-label={`${attention} waiting`}
               data-testid="menu-attention-count"
             >
@@ -122,7 +122,7 @@ export function SpaceOverflowMenu({
             <ShieldCheck className="w-3.5 h-3.5 text-brand" />
             Manage
             {showAttention && (
-              <span className="ml-auto text-[10px] font-semibold text-amber-500">{attention}</span>
+              <span className="ml-auto text-xs font-semibold text-amber-500">{attention}</span>
             )}
           </DropdownMenuItem>
         )}

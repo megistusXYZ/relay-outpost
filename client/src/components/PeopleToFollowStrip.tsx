@@ -284,7 +284,7 @@ export function PeopleToFollowStrip({ className = "", strictTrust = false }: {
               </Avatar>
               <span className="text-xs font-medium truncate w-full">{c.name}</span>
               {/* The WHY, because an unexplained recommendation is an ad. */}
-              <span className="text-[10px] text-muted-foreground/70 truncate w-full">
+              <span className="text-xs text-muted-foreground truncate w-full">
                 {c.source === "network" ? `Followed by ${c.followedByCount} you follow` : c.source === "curated" ? "Recommended" : "Trending now"}
               </span>
             </button>
@@ -293,7 +293,7 @@ export function PeopleToFollowStrip({ className = "", strictTrust = false }: {
                 size="sm"
                 variant={isFollowing(c.pubkey) ? "secondary" : "outline"}
                 disabled={pending.has(c.pubkey) || isFollowing(c.pubkey)}
-                className="h-7 w-full text-[11px] gap-1 touch-target"
+                className="h-7 w-full text-xs gap-1 touch-target"
                 onClick={() => follow(c.pubkey)}
                 data-testid={`button-strip-follow-${c.pubkey.slice(0, 8)}`}
               >
