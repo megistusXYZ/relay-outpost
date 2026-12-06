@@ -186,7 +186,7 @@ export function SidebarOutposts({
                 <button
                   type="button"
                   onClick={toggleMaster}
-                  className="shrink-0 p-1 mr-1 rounded text-muted-foreground/40 hover:text-foreground transition-colors"
+                  className="shrink-0 p-1 mr-1 rounded text-muted-foreground hover:text-foreground transition-colors"
                   data-testid="button-sidebar-outposts-master-toggle"
                   aria-label={masterOpen ? "Collapse communities list" : "Expand communities list"}
                   aria-expanded={masterOpen}
@@ -208,7 +208,7 @@ export function SidebarOutposts({
                 <button
                   type="button"
                   onClick={toggleOpsSection}
-                  className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-[11px] font-semibold text-success dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 transition-colors"
+                  className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-xs font-semibold text-success dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 transition-colors"
                   data-testid="button-sidebar-ops-toggle"
                   aria-label="Toggle relays you run"
                 >
@@ -247,7 +247,7 @@ export function SidebarOutposts({
               <button
                 type="button"
                 onClick={toggleSection}
-                className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-[11px] font-semibold text-brand hover:text-brand-strong transition-colors"
+                className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-xs font-semibold text-brand hover:text-brand-strong transition-colors"
                 data-testid="button-sidebar-communities-toggle"
                 aria-label="Toggle joined communities"
               >
@@ -308,7 +308,7 @@ export function SidebarOutposts({
                           if (pubkey) { setBadgeCustomName(pubkey, o.url, ""); window.dispatchEvent(new CustomEvent("outpost-relays-changed")); }
                           setRenamingUrl(null); setRenameDraft("");
                         }}
-                        className="shrink-0 p-1 rounded text-muted-foreground/50 hover:text-foreground transition-colors"
+                        className="shrink-0 p-1 rounded text-muted-foreground hover:text-foreground transition-colors"
                         aria-label="Reset to default name"
                         title="Reset to default name"
                         data-testid={`reset-outpost-${normalize(o.url).slice(0, 24)}`}
@@ -324,7 +324,7 @@ export function SidebarOutposts({
                           draggable
                           onDragStart={() => { dragUrlRef.current = o.url; }}
                           onDragEnd={() => { dragUrlRef.current = null; setDragOverUrl(null); }}
-                          className="shrink-0 cursor-grab active:cursor-grabbing p-0.5 -ml-0.5 text-muted-foreground/30 hover:text-muted-foreground/70 opacity-0 group-hover/row:opacity-100 transition-opacity"
+                          className="shrink-0 cursor-grab active:cursor-grabbing p-0.5 -ml-0.5 text-muted-foreground hover:text-muted-foreground/70 opacity-0 group-hover/row:opacity-100 transition-opacity"
                           aria-label={`Drag to reorder ${name}`}
                           title="Drag to reorder"
                           data-testid={`drag-outpost-${normalize(o.url).slice(0, 24)}`}
@@ -351,7 +351,7 @@ export function SidebarOutposts({
                       <button
                         type="button"
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); startRename(o); }}
-                        className="shrink-0 p-1 rounded text-muted-foreground/40 hover:text-foreground opacity-0 group-hover/row:opacity-100 transition-opacity"
+                        className="shrink-0 p-1 rounded text-muted-foreground hover:text-foreground opacity-0 group-hover/row:opacity-100 transition-opacity"
                         aria-label={`Rename ${name}`}
                         title={hasCustom ? "Rename (clear to reset)" : "Rename"}
                         data-testid={`rename-outpost-${normalize(o.url).slice(0, 24)}`}
@@ -362,7 +362,7 @@ export function SidebarOutposts({
                         <button
                           type="button"
                           onClick={() => toggleOutpost(o.url)}
-                          className="shrink-0 p-1 mr-1 rounded text-muted-foreground/40 hover:text-foreground transition-colors"
+                          className="shrink-0 p-1 mr-1 rounded text-muted-foreground hover:text-foreground transition-colors"
                           data-testid={`button-sidebar-outpost-expand-${normalize(o.url).slice(0, 24)}`}
                           aria-label={`Toggle ${name} channels`}
                         >
@@ -396,7 +396,7 @@ export function SidebarOutposts({
 
           {filtering && operatedRelays.length === 0 && communityOutposts.length === 0 && (
             <SidebarMenuItem>
-              <p className="px-2 py-2 text-xs text-muted-foreground/60" data-testid="sidebar-outposts-no-matches">
+              <p className="px-2 py-2 text-xs text-muted-foreground" data-testid="sidebar-outposts-no-matches">
                 No joined community matches. Press Enter to search all.
               </p>
             </SidebarMenuItem>

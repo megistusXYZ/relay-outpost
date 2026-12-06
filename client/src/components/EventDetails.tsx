@@ -38,18 +38,18 @@ export function EventDetails({ ce, when, host }: {
             {host.avatar && <AvatarImage src={host.avatar} alt="" />}
             <AvatarFallback className="text-[8px] bg-muted">{host.name.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
-          <span>Hosted by <span className="font-medium text-foreground/85">{host.name}</span></span>
+          <span>Hosted by <span className="font-medium text-foreground">{host.name}</span></span>
         </div>
       </div>
       {description && (
-        <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap break-words" data-testid="event-details-description">
+        <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words" data-testid="event-details-description">
           <Linkify text={description} />
         </p>
       )}
       {ce.hashtags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {ce.hashtags.map((tag) => (
-            <span key={tag} className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">{`#${tag}`}</span>
+            <span key={tag} className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">{`#${tag}`}</span>
           ))}
         </div>
       )}

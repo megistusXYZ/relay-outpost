@@ -19,7 +19,7 @@ const outpostContentComponents: ComponentMap = {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-brand/80 hover:text-brand-strong underline underline-offset-2 decoration-brand/30 transition-colors break-all"
+        className="text-brand hover:text-brand-strong underline underline-offset-2 decoration-brand/30 transition-colors break-all"
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
       >
         {url.length > 60 ? `${url.slice(0, 50)}...${url.slice(-10)}` : url}

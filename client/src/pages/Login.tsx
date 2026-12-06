@@ -158,7 +158,7 @@ export default function Login() {
 
           Worth being precise about the cause, because the page was NOT written
           dark-only — LoginOptions already picks light values throughout
-          (`text-brand/85`, `from-foreground … dark:from-white`). The content was
+          (`text-brand`, `from-foreground … dark:from-white`). The content was
           theme-aware and the backdrop simply never was, which is why light mode
           looked broken rather than merely dark.
 

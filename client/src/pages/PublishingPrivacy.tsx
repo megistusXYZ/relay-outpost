@@ -37,7 +37,7 @@ export default function PublishingPrivacy() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             When you publish on most platforms, you're leaking data you don't even know about — GPS coordinates buried in photos, device details, and posts that can be scraped without your consent. Relay Outpost is built to protect you. This guide covers how hidden photo data is removed, where your posts get sent, and how your content stays under your control.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
@@ -61,14 +61,14 @@ export default function PublishingPrivacy() {
                     <AlertTriangle className="w-3 h-3 text-danger" />
                     <span className="text-danger font-semibold text-[13px]">What hidden photo data can expose</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">GPS coordinates (your exact location), device model, camera settings, date and time, and sometimes even your name or software used.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">GPS coordinates (your exact location), device model, camera settings, date and time, and sometimes even your name or software used.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <div className="flex items-center gap-2">
                     <Shield className="w-3 h-3 text-success" />
                     <span className="text-success font-semibold text-[13px]">What Relay Outpost does</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Automatically strips hidden data from JPEG, PNG, WebP, and BMP photos before uploading — no GPS, no device info, nothing extra. Other formats (like GIF or SVG) upload as-is.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Automatically strips hidden data from JPEG, PNG, WebP, and BMP photos before uploading — no GPS, no device info, nothing extra. Other formats (like GIF or SVG) upload as-is.</p>
                 </div>
               </div>
               <p className="text-[12px] text-muted-foreground">This happens automatically for photos — no toggle, no setting. Privacy by default.</p>
@@ -83,7 +83,7 @@ export default function PublishingPrivacy() {
           description={
             <>
               <p>It's not just images — audio files can contain metadata too. Relay Outpost handles this for audio uploads:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Audio files</strong> — hidden tags are stripped (artist name, album, software, comments)</li>
                 <li><strong>WAV files</strong> — Metadata chunks are removed, keeping only the audio data</li>
                 <li><strong>FLAC files</strong> — Vorbis comments and metadata blocks are stripped</li>
@@ -100,7 +100,7 @@ export default function PublishingPrivacy() {
           description={
             <>
               <p>Where you publish matters. Your relay choices determine who can access your content and where it's stored:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Public relays</strong> — Maximum reach, but anyone can read your posts</li>
                 <li><strong>Private/paid relays</strong> — Restricted access, higher signal-to-noise ratio</li>
                 <li><strong>Community relays</strong> — Community-specific, posts stay within the group</li>
@@ -118,7 +118,7 @@ export default function PublishingPrivacy() {
           description={
             <>
               <p>Every post on Nostr is signed with your key and published to your relays. Understanding what's public helps you make informed choices:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Posts</strong> — Public on the relays you publish to. Anyone connected to those relays can see them.</li>
                 <li><strong>DMs</strong> — Sealed and end-to-end encrypted. Content is hidden even from relay operators.</li>
                 <li><strong>Profile data</strong> — Your name, bio, picture, and Lightning address are public by design.</li>
@@ -136,7 +136,7 @@ export default function PublishingPrivacy() {
           description={
             <>
               <p>Relay Outpost respects content warnings wherever they travel:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Posts labelled sensitive arrive blurred — tap to reveal, on your terms</li>
                 <li>Configure how sensitive content from others appears in your feed</li>
                 <li>Content warnings travel with the post wherever it goes</li>
@@ -154,7 +154,7 @@ export default function PublishingPrivacy() {
           description={
             <>
               <p>Loading external images can reveal your IP address to the server hosting them. Relay Outpost gives you control:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Show immediately</strong> — Images load automatically (convenient, but reveals your IP to image hosts)</li>
                 <li><strong>Blur until tapped</strong> — Images stay blurred until you choose to load each one</li>
               </ul>

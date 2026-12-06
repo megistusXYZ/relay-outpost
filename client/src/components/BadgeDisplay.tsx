@@ -298,7 +298,7 @@ export function ProfileBadgesSection({ badges, pubkey, onRefresh }: {
             {!arranging && visibleBadges.length > 3 && (
               <button
                 onClick={() => setExpanded(!expanded)}
-                className="min-h-[44px] px-2 text-xs text-brand/80 hover:text-brand-strong flex items-center gap-0.5 transition-colors"
+                className="min-h-[44px] px-2 text-xs text-brand hover:text-brand-strong flex items-center gap-0.5 transition-colors"
               >
                 {expanded ? "Show less" : `Show all ${visibleBadges.length}`}
                 {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -323,7 +323,7 @@ export function ProfileBadgesSection({ badges, pubkey, onRefresh }: {
       </div>
       )}
       {isOwnProfile && unaccepted.length > 0 && !expanded && !arranging && (
-        <p className="mt-2 text-xs text-amber-800 dark:text-amber-500/70 pl-1">
+        <p className="mt-2 text-xs text-amber-800 dark:text-amber-500 pl-1">
           {unaccepted.length} badge{unaccepted.length > 1 ? "s" : ""} waiting for you to show
         </p>
       )}

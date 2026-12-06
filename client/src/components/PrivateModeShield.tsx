@@ -47,7 +47,7 @@ export function PrivateModeShield({ onShow, rearms, pending = false }: {
       >
         <Eye className="h-4 w-4" /> Show chats
       </button>
-      <p className="mt-3 text-[11px] text-muted-foreground/70">
+      <p className="mt-3 text-xs text-muted-foreground">
         {pending
           ? "If private mode is off, they appear by themselves."
           : rearms ? "They hide again when you leave the app." : "Tap the eye above to hide them again."}

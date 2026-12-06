@@ -64,7 +64,7 @@ export default function WhatsNew() {
                       <span className={`w-[68px] shrink-0 sm:w-[76px] text-[13px] font-medium ${t.className}`}>
                         {t.label}
                       </span>
-                      <span className="flex-1 text-[15px] leading-relaxed text-foreground/85">{c.text}</span>
+                      <span className="flex-1 text-[15px] leading-relaxed text-foreground">{c.text}</span>
                     </li>
                   );
                 })}
@@ -98,7 +98,7 @@ export default function WhatsNew() {
                     <div className="space-y-2.5">
                       {sparks.map((fb, i) => (
                         <div key={i}>
-                          <blockquote className="border-l-2 border-foreground/20 pl-3 text-[15px] leading-relaxed text-foreground/80">
+                          <blockquote className="border-l-2 border-foreground/20 pl-3 text-[15px] leading-relaxed text-foreground">
                             “{fb.quote}”
                           </blockquote>
                           <figcaption className="mt-1.5 pl-3 text-[13px] font-medium text-muted-foreground">

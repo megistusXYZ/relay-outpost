@@ -352,7 +352,7 @@ export function MissionBriefing({ pageId, steps: stepsInput, startDelayMs = 600 
             <button
               type="button"
               onClick={showLater}
-              className="text-[11px] text-muted-foreground hover:text-foreground px-2 py-1.5 rounded-md focus:outline-none focus-visible:ring-1 focus-visible:ring-brand font-medium"
+              className="text-xs text-muted-foreground hover:text-foreground px-2 py-1.5 rounded-md focus:outline-none focus-visible:ring-1 focus-visible:ring-brand font-medium"
               data-testid="button-mission-briefing-later"
             >
               Show me later
@@ -372,7 +372,7 @@ export function MissionBriefing({ pageId, steps: stepsInput, startDelayMs = 600 
       ) : nextBriefing ? (
         <div className="pt-1 space-y-3" data-testid="mission-briefing-handoff">
           <p
-            className="text-[13px] text-muted-foreground/70 font-medium"
+            className="text-[13px] text-muted-foreground font-medium"
             data-testid="text-mission-briefing-progress"
           >
             {completedTours} of {BRIEFING_ORDER.length} tours done
@@ -390,7 +390,7 @@ export function MissionBriefing({ pageId, steps: stepsInput, startDelayMs = 600 
             <button
               type="button"
               onClick={dismiss}
-              className="text-[11px] text-muted-foreground hover:text-foreground px-2 py-1.5 rounded-md focus:outline-none focus-visible:ring-1 focus-visible:ring-brand font-medium"
+              className="text-xs text-muted-foreground hover:text-foreground px-2 py-1.5 rounded-md focus:outline-none focus-visible:ring-1 focus-visible:ring-brand font-medium"
               data-testid="button-mission-briefing-finish"
             >
               Finish

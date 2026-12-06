@@ -250,7 +250,7 @@ function AccountIdentitySection() {
                               )}
                               <span className="truncate">{r}</span>
                               {outcome?.error && (
-                                <span className="text-danger dark:text-red-500/70 text-xs truncate">({outcome.error})</span>
+                                <span className="text-danger dark:text-red-500 text-xs truncate">({outcome.error})</span>
                               )}
                             </li>
                           );

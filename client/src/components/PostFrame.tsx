@@ -75,7 +75,7 @@ export function PostFrame({
                 {sensitive.reason && sensitive.reason !== "Sensitive Content" ? sensitive.reason : "Tap to view"}
               </p>
             </div>
-            <span className="mt-0.5 rounded-full border border-brand/25 bg-brand/10 px-3 py-1.5 text-[11px] font-medium text-brand">
+            <span className="mt-0.5 rounded-full border border-brand/25 bg-brand/10 px-3 py-1.5 text-xs font-medium text-brand">
               Tap to view
             </span>
           </button>

@@ -84,7 +84,7 @@ export function GuestDiscussionPreview({ anchor }: { anchor: string }) {
       </div>
       <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/[0.06] border-b border-border/30 shrink-0">
         <ShieldCheck className="w-3.5 h-3.5 text-brand/70 shrink-0" />
-        <p className="text-[11px] text-muted-foreground">Guest view · sign in to comment &amp; follow</p>
+        <p className="text-xs text-muted-foreground">Guest view · sign in to comment &amp; follow</p>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -96,13 +96,13 @@ export function GuestDiscussionPreview({ anchor }: { anchor: string }) {
             )}
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold leading-snug line-clamp-2">{title}</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{host}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">{host}</p>
               <div className="flex items-center gap-2 mt-2">
                 <a
                   href={anchor}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                   data-testid="guest-discussion-open-original"
                 >
                   <ExternalLink className="w-3 h-3" /> Open original
@@ -141,7 +141,7 @@ export function GuestDiscussionPreview({ anchor }: { anchor: string }) {
                 <li key={c.id} className="flex flex-col gap-1.5" data-testid="guest-discussion-comment">
                   <div className="flex items-center gap-2">
                     <GuestAuthorRow pubkey={c.pubkey} />
-                    <span className="text-[11px] text-muted-foreground">· {relAge(c.created_at)}</span>
+                    <span className="text-xs text-muted-foreground">· {relAge(c.created_at)}</span>
                   </div>
                   <p className="text-sm leading-relaxed whitespace-pre-wrap break-words pl-0.5">{c.content}</p>
                 </li>

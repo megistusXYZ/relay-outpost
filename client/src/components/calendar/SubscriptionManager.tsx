@@ -404,7 +404,7 @@ export function SubscriptionManager({ open, onOpenChange, pubkey, onChanged, onC
                   <span className="text-base">{category.emoji}</span>
                   <span className="flex-1 text-sm font-medium text-gray-800 dark:text-gray-200">{category.name}</span>
                   {subCount > 0 && (
-                    <Badge variant="outline" className="text-[8px] bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/20">
+                    <Badge variant="outline" className="text-xs bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/20">
                       {subCount}
                     </Badge>
                   )}
@@ -460,7 +460,7 @@ export function SubscriptionManager({ open, onOpenChange, pubkey, onChanged, onC
             <div className="border-t border-gray-200 dark:border-white/10 pt-3 mt-3">
               <div className="flex items-center gap-2 px-1 mb-2">
                 <span className="text-[13px] text-amber-500 dark:text-amber-400 font-medium">Inactive feeds</span>
-                <Badge variant="outline" className="text-[8px] bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/20">
+                <Badge variant="outline" className="text-xs bg-amber-50 dark:bg-amber-500/10 text-warning border-amber-200 dark:border-amber-500/20">
                   {orphanedFeeds.length}
                 </Badge>
               </div>

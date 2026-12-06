@@ -38,7 +38,7 @@ const TYPES: { id: Step | "note" | "article"; label: string; icon: typeof Pencil
   { id: "photo", label: "Photo", icon: ImageIcon, desc: "Share an image", chip: "bg-sky-500/10", tint: "text-sky-600 dark:text-sky-400" },
   { id: "video", label: "Video", icon: VideoIcon, desc: "Share a video", chip: "bg-rose-500/10", tint: "text-rose-600 dark:text-rose-400" },
   { id: "audio", label: "Audio", icon: Music, desc: "Publish a track", chip: "bg-teal-500/10", tint: "text-teal-600 dark:text-teal-400" },
-  { id: "article", label: "Article", icon: BookOpen, desc: "Write long-form", chip: "bg-amber-500/10", tint: "text-amber-600 dark:text-amber-400" },
+  { id: "article", label: "Article", icon: BookOpen, desc: "Write long-form", chip: "bg-amber-500/10", tint: "text-warning" },
   { id: "podcast", label: "Podcast", icon: Mic, desc: "Connect an RSS feed", chip: "bg-emerald-500/10", tint: "text-success dark:text-emerald-400" },
 ];
 
@@ -263,7 +263,7 @@ export function CreateStudio() {
                     <t.icon className={`w-[18px] h-[18px] ${t.tint}`} />
                   </span>
                   <span className="text-sm font-medium text-foreground">{t.label}</span>
-                  <span className="text-[11px] text-muted-foreground leading-tight">{t.desc}</span>
+                  <span className="text-xs text-muted-foreground leading-tight">{t.desc}</span>
                 </button>
               ))}
             </div>
@@ -273,7 +273,7 @@ export function CreateStudio() {
             <div className="space-y-3">
               <label className="text-xs font-medium text-muted-foreground">Podcast RSS feed URL</label>
               <Input value={podcastUrl} onChange={(e) => setPodcastUrl(e.target.value)} placeholder="https://example.com/feed.xml" inputMode="url" className="bg-card/60 dark:bg-white/[0.03] border-brand/15 dark:border-brand/10" data-testid="input-podcast-url" />
-              <p className="text-[11px] text-muted-foreground">Episodes appear under Media → Audio on your profile.</p>
+              <p className="text-xs text-muted-foreground">Episodes appear under Media → Audio on your profile.</p>
               <Button className="w-full" disabled={busy || !podcastUrl.trim()} onClick={handlePublish} data-testid="button-publish-podcast">
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4 mr-1.5" />} Connect podcast
               </Button>
@@ -303,7 +303,7 @@ export function CreateStudio() {
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium truncate">{file.name}</div>
-                    <div className="text-[11px] text-muted-foreground">{(file.size / (1024 * 1024)).toFixed(1)} MB</div>
+                    <div className="text-xs text-muted-foreground">{(file.size / (1024 * 1024)).toFixed(1)} MB</div>
                   </div>
                   <button onClick={() => { setFile(null); setPreviewUrl((p) => { if (p) URL.revokeObjectURL(p); return null; }); }} className="text-muted-foreground hover:text-foreground" data-testid="button-clear-file" aria-label="Remove file">
                     <X className="w-4 h-4" />
@@ -348,9 +348,9 @@ export function CreateStudio() {
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium text-foreground">
-                        Cover image <span className="text-[11px] font-normal text-brand">· Recommended</span>
+                        Cover image <span className="text-xs font-normal text-brand">· Recommended</span>
                       </div>
-                      <div className="text-[11px] text-muted-foreground leading-tight">
+                      <div className="text-xs text-muted-foreground leading-tight">
                         Shows as the video thumbnail and improves how your post previews everywhere.
                       </div>
                     </div>
@@ -379,7 +379,7 @@ export function CreateStudio() {
                 </div>
               )}
 
-              {busy && status && <p className="text-[11px] text-muted-foreground text-center">{status}</p>}
+              {busy && status && <p className="text-xs text-muted-foreground text-center">{status}</p>}
               <Button className="w-full" disabled={busy || !file} onClick={handlePublish} data-testid="button-create-publish">
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 {scheduleOn && canSchedule ? "Schedule" : "Publish"}

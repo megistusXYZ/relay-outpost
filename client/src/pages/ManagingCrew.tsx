@@ -34,7 +34,7 @@ export default function ManagingCrew() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             Who you follow is more than a list — it shapes your whole experience. It decides what's in your feed, who your circle of trust vouches for, and the communities you're part of. This guide covers how following works, how your crew is organized, and how trust-aware sorting brings the best people to the surface.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
@@ -52,7 +52,7 @@ export default function ManagingCrew() {
           description={
             <>
               <p>Following someone adds them to your <strong>follow list</strong> — saved to your relays so it goes everywhere you do:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Your follow list is portable — it moves with you across every Nostr app</li>
                 <li>Following someone adds their posts to your home feed</li>
                 <li>Your follow list is public — other users can see who you follow</li>
@@ -70,7 +70,7 @@ export default function ManagingCrew() {
           description={
             <>
               <p>Your social connections live on the <strong>Network</strong> tab of your account:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Following</strong> — Everyone you follow, with their profiles and trust level</li>
                 <li><strong>Followers</strong> — People who follow you, with trust indicators</li>
                 <li>Both views support search and filtering to find specific people</li>
@@ -93,13 +93,13 @@ export default function ManagingCrew() {
                   <div className="flex items-center gap-2">
                     <span className="text-foreground font-semibold text-[14px]">Trust tiers</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">People are grouped by trust level — from your closest, most-trusted connections to the broader network. Higher tiers appear first.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">People are grouped by trust level — from your closest, most-trusted connections to the broader network. Higher tiers appear first.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <div className="flex items-center gap-2">
                     <span className="text-foreground font-semibold text-[14px]">Trust dots</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Color-coded dots next to profiles indicate their trust tier at a glance — making it easy to tell your inner circle from the wider network.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Color-coded dots next to profiles indicate their trust tier at a glance — making it easy to tell your inner circle from the wider network.</p>
                 </div>
               </div>
               <p className="text-[12px] text-muted-foreground">Trust sorting means the people closest to your circle surface first — no algorithm deciding who's "important."</p>
@@ -114,7 +114,7 @@ export default function ManagingCrew() {
           description={
             <>
               <p>Your follow list and trust levels directly influence what you see in your feed:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Home feed</strong> — Posts from people you follow, ordered by time</li>
                 <li><strong>Trust filtering</strong> — When enabled, Trust &amp; safety hides content from untrusted accounts</li>
                 <li><strong>Replies and interactions</strong> — Trust scores help surface meaningful replies over spam</li>
@@ -132,7 +132,7 @@ export default function ManagingCrew() {
           description={
             <>
               <p>Growing your network is easy — and trust-aware:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Use <strong>Search</strong> to find people by name or verified username</li>
                 <li>Browse profiles in your communities to find people worth hearing from</li>
                 <li>Check someone's followers and following to discover mutual connections</li>
@@ -150,7 +150,7 @@ export default function ManagingCrew() {
           description={
             <>
               <p>Your social graph feeds directly into Trust &amp; safety, where you choose how careful to be:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>People you follow form the foundation of your trust network</li>
                 <li>The people they follow count for a little less: friends of friends</li>
                 <li>A stranger is someone nobody in that circle vouches for</li>

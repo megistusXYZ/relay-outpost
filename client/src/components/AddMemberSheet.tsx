@@ -208,7 +208,7 @@ export function AddMemberSheet({
               data-testid="input-add-member-identifier"
             />
             {error && (
-              <p className="mt-1 text-[10px] text-amber-600/80 dark:text-amber-400/70 flex items-center gap-1">
+              <p className="mt-1 text-xs text-warning flex items-center gap-1">
                 <AlertCircle className="w-3 h-3" />
                 {error}
               </p>
@@ -224,10 +224,10 @@ export function AddMemberSheet({
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-medium truncate text-foreground/90">
+                <div className="text-xs font-medium truncate text-foreground">
                   {profile?.name || shortNpub(pubkey)}
                 </div>
-                <div className="text-[10px] text-muted-foreground/50 truncate font-mono">
+                <div className="text-xs text-muted-foreground truncate font-mono">
                   {profile?.nip05 || shortNpub(pubkey)}
                 </div>
               </div>
@@ -237,7 +237,7 @@ export function AddMemberSheet({
 
           <div>
             <label className="text-[13px] text-muted-foreground mb-1 block font-medium">
-              Role <span className="normal-case text-muted-foreground/40">(optional · comma-separated)</span>
+              Role <span className="normal-case text-muted-foreground">(optional · comma-separated)</span>
             </label>
             <Input
               value={role}
@@ -246,7 +246,7 @@ export function AddMemberSheet({
               className="h-8 text-base sm:text-xs bg-muted/20 border-border/30"
               data-testid="input-add-member-role"
             />
-            <p className="mt-1 text-[10px] text-muted-foreground/40">
+            <p className="mt-1 text-xs text-muted-foreground">
               Leave empty to add as a regular member. Roles grant moderation power on the relay.
             </p>
           </div>

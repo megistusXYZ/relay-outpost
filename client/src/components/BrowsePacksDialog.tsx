@@ -69,13 +69,13 @@ function PackCard({
           <div className="flex-1 min-w-0 overflow-hidden">
             <div className="flex items-center gap-1.5 mb-0.5 min-w-0">
               <h3 className="text-sm font-semibold truncate min-w-0 flex-1">{pack.title}</h3>
-              <Badge variant="outline" className="text-[9px] border-brand/20 text-brand/70 shrink-0 whitespace-nowrap px-1.5 py-0">
+              <Badge variant="outline" className="text-xs border-brand/20 text-brand shrink-0 whitespace-nowrap px-1.5 py-0">
                 {pack.members.length}
               </Badge>
             </div>
 
             {pack.description && (
-              <p className="text-xs text-muted-foreground/60 line-clamp-1 mb-1.5" style={{ overflowWrap: "anywhere" }}>{pack.description}</p>
+              <p className="text-xs text-muted-foreground line-clamp-1 mb-1.5" style={{ overflowWrap: "anywhere" }}>{pack.description}</p>
             )}
 
             <div className="flex items-center gap-2 min-w-0">
@@ -101,7 +101,7 @@ function PackCard({
                 </div>
 
                 {creatorContent && (
-                  <span className="text-[10px] text-muted-foreground/40 truncate min-w-0">
+                  <span className="text-xs text-muted-foreground truncate min-w-0">
                     by {creatorContent.display_name || creatorContent.name || shortenNpub(creatorNpub)}
                   </span>
                 )}
@@ -116,7 +116,7 @@ function PackCard({
       {expanded && (
         <div className="border-t border-border/30 px-3 py-3 space-y-2 overflow-hidden" data-testid={`container-browse-pack-members-${pack.id.slice(0, 8)}`}>
           {pack.description && (
-            <p className="text-xs text-muted-foreground/60 leading-relaxed mb-3" style={{ overflowWrap: "anywhere" }}>{pack.description}</p>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-3" style={{ overflowWrap: "anywhere" }}>{pack.description}</p>
           )}
 
           <div className="flex items-center flex-wrap gap-2 mb-2">
@@ -129,7 +129,7 @@ function PackCard({
             <button
               onClick={(e) => { e.stopPropagation(); onTuneIn(pack); }}
               disabled={isTuning || tuningPackId !== null}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border border-brand/30 text-brand hover:bg-brand/10 hover:border-brand/50 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-brand/30 text-brand hover:bg-brand/10 hover:border-brand/50 transition-all duration-200 disabled:opacity-50 cursor-pointer"
               data-testid={`button-tunein-browse-pack-${pack.id.slice(0, 8)}`}
             >
               {isTuning ? <RelayOutpostInlineLoader className="w-3 h-3" /> : <Headphones className="w-3 h-3" />}
@@ -140,7 +140,7 @@ function PackCard({
           {profilesLoading ? (
             <div className="flex items-center gap-2 py-4 justify-center">
               <RelayOutpostInlineLoader />
-              <span className="text-[10px] text-muted-foreground/40 font-mono tracking-wider">LOADING PROFILES...</span>
+              <span className="text-xs text-muted-foreground font-mono tracking-wider">LOADING PROFILES...</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-1">
@@ -159,7 +159,7 @@ function PackCard({
                       </Avatar>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-medium truncate">{mContent?.display_name || mContent?.name || shortenNpub(npub)}</p>
-                        <p className="text-[10px] text-muted-foreground/50 truncate">{shortenNpub(npub)}</p>
+                        <p className="text-xs text-muted-foreground truncate">{shortenNpub(npub)}</p>
                       </div>
                     </div>
                   </Link>
@@ -170,7 +170,7 @@ function PackCard({
 
           <div className="pt-2 border-t border-border/20 overflow-hidden">
             <Link href={`/profile/${creatorNpub}`} className="block min-w-0">
-              <span className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors cursor-pointer truncate block">
+              <span className="text-xs text-muted-foreground hover:text-muted-foreground transition-colors cursor-pointer truncate block">
                 Created by {creatorContent?.display_name || creatorContent?.name || shortenNpub(creatorNpub)}
               </span>
             </Link>
@@ -275,7 +275,7 @@ export function BrowsePacksDialog({
               </div>
               <div>
                 <DrawerTitle className="text-sm font-semibold text-foreground">Browse Packs</DrawerTitle>
-                <p className="text-[11px] text-brand/40 mt-0.5">Discover curated starter packs</p>
+                <p className="text-xs text-brand mt-0.5">Discover curated starter packs</p>
               </div>
             </div>
           </DrawerHeader>
@@ -297,7 +297,7 @@ export function BrowsePacksDialog({
             </div>
             <div>
               <DialogTitle className="text-sm font-semibold">Browse Packs</DialogTitle>
-              <DialogDescription className="text-[11px] text-brand/40 mt-0.5">
+              <DialogDescription className="text-xs text-brand mt-0.5">
                 Discover curated starter packs
               </DialogDescription>
             </div>

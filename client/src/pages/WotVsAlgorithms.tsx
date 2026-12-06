@@ -34,7 +34,7 @@ export default function WotVsAlgorithms() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             Every social platform you've ever used has one thing in common: a secret algorithm deciding what you see. These algorithms aren't designed to inform you or connect you — they're designed to keep you scrolling. Web of Trust is the alternative: instead of a corporation deciding what matters, your own network of trusted people does. Here's how it works and why it changes everything.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
@@ -52,7 +52,7 @@ export default function WotVsAlgorithms() {
           description={
             <>
               <p>Platform algorithms aren't neutral. They have one job: <strong>maximize the time you spend on the platform</strong> so the company can sell more ads. Here's how they do it:</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>Outrage gets boosted</strong> — content that makes you angry gets more engagement, so the algorithm feeds you more of it. Research repeatedly finds outrage spreads farther.</li>
                 <li><strong>Your feed is curated for addiction</strong> — variable reward patterns (like slot machines) keep you pulling to refresh. The next post might be amazing. It usually isn't. You keep scrolling anyway.</li>
                 <li><strong>Creator reach is throttled</strong> — platforms deliberately suppress organic reach to push creators toward paid promotion. Your followers asked to see your content — and the platform hides it behind a paywall.</li>
@@ -73,15 +73,15 @@ export default function WotVsAlgorithms() {
               <div className="space-y-1.5 mt-2">
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">The core idea</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">You trust certain people. Those people trust certain people. Trust flows through the network like word-of-mouth recommendations — the same way humans have built trust for thousands of years.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">You trust certain people. Those people trust certain people. Trust flows through the network like word-of-mouth recommendations — the same way humans have built trust for thousands of years.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">How it's calculated</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Your follow list is the starting point. People you follow get high trust. People they follow get lower trust. Friends of friends of friends get even less. The math creates concentric circles of trust radiating outward from you.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Your follow list is the starting point. People you follow get high trust. People they follow get lower trust. Friends of friends of friends get even less. The math creates concentric circles of trust radiating outward from you.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <span className="text-foreground font-semibold text-[13px]">No central authority</span>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Every person's Web of Trust is unique. There's no global "trust score" — your trust network is shaped by your choices and your community.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Every person's Web of Trust is unique. There's no global "trust score" — your trust network is shaped by your choices and your community.</p>
                 </div>
               </div>
             </>
@@ -110,7 +110,7 @@ export default function WotVsAlgorithms() {
                   ["Switching cost", "Lose everything", "Take everything with you"],
                 ].map(([label, algo, wot], i) => (
                   <div key={i} className="grid grid-cols-3 gap-2 rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
-                    <span className="text-[12px] font-semibold text-foreground/70">{label}</span>
+                    <span className="text-[12px] font-semibold text-foreground">{label}</span>
                     <span className="text-[12px] text-danger">{algo}</span>
                     <span className="text-[12px] text-success">{wot}</span>
                   </div>
@@ -127,7 +127,7 @@ export default function WotVsAlgorithms() {
           description={
             <>
               <p>One of the biggest challenges on any open network is spam and abuse. Centralized platforms solve this with content moderation teams and AI filters — and they still fail constantly. Web of Trust takes a radically different approach:</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>No trust score = invisible</strong> — if nobody in your extended network follows a spammer, their content simply doesn't appear in your feed. No ban needed.</li>
                 <li><strong>Trust must be earned</strong> — new accounts start with zero trust. They become visible as real people in the network follow them. This is how real-world trust works too.</li>
                 <li><strong>Bots can't fake it</strong> — a bot can create a million accounts, but none of them will have legitimate trust connections. Web of Trust pushes them out of your feed.</li>
@@ -145,7 +145,7 @@ export default function WotVsAlgorithms() {
           description={
             <>
               <p>In Relay Outpost, <strong>Trust &amp; safety</strong> is where your Web of Trust comes to life. It's your personal trust control center:</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>Trust tiers</strong> — people are organized into tiers based on how closely connected they are to your network. Highly Trusted is your inner circle; Low Trust is the far edge of your reach.</li>
                 <li><strong>Adjustable</strong> — <strong>Careful</strong>, <strong>Balanced</strong> or <strong>See everything</strong>, in Trust &amp; safety. Tighter means less noise; wider means more discovery.</li>
                 <li><strong>Visual indicators</strong> — color-coded trust dots appear next to every profile, so you can instantly see how someone connects to your network.</li>
@@ -164,7 +164,7 @@ export default function WotVsAlgorithms() {
             <>
               <p>As AI-generated content floods the internet and deepfakes become indistinguishable from reality, the question shifts from "what is true?" to <strong>"who do I trust?"</strong></p>
               <p>That's exactly the question Web of Trust is built to answer:</p>
-              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1.5 text-[14px] text-foreground">
                 <li><strong>AI can't forge trust</strong> — generating content is cheap, but building genuine social connections over time is something only real humans do</li>
                 <li><strong>Verification through relationships</strong> — in a world where you can't trust content at face value, knowing who created it (and whether your network trusts them) becomes the only reliable signal</li>
                 <li><strong>Scales without a company</strong> — Web of Trust works without any central authority. It scales the same way human trust has always scaled: through networks of personal connections</li>

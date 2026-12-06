@@ -32,7 +32,7 @@ export function CommentContent({ event }: { event: Event }) {
   const cut = normalized.content !== normalizeNostrClientLinks(event.content);
   const rendered = useRenderedContent(normalized, contentComponents, { cacheKey: cut ? COMMENT_CUT_CACHE_KEY : COMMENT_CACHE_KEY });
   return (
-    <div className="text-sm text-foreground/80 break-words leading-relaxed" data-testid={`comment-content-${event.id.slice(0, 8)}`}>
+    <div className="text-sm text-foreground break-words leading-relaxed" data-testid={`comment-content-${event.id.slice(0, 8)}`}>
       {/* Long comments are cut at six lines with Show more (owner, 2026-09-30). */}
       <ClampedText
         lines={LINES.comment}

@@ -306,7 +306,7 @@ export function InviteAcceptCard({ inline = false }: { inline?: boolean } = {}) 
             <button
               onClick={dismiss}
               disabled={working}
-              className="p-1.5 -mr-1 text-muted-foreground/60 hover:text-foreground shrink-0"
+              className="p-1.5 -mr-1 text-muted-foreground hover:text-foreground shrink-0"
               aria-label="Dismiss invite"
               data-testid="button-invite-dismiss"
             >

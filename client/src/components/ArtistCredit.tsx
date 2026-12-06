@@ -55,13 +55,13 @@ export function ArtistCredit({ track }: ArtistCreditProps) {
       </Link>
     )
   ) : (
-    <span className="font-medium text-foreground/80 truncate">{displayName}</span>
+    <span className="font-medium text-foreground truncate">{displayName}</span>
   );
 
   return (
     <>
       <div className="flex items-center gap-2 min-w-0" data-testid="artist-credit">
-        <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-muted-foreground/80">
+        <div className="flex items-center gap-1.5 min-w-0 text-xs text-muted-foreground">
           {track.artistAvatarUrl ? (
             <img
               src={track.artistAvatarUrl}
@@ -85,13 +85,13 @@ export function ArtistCredit({ track }: ArtistCreditProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="shrink-0 text-muted-foreground/70 hover:text-brand hover:underline transition-colors"
+                  className="shrink-0 text-muted-foreground hover:text-brand hover:underline transition-colors"
                   data-testid="artist-credit-source"
                 >
                   on Wavlake
                 </a>
               ) : (
-                <span className="shrink-0 text-muted-foreground/60">on Wavlake</span>
+                <span className="shrink-0 text-muted-foreground">on Wavlake</span>
               )}
             </>
           )}
@@ -104,7 +104,7 @@ export function ArtistCredit({ track }: ArtistCreditProps) {
               e.stopPropagation();
               setShowZap(true);
             }}
-            className="ml-auto shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-full text-[11px] font-medium text-amber-700 dark:text-amber-300/90 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 hover:border-amber-500/40 transition-colors cursor-pointer"
+            className="ml-auto shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-full text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 hover:border-amber-500/40 transition-colors cursor-pointer"
             title={`Support ${displayName}`}
             data-testid="button-support-artist"
           >

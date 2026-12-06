@@ -111,16 +111,16 @@ function AdmissionRow({
             showCollision={!!profile}
           />
         </div>
-        <p className="truncate text-xs text-muted-foreground/80">
-          wants into <span className="text-foreground/70">{item.groupName || item.groupId}</span>
+        <p className="truncate text-xs text-muted-foreground">
+          wants into <span className="text-foreground">{item.groupName || item.groupId}</span>
         </p>
-        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground/60">
+        <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
           <span>{formatDistanceToNow(item.createdAt * 1000, { addSuffix: true })}</span>
           {/* The strongest cheap evidence there is: a code means a member handed
               them a link. Somebody vouched by ACTION, not by assertion — which
               is the only kind of vouching this app treats as proof. */}
           {item.code && (
-            <span className="inline-flex items-center gap-1 text-brand/80">
+            <span className="inline-flex items-center gap-1 text-brand">
               <Ticket className="w-3 h-3" /> has an invite
             </span>
           )}
@@ -133,7 +133,7 @@ function AdmissionRow({
           variant="ghost"
           onClick={deny}
           disabled={!!busy}
-          className="h-8 w-8 p-0 text-muted-foreground/60 hover:text-foreground"
+          className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
           aria-label={`Dismiss ${name}`}
           data-testid={`admission-deny-${item.pubkey.slice(0, 8)}`}
         >
@@ -185,7 +185,7 @@ export function AdmissionQueue({ className = "", relayUrl }: {
           saying we could not reach the relay is the confident empty this whole
           change exists to remove. */}
       {queue.length > 0 && (
-        <p className="px-1 text-[11px] font-medium text-muted-foreground">
+        <p className="px-1 text-xs font-medium text-muted-foreground">
           {/* "account", not "person". It is what we actually know: a key that has
               asked to come in. The row below may carry a warning saying this might
               not be who they claim — a heading that has already called them a

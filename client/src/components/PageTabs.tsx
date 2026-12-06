@@ -122,7 +122,7 @@ export function PageTabs({
             {typeof tab.count === "number" && (
               <span
                 className={cn(
-                  "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] leading-none tabular-nums",
+                  "shrink-0 rounded-full px-1.5 py-0.5 text-xs leading-none tabular-nums",
                   isActive ? "bg-background/20 text-background/85" : "bg-muted/60 text-muted-foreground",
                 )}
               >

@@ -50,8 +50,8 @@ export function ProfileCompletionNudge({
     >
       <Sparkles className="h-4 w-4 shrink-0 text-brand/80" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-foreground/85">Finish your profile</p>
-        <p className="text-[12px] leading-relaxed text-muted-foreground/70">
+        <p className="text-[13px] font-medium text-foreground">Finish your profile</p>
+        <p className="text-[12px] leading-relaxed text-muted-foreground">
           Add {list} so people can recognize you{!content?.lud16 ? " and send you tips" : ""}.
         </p>
       </div>
@@ -65,7 +65,7 @@ export function ProfileCompletionNudge({
       </Link>
       <button
         onClick={handleDismiss}
-        className="shrink-0 rounded-md p-1 text-muted-foreground/40 transition-colors hover:text-foreground/70"
+        className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground/70"
         aria-label="Dismiss"
         data-testid="button-dismiss-profile-completion"
       >

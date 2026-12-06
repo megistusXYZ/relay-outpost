@@ -37,7 +37,7 @@ export default function FirstTenMinutes() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             Welcome to Relay Outpost. This guide walks you through everything you need to know in your first 10 minutes — from signing in to publishing your first post and exploring the network. No prior experience needed.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
@@ -55,7 +55,7 @@ export default function FirstTenMinutes() {
           description={
             <>
               <p>Tap <strong>Create your space</strong> on the landing screen. You have a few options:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li><strong>Create account</strong> — a new account in about thirty seconds. It starts in your space: your communities and the people you follow, nothing else, until you open the wider network. The last step is <strong>Save your key</strong>: save the file, then tap <strong>Check it works</strong>.</li>
                 <li><strong>Signer app (QR)</strong> — On a phone, scan a QR code with a signer app like Amber. The most secure way in, and the one we suggest on mobile.</li>
                 <li><strong>Browser Extension</strong> — On desktop with a key manager (like Alby or nos2x), this is the fastest way in.</li>
@@ -73,7 +73,7 @@ export default function FirstTenMinutes() {
           description={
             <>
               <p>Open the <strong>Account</strong> page (your face, at the bottom of the bar) and tap <strong>Edit profile</strong>:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Add a display name and bio</li>
                 <li>Upload a profile picture</li>
                 <li>Set a Lightning address so people can zap you</li>
@@ -91,7 +91,7 @@ export default function FirstTenMinutes() {
           description={
             <>
               <p>Your home feed shows posts from people you follow across your connected relays. To start building your network:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Browse <strong>Discover</strong> and the <strong>For you</strong> feed to find interesting voices</li>
                 <li>Follow people whose content resonates with you</li>
                 <li>Check out Communities — relay-based communities built around shared interests</li>
@@ -108,7 +108,7 @@ export default function FirstTenMinutes() {
           description={
             <>
               <p>Ready to post? Tap the <strong>center button</strong> in the bottom bar and write your first post.</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Write a short introduction — tell the network who you are</li>
                 <li>Add #hashtags to help others discover your post</li>
                 <li>Attach images or media if you'd like</li>
@@ -126,7 +126,7 @@ export default function FirstTenMinutes() {
           description={
             <>
               <p>See a post you like? Zap it. Zaps are tiny, optional Bitcoin tips over Lightning — real appreciation instead of empty likes.</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Open the <strong>Account</strong> page → <strong>Wallet</strong> to connect your own wallet app (Alby, Coinos, Zeus, LNbits), or get an npub.cash address so people can tip you right away</li>
                 <li>Tap the zap icon on any post</li>
                 <li>Choose an amount and send</li>
@@ -143,7 +143,7 @@ export default function FirstTenMinutes() {
           description={
             <>
               <p>Trust &amp; safety decides how the app treats people you don't know, based on who you and your friends trust, not on a company's algorithm.</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Open the <strong>Account</strong> page → <strong>Trust &amp; safety</strong></li>
                 <li>Pick <strong>Careful</strong>, <strong>Balanced</strong> or <strong>See everything</strong></li>
                 <li>New accounts start on Balanced; the first time you open the wider network it goes to Careful</li>

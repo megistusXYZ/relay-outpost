@@ -39,7 +39,7 @@ function Section({
         </div>
         <h2 className="text-[16px] font-semibold text-foreground">{title}</h2>
       </div>
-      <div className="text-[15px] text-foreground/80 leading-relaxed space-y-2">
+      <div className="text-[15px] text-foreground leading-relaxed space-y-2">
         {children}
       </div>
     </section>
@@ -71,7 +71,7 @@ export default function ChildSafety() {
         </div>
 
         <div className="mt-6 mb-6 rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-sm text-foreground/85 dark:text-foreground/80 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             Relay Outpost has <strong>zero tolerance for child sexual abuse and exploitation (CSAE)</strong>.
             Content that sexualizes, exploits, or endangers minors is prohibited by our{" "}
             <a href="/terms" className="text-brand hover:underline">Terms</a> and has no home in this app.
@@ -116,7 +116,7 @@ export default function ChildSafety() {
                 {" "}(also under Settings; sign-in required) — feedback can be sent privately, end-to-end encrypted.
               </li>
             </ul>
-            <p className="text-[12px] text-foreground/60">
+            <p className="text-[12px] text-foreground">
               If you believe a child is in immediate danger, contact your local law enforcement first.
             </p>
           </Section>

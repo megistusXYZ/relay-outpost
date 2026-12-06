@@ -42,7 +42,7 @@ export function ChapterSection({
         <span className="text-xs font-medium shrink-0">Chapters</span>
         <span className="text-xs text-muted-foreground tabular-nums shrink-0">{chapters.length}</span>
         {current && (
-          <span className="text-xs text-brand/80 truncate ml-1 min-w-0" data-testid="current-chapter-title">
+          <span className="text-xs text-brand truncate ml-1 min-w-0" data-testid="current-chapter-title">
             {current.title || formatTranscriptTime(current.startTime)}
           </span>
         )}
@@ -216,7 +216,7 @@ export function TranscriptSection({
                       title="Jump to this moment"
                       data-testid={`transcript-segment-${i}`}
                     >
-                      <span className="text-xs text-brand/60 tabular-nums shrink-0 w-11 pt-0.5">
+                      <span className="text-xs text-brand tabular-nums shrink-0 w-11 pt-0.5">
                         {formatTranscriptTime(seg.start)}
                       </span>
                       <span className="min-w-0 flex-1">

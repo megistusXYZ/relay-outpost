@@ -206,7 +206,7 @@ export function WtfWelcomeOverlay({ open, onDismiss }: Props) {
             >
               Welcome<span className="text-brand">.</span>
             </h2>
-            <p className="mt-1.5 text-[14px] leading-snug text-muted-foreground dark:text-white/60 max-w-[40ch]">
+            <p className="mt-1.5 text-[14px] leading-snug text-muted-foreground max-w-[40ch]">
               Plain answers about how Relay Outpost works, and what makes it different.
             </p>
           </div>
@@ -217,7 +217,7 @@ export function WtfWelcomeOverlay({ open, onDismiss }: Props) {
               <span className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full dark:bg-foreground/[0.05] text-foreground">
                 <RelayOutpostIcon className="w-4 h-4" />
               </span>
-              <p className="text-[13.5px] leading-snug text-foreground/80 dark:text-white/80 pt-1">
+              <p className="text-[13.5px] leading-snug text-foreground pt-1">
                 One account, every app. Your identity is yours and works everywhere — like email, but for everything you say.
               </p>
             </li>
@@ -225,7 +225,7 @@ export function WtfWelcomeOverlay({ open, onDismiss }: Props) {
               <span className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full dark:bg-foreground/[0.05] text-foreground">
                 <KeyRound className="w-4 h-4" />
               </span>
-              <p className="text-[13.5px] leading-snug text-foreground/80 dark:text-white/80 pt-1">
+              <p className="text-[13.5px] leading-snug text-foreground pt-1">
                 No password, no email. Your account lives on your device — only yours.
               </p>
             </li>
@@ -233,7 +233,7 @@ export function WtfWelcomeOverlay({ open, onDismiss }: Props) {
               <span className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full dark:bg-foreground/[0.05] text-foreground">
                 <Radio className="w-4 h-4" />
               </span>
-              <p className="text-[13.5px] leading-snug text-foreground/80 dark:text-white/80 pt-1">
+              <p className="text-[13.5px] leading-snug text-foreground pt-1">
                 A community is a private place for your people: group chats with rooms, end-to-end encrypted, where you pick who's in it. Make your own in a minute, and step into the wider network only when you choose.
               </p>
             </li>

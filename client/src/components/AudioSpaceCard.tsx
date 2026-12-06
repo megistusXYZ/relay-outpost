@@ -29,13 +29,13 @@ export function AudioSpaceLightbox({ space, onClose }: { space: AudioSpace; onCl
   const [frameLoaded, setFrameLoaded] = useState(false);
   return createPortal(
     <div className="fixed inset-0 z-[100] bg-black flex flex-col" data-testid="audio-space-lightbox">
-      <div className="flex items-center gap-2.5 px-3.5 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] shrink-0 text-white/90 border-b border-white/10">
+      <div className="flex items-center gap-2.5 px-3.5 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] shrink-0 text-white border-b border-white/10">
         <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
         </span>
         <span className="text-sm font-semibold truncate">{space.room}</span>
-        <span className="text-xs text-white/50 shrink-0">{space.service}</span>
+        <span className="text-xs text-white shrink-0">{space.service}</span>
         <div className="ml-auto flex items-center gap-1 shrink-0">
           <a
             href={space.joinUrl}
@@ -59,7 +59,7 @@ export function AudioSpaceLightbox({ space, onClose }: { space: AudioSpace; onCl
       </div>
       <div className="relative flex-1">
         {!frameLoaded && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/60 text-sm" data-testid="audio-space-loading">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white text-sm" data-testid="audio-space-loading">
             <RelayOutpostInlineLoader className="w-5 h-5" />
             Joining {space.room}…
           </div>

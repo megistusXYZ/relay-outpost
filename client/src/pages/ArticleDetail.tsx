@@ -394,7 +394,7 @@ function ArticleComments({ articleEvent }: { articleEvent: Event }) {
                   </Link>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <Link href={commentProfileUrl} className="text-xs font-medium text-foreground/80 hover:text-foreground transition-colors">{name}</Link>
+                      <Link href={commentProfileUrl} className="text-xs font-medium text-foreground hover:text-foreground transition-colors">{name}</Link>
                       <span className="text-[12px] text-muted-foreground">
                         {formatDistanceToNow(new Date(comment.created_at * 1000), { addSuffix: true })}
                       </span>

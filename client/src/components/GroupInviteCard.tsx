@@ -115,7 +115,7 @@ export function GroupInviteCard({ invite, compact = false }: { invite: GroupInvi
           {display?.title ?? "Group chat invite"}
         </div>
         {/* Host honesty (where the link came from) as quiet muted text. */}
-        <div className="text-[11px] text-muted-foreground truncate mt-0.5" data-testid="text-invite-subtitle">
+        <div className="text-xs text-muted-foreground truncate mt-0.5" data-testid="text-invite-subtitle">
           {display?.subtitle ?? invite.host ?? "Join this encrypted group in Relay Outpost"}
         </div>
       </div>

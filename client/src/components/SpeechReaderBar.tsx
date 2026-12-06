@@ -82,7 +82,7 @@ function VoicePreviewButton({ voiceId }: { voiceId: string }) {
     <button
       onClick={handlePreview}
       className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-        isActive ? "bg-brand/20 text-brand" : "hover:bg-muted/30 text-muted-foreground/40"
+        isActive ? "bg-brand/20 text-brand" : "hover:bg-muted/30 text-muted-foreground"
       }`}
       title={isActive ? "Stop preview" : "Preview voice"}
     >
@@ -121,7 +121,7 @@ export function VoiceSettingsPanel({
   return (
     <>
       <div>
-        <p className="text-[12px] text-muted-foreground/70 mb-2 font-medium">Speed</p>
+        <p className="text-[12px] text-muted-foreground mb-2 font-medium">Speed</p>
         <div className="flex items-center gap-1 flex-wrap">
           {RATE_OPTIONS.map((r) => (
             <button
@@ -140,7 +140,7 @@ export function VoiceSettingsPanel({
       </div>
 
       <div>
-        <p className="text-[12px] text-muted-foreground/70 mb-2 font-medium">
+        <p className="text-[12px] text-muted-foreground mb-2 font-medium">
           Voice &middot; {currentVoiceName}
         </p>
 
@@ -150,7 +150,7 @@ export function VoiceSettingsPanel({
               const isSelected = voice === v.shortName;
               const shortLabel = formatVoiceName(v.name);
               return (
-                <div key={v.shortName} className={`inline-flex items-center gap-1 rounded-full text-[11px] pl-2.5 pr-1 py-1 border transition-colors cursor-pointer ${
+                <div key={v.shortName} className={`inline-flex items-center gap-1 rounded-full text-xs pl-2.5 pr-1 py-1 border transition-colors cursor-pointer ${
                   isSelected
                     ? "bg-brand/15 border-brand/30 text-foreground"
                     : "bg-muted/10 border-transparent text-muted-foreground hover:bg-muted/20"
@@ -166,7 +166,7 @@ export function VoiceSettingsPanel({
         )}
 
         {safeVoices.length === 0 && (
-          <p className="text-xs text-muted-foreground/70 py-2 text-center">Loading voices...</p>
+          <p className="text-xs text-muted-foreground py-2 text-center">Loading voices...</p>
         )}
       </div>
     </>

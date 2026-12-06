@@ -86,7 +86,7 @@ export function SweepNoticeCard({
         data-testid="sweep-notice-toggle"
       >
         <WifiOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
-        <span className="flex-1 text-[11px] leading-relaxed text-muted-foreground">{combined.text}</span>
+        <span className="flex-1 text-xs leading-relaxed text-muted-foreground">{combined.text}</span>
         {combined.urls.length > 0 && (
           <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground/50 shrink-0 mt-0.5 transition-transform ${expanded ? "rotate-90" : ""}`} />
         )}
@@ -104,13 +104,13 @@ export function SweepNoticeCard({
               >
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="text-xs font-medium truncate">{name}</p>
-                  {name !== host && <p className="text-[10px] text-muted-foreground/60 truncate">{host}</p>}
+                  {name !== host && <p className="text-xs text-muted-foreground truncate">{host}</p>}
                 </div>
                 <div className="flex items-center gap-0.5 shrink-0">
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="min-h-[36px] px-2 text-[11px] gap-1"
+                    className="min-h-[36px] px-2 text-xs gap-1"
                     onClick={retry}
                     disabled={retrying}
                     data-testid="button-sweep-retry"
@@ -121,7 +121,7 @@ export function SweepNoticeCard({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="min-h-[36px] px-2 text-[11px] gap-1 text-muted-foreground"
+                    className="min-h-[36px] px-2 text-xs gap-1 text-muted-foreground"
                     onClick={() => disable(url)}
                     title="Stop using this relay without removing it"
                     data-testid="button-sweep-disable"
@@ -132,7 +132,7 @@ export function SweepNoticeCard({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="min-h-[36px] px-2 text-[11px] gap-1 text-muted-foreground hover:text-red-500"
+                    className="min-h-[36px] px-2 text-xs gap-1 text-muted-foreground hover:text-red-500"
                     onClick={() => setRemoveUrl(url)}
                     data-testid="button-sweep-remove"
                   >
@@ -146,7 +146,7 @@ export function SweepNoticeCard({
           <button
             type="button"
             onClick={() => navigate("/relays")}
-            className="text-[10px] text-muted-foreground/60 hover:text-foreground px-1 py-1"
+            className="text-xs text-muted-foreground hover:text-foreground px-1 py-1"
             data-testid="link-sweep-relays-page"
           >
             Manage all relays →

@@ -684,7 +684,7 @@ function TrackCard({ track, tracks, onArtistClick }: { track: MusicTrack; tracks
             {track.title}
           </p>
           <p
-            className={`text-xs text-muted-foreground truncate ${onArtistClick && track.artistId ? "hover:text-brand/70 cursor-pointer" : ""}`}
+            className={`text-xs text-muted-foreground truncate ${onArtistClick && track.artistId ? "hover:text-brand cursor-pointer" : ""}`}
             onClick={(e) => {
               if (onArtistClick && track.artistId) {
                 e.stopPropagation();
@@ -806,7 +806,7 @@ function TrackListItem({ track, tracks, index, onArtistClick }: {
           )}
         </div>
         <p
-          className={`text-xs text-muted-foreground truncate ${onArtistClick && track.artistId ? "hover:text-brand/70 cursor-pointer" : ""}`}
+          className={`text-xs text-muted-foreground truncate ${onArtistClick && track.artistId ? "hover:text-brand cursor-pointer" : ""}`}
           onClick={(e) => {
             if (onArtistClick && track.artistId) {
               e.stopPropagation();
@@ -2055,7 +2055,7 @@ export default function AudioFeed({ embedded = false }: { embedded?: boolean } =
                       variant={artistGenreFilter === null ? "default" : "ghost"}
                       size="sm"
                       onClick={() => setArtistGenreFilter(null)}
-                      className={artistGenreFilter === null ? "" : "text-muted-foreground/80"}
+                      className={artistGenreFilter === null ? "" : "text-muted-foreground"}
                       data-testid="button-artist-filter-all"
                     >
                       All
@@ -2270,7 +2270,7 @@ export default function AudioFeed({ embedded = false }: { embedded?: boolean } =
                       variant={podcastCategoryFilter === null ? "default" : "ghost"}
                       size="sm"
                       onClick={() => setPodcastCategoryFilter(null)}
-                      className={podcastCategoryFilter === null ? "" : "text-muted-foreground/80"}
+                      className={podcastCategoryFilter === null ? "" : "text-muted-foreground"}
                       data-testid="button-podcast-filter-all"
                     >
                       All

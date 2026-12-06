@@ -156,7 +156,7 @@ export function FeaturedContentPicker({
               </Button>
             </div>
           ) : state.events.length === 0 ? (
-            <p className="text-sm text-muted-foreground/70 text-center py-8">Nothing in this lane from {name}.</p>
+            <p className="text-sm text-muted-foreground text-center py-8">Nothing in this lane from {name}.</p>
           ) : (
             <ul className="space-y-1">
               {state.events.map((ev) => {
@@ -173,7 +173,7 @@ export function FeaturedContentPicker({
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-sm truncate">{curationRowTitle(ev)}</p>
-                        <p className="text-[10px] text-muted-foreground/60 mt-0.5">{format(new Date(ev.created_at * 1000), "MMM d, yyyy")}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{format(new Date(ev.created_at * 1000), "MMM d, yyyy")}</p>
                       </div>
                       {picked ? (
                         <span className="flex items-center gap-1 text-xs text-brand shrink-0"><Check className="w-3.5 h-3.5" />Added</span>

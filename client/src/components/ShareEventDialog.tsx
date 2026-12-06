@@ -95,14 +95,14 @@ function ShareEventForm({ ce, onClose }: { ce: CalendarEventData; onClose: () =>
             <img src={ce.image} alt={`${ce.title || "Event"} image`} className="w-full h-full object-cover max-h-32" loading="lazy" decoding="async" />
           </div>
         )}
-        <p className="text-[13px] text-brand/60 mb-1.5 font-medium">Sharing event</p>
-        <p className="text-sm font-medium text-foreground/90 line-clamp-2 break-words">{ce.title}</p>
-        <p className="text-[11px] text-muted-foreground/60 mt-1 flex items-center gap-1.5">
+        <p className="text-[13px] text-brand mb-1.5 font-medium">Sharing event</p>
+        <p className="text-sm font-medium text-foreground line-clamp-2 break-words">{ce.title}</p>
+        <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
           <Clock className="w-3 h-3 shrink-0" />
           {formatEventWhen(ce)}
         </p>
         {ce.location && (
-          <p className="text-[11px] text-muted-foreground/60 mt-0.5 flex items-center gap-1.5 min-w-0">
+          <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5 min-w-0">
             <MapPin className="w-3 h-3 shrink-0" />
             <span className="truncate">{ce.location}</span>
           </p>

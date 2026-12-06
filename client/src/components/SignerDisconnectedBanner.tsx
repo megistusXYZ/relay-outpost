@@ -56,7 +56,7 @@ export function SignerDisconnectedBanner() {
       more={why && (
         <>
           {copy.why}{" "}
-          <button type="button" onClick={logout} className="font-medium text-foreground/80 underline-offset-2 hover:underline" data-testid="button-signer-logout">
+          <button type="button" onClick={logout} className="font-medium text-foreground underline-offset-2 hover:underline" data-testid="button-signer-logout">
             Log out
           </button>
         </>

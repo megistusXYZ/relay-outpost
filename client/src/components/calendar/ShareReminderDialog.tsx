@@ -122,7 +122,7 @@ export function ShareReminderDialog({ open, onOpenChange, holiday, selectedDay }
               {holiday.emoji && <span className="mr-1.5">{holiday.emoji}</span>}
               {holiday.name}
             </p>
-            <p className="text-xs text-amber-600/70 dark:text-amber-400/60 mt-0.5">
+            <p className="text-xs text-warning mt-0.5">
               {MONTH_NAMES[selectedDay.getMonth()]} {selectedDay.getDate()}, {selectedDay.getFullYear()}
               {holiday.recurrence && holiday.recurrence !== "once" && ` · ${holiday.recurrence}`}
             </p>

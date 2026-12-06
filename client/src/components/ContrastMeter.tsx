@@ -60,12 +60,12 @@ export function ContrastMeter() {
         return (
           <div key={row.label} className="space-y-1" data-testid={`contrast-row-${row.level}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-foreground/80">{row.label}</span>
+              <span className="text-xs text-foreground">{row.label}</span>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] tabular-nums text-muted-foreground">
+                <span className="text-xs tabular-nums text-muted-foreground">
                   {row.ratio.toFixed(2)}:1
                 </span>
-                <Badge variant={badge.variant} className="text-[10px] px-1.5 py-0">
+                <Badge variant={badge.variant} className="text-xs px-1.5 py-0">
                   {badge.text}
                 </Badge>
               </div>
@@ -74,7 +74,7 @@ export function ContrastMeter() {
           </div>
         );
       })}
-      <p className="text-[10px] text-muted-foreground/70 pt-0.5">
+      <p className="text-xs text-muted-foreground pt-0.5">
         WCAG 2.1 contrast ratios for the current theme. AA needs 4.5:1, AAA needs 7:1.
       </p>
     </div>

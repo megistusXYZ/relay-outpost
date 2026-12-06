@@ -120,7 +120,7 @@ export function UnlockScreen({ account, onUseDifferentAccount, onForget }: Props
   }, [inCooldown, cooldownUntil]);
   const cardCls = "border-border/60 bg-card/50";
   const descCls = "text-muted-foreground";
-  const subtleCls = "text-muted-foreground/70";
+  const subtleCls = "text-muted-foreground";
   const inputCls = "bg-background/50";
   const primaryBtnCls = "bg-foreground text-background hover:bg-foreground/90";
   const ghostBtnCls = "text-muted-foreground";
@@ -421,7 +421,7 @@ export function UnlockScreen({ account, onUseDifferentAccount, onForget }: Props
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-semibold truncate" data-testid="text-unlock-label">{label}</h3>
-              <p className={`text-[11px] font-mono mt-0.5 ${subtleCls}`} data-testid="text-unlock-npub">{npubShort}</p>
+              <p className={`text-xs font-mono mt-0.5 ${subtleCls}`} data-testid="text-unlock-npub">{npubShort}</p>
             </div>
           </div>
 
@@ -485,7 +485,7 @@ export function UnlockScreen({ account, onUseDifferentAccount, onForget }: Props
             >
               <div className="flex items-start gap-2">
                 <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0 text-rose-600" />
-                <p className={`text-[11px] ${descCls}`}>
+                <p className={`text-xs ${descCls}`}>
                   Too many attempts. For your protection, please wait{" "}
                   <strong data-testid="text-cooldown-seconds">
                     {cooldownSeconds >= 60
@@ -501,7 +501,7 @@ export function UnlockScreen({ account, onUseDifferentAccount, onForget }: Props
             <div className="rounded-md p-3 bg-amber-500/10 border border-amber-500/30">
               <div className="flex items-start gap-2">
                 <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
-                <p className={`text-[11px] ${descCls}`}>
+                <p className={`text-xs ${descCls}`}>
                   Stuck? Use <strong>Sign in another way</strong> below and paste your key from your key file.
                 </p>
               </div>

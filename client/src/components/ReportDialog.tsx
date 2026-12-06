@@ -170,7 +170,7 @@ export function ReportDialog({ open, onOpenChange, event }: ReportDialogProps) {
         </DialogHeader>
 
         <div className="space-y-4">
-          <p className="text-xs text-muted-foreground/70">
+          <p className="text-xs text-muted-foreground">
             This publishes a NIP-56 report event to the network. Other clients and relay operators may use it to moderate content. Reports are also reviewed by the Relay Outpost team.
           </p>
 
@@ -188,10 +188,10 @@ export function ReportDialog({ open, onOpenChange, event }: ReportDialogProps) {
               >
                 <Icon className={`w-4 h-4 shrink-0 ${selectedReason === value ? "text-brand" : "text-muted-foreground/60"}`} />
                 <div className="min-w-0">
-                  <span className={`text-sm font-medium block ${selectedReason === value ? "text-foreground" : "text-foreground/80"}`}>
+                  <span className={`text-sm font-medium block ${selectedReason === value ? "text-foreground" : "text-foreground"}`}>
                     {label}
                   </span>
-                  <span className="text-[11px] text-muted-foreground/50">{description}</span>
+                  <span className="text-xs text-muted-foreground">{description}</span>
                 </div>
               </button>
             ))}

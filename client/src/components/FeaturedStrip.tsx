@@ -140,7 +140,7 @@ export function FeaturedStrip({ relayUrl, operatorPubkey }: { relayUrl: string; 
       >
         <Pin className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 rotate-45 shrink-0" />
         <span className="text-[12px] text-amber-700 dark:text-amber-300 font-medium">Featured</span>
-        <span className="text-[10px] text-muted-foreground/40 ml-auto">{collapsed ? "show" : "hide"}</span>
+        <span className="text-xs text-muted-foreground ml-auto">{collapsed ? "show" : "hide"}</span>
       </button>
 
       {!collapsed && (
@@ -148,7 +148,7 @@ export function FeaturedStrip({ relayUrl, operatorPubkey }: { relayUrl: string; 
           {announcement && (
             <div className="flex items-start gap-2 rounded-md bg-amber-500/[0.06] border border-amber-500/15 px-2.5 py-2" data-testid="featured-announcement">
               <Megaphone className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-              <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-wrap break-words">
+              <p className="text-xs text-foreground leading-relaxed whitespace-pre-wrap break-words">
                 <Linkify text={announcement} />
               </p>
             </div>
@@ -170,10 +170,10 @@ export function FeaturedStrip({ relayUrl, operatorPubkey }: { relayUrl: string; 
                 <Icon className="w-3.5 h-3.5 text-amber-600/70 dark:text-amber-400/70 mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[12px] font-medium text-amber-600/70 dark:text-amber-400/60">{kindLabel(it.kind)}</span>
-                    {authorName && <span className="text-[10px] text-muted-foreground/50 truncate">· {authorName}</span>}
+                    <span className="text-[12px] font-medium text-warning">{kindLabel(it.kind)}</span>
+                    {authorName && <span className="text-xs text-muted-foreground truncate">· {authorName}</span>}
                   </div>
-                  <p className="text-xs text-foreground/80 line-clamp-2 leading-snug break-words">{title || "Pinned item"}</p>
+                  <p className="text-xs text-foreground line-clamp-2 leading-snug break-words">{title || "Pinned item"}</p>
                 </div>
                 <ExternalLink className="w-3 h-3 text-muted-foreground/30 mt-0.5 shrink-0" />
               </button>

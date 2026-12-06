@@ -853,7 +853,7 @@ function ZapToastContent({ amountSats, isIncoming, message, profileName }: {
     <div className="flex-1 min-w-0">
       <div className="flex items-center gap-1.5 flex-wrap">
         {profileName && (
-          <span className="text-sm font-semibold text-foreground/90 truncate max-w-[140px]">{profileName}</span>
+          <span className="text-sm font-semibold text-foreground truncate max-w-[140px]">{profileName}</span>
         )}
         <span className={`text-sm font-semibold tabular-nums ${
           isIncoming ? "text-success dark:text-emerald-400" : "text-amber-500 dark:text-amber-400"
@@ -861,12 +861,12 @@ function ZapToastContent({ amountSats, isIncoming, message, profileName }: {
           {isIncoming ? "+" : "-"}{amountSats.toLocaleString()} sats
         </span>
       </div>
-      <p className="text-[11px] text-muted-foreground/60 mt-0.5">
+      <p className="text-xs text-muted-foreground mt-0.5">
         {isIncoming ? "Received zap" : "Sent zap"}
         {profileName && (isIncoming ? ` from ${profileName}` : ` to ${profileName}`)}
       </p>
       {message && (
-        <p className="text-[11px] text-muted-foreground/70 italic truncate mt-0.5">"{message}"</p>
+        <p className="text-xs text-muted-foreground italic truncate mt-0.5">"{message}"</p>
       )}
     </div>
   );
@@ -1108,7 +1108,7 @@ const HeaderBar = memo(function HeaderBar({ scrollHidden }: { scrollHidden: bool
       />
       <NotificationIcon className="w-5 h-5" />
       {bellLit && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground px-1" data-testid="header-notification-badge">
+        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground px-1" data-testid="header-notification-badge">
           {unreadCount > 99 ? "99+" : unreadCount}
         </span>
       )}

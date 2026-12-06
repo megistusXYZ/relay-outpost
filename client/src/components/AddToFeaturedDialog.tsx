@@ -128,7 +128,7 @@ export function AddToFeaturedDialog({
 
         {!relayUrl ? (
           <div className="space-y-1.5">
-            <p className="text-xs text-muted-foreground/70">Which of your relays should feature this?</p>
+            <p className="text-xs text-muted-foreground">Which of your relays should feature this?</p>
             {adminRelays.map((r) => (
               <button
                 key={r.url}
@@ -145,18 +145,18 @@ export function AddToFeaturedDialog({
         ) : lookup.status === "unreachable" ? (
           <div className="text-center py-4 space-y-2" data-testid="featured-unreachable">
             <p className="text-sm text-muted-foreground">Couldn't reach {relayLabel(relayUrl)}.</p>
-            <p className="text-xs text-muted-foreground/60">Its feeds can't be read or changed until it's back.</p>
+            <p className="text-xs text-muted-foreground">Its feeds can't be read or changed until it's back.</p>
             <Button size="sm" variant="outline" onClick={() => loadFeeds(relayUrl)}><RefreshCw className="w-3.5 h-3.5 mr-1" />Retry</Button>
           </div>
         ) : lookup.status === "not-operator" ? (
           <div className="text-center py-4 space-y-1.5" data-testid="featured-not-operator">
             <p className="text-sm text-muted-foreground">{relayLabel(relayUrl)} doesn't list you as its operator.</p>
-            <p className="text-xs text-muted-foreground/60">Only the people a relay names as its operator or moderators can shape its Featured page.</p>
+            <p className="text-xs text-muted-foreground">Only the people a relay names as its operator or moderators can shape its Featured page.</p>
           </div>
         ) : (
           <div className="space-y-1.5">
             {adminRelays.length > 1 && !presetRelayUrl && (
-              <button className="text-[11px] text-muted-foreground/60 hover:text-foreground" onClick={() => setRelayUrl(null)}>
+              <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setRelayUrl(null)}>
                 ← {relayLabel(relayUrl)}
               </button>
             )}
@@ -173,7 +173,7 @@ export function AddToFeaturedDialog({
                 >
                   <span className="min-w-0">
                     <span className="block text-sm truncate">{f.title}</span>
-                    <span className="block text-[10px] text-muted-foreground/60">{f.items.length} item{f.items.length !== 1 ? "s" : ""}</span>
+                    <span className="block text-xs text-muted-foreground">{f.items.length} item{f.items.length !== 1 ? "s" : ""}</span>
                   </span>
                   {busyTarget === coord ? (
                     <RelayOutpostInlineLoader className="w-4 h-4 shrink-0" />
