@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from "react";
 import type { ReactNode } from "react";
-import { fetchConnectionScores, fetchGrapeRankScore, fetchSelfGrapeRank, getSignalTier, clearGrapeRankCache, loadLsScores, saveLsScores, clearLsScores, triggerGrapeRankCalculation, type SignalTier, type UserConnection, authenticateWithBrainstorm, onBrainstormAuthEvent, getBrainstormAuthStatus, getConnectionFetchStatus, clearBrainstormAuth } from "@/lib/graperank";
+import { fetchConnectionScores, fetchGrapeRankScore, fetchSelfGrapeRank, getSignalTier, clearGrapeRankCache, loadLsScores, saveLsScores, clearLsScores, triggerGrapeRankCalculation, type SignalTier, type UserConnection, authenticateWithBrainstorm, onBrainstormAuthEvent, getBrainstormAuthStatus, getConnectionFetchStatus, clearBrainstormAuth, personalAnswerOf } from "@/lib/graperank";
 import { fetchBrainstormWotBatch, onBrainstormBatchEvent, getBrainstormBatchStatus, clearBrainstormBatchCooldown } from "@/lib/brainstorm-search";
-import { planBulkResults, decideScoreRequest, readinessAfterFetch } from "@/lib/wot-hydration";
+import { planBulkResults, decideScoreRequest, readinessAfterFetch, personalAnswerEffect, scoresWorthSaving } from "@/lib/wot-hydration";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { fetchContactLists, resetContactListCache } from "@/lib/nostr";
 import { recordScoreSnapshot } from "@/lib/wot-history";
@@ -219,6 +219,13 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
   // per pubkey so returning users are ready instantly (and offline); null for a
   // never-calculated observer — the new-user gap where trust UI must stay hidden.
   const [lastCalculated, setLastCalculated] = useState<string | null>(null);
+  // Read by the score queue, which outlives a render (lib/wot-hydration.ts,
+  // personalAnswerEffect).
+  const viewerReadyRef = useRef(false);
+  viewerReadyRef.current = wotEnabled && !!lastCalculated;
+  const personallyUnknownRef = useRef<Set<string>>(new Set());
+  /** Scores in the map that are still only the shared list's. */
+  const provisionalRef = useRef<Set<string>>(new Set());
   // True only if we actually observed the not-ready state this session — gates
   // the one-time "trust network is ready" toast so long-time users never see it.
   const sawNotReadyRef = useRef(false);
@@ -341,14 +348,35 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
     fetchGrapeRankScore(targetPk, observerPk)
       .then(result => {
         if (!mountedRef.current || gen !== lazyGenerationRef.current) return;
-        if (result && result.influence !== null) {
+        const answer = personalAnswerOf(targetPk, observerPk, result);
+        const effect = personalAnswerEffect({ ...answer, viewerReady: viewerReadyRef.current });
+        if (effect === "write" && answer.influence !== null) {
           // Per-observer truth: overwrites any provisional global value.
           lazyLookedUpRef.current.add(targetPk);
           negativeRetryAtRef.current.delete(targetPk);
           lazyFailCountRef.current.delete(targetPk);
-          lazyAccumulatorRef.current.set(targetPk, result.influence);
+          personallyUnknownRef.current.delete(targetPk);
+          provisionalRef.current.delete(targetPk);
+          lazyAccumulatorRef.current.set(targetPk, answer.influence);
           lsDirtyRef.current = true;
           if (lazyAccumulatorRef.current.size >= 5) flushAccumulator();
+        } else if (effect === "drop") {
+          // The viewer's own network doesn't know this account: a provisional
+          // shared score comes out of the map and is not written again. The
+          // question is asked afresh after the cooldown.
+          personallyUnknownRef.current.add(targetPk);
+          provisionalRef.current.delete(targetPk);
+          lazyLookedUpRef.current.add(targetPk);
+          negativeRetryAtRef.current.set(targetPk, Date.now());
+          lazyFailCountRef.current.delete(targetPk);
+          lazyAccumulatorRef.current.delete(targetPk);
+          lsDirtyRef.current = true;
+          setScores(prev => {
+            if (!prev || !prev.has(targetPk)) return prev;
+            const next = new Map(prev);
+            next.delete(targetPk);
+            return next;
+          });
         } else {
           handleIndividualMiss(targetPk);
         }
@@ -429,10 +457,11 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
       .then(results => {
         if (!mountedRef.current || gen !== lazyGenerationRef.current) return;
         const room = LAZY_MAX_PENDING - lazyQueueRef.current.size;
-        const plan = planBulkResults(batch, results, lazyLookedUpRef.current, room);
+        const plan = planBulkResults(batch, results, lazyLookedUpRef.current, room, personallyUnknownRef.current);
         if (plan.writes.size > 0) {
           for (const [pk, influence] of plan.writes) {
             lazyAccumulatorRef.current.set(pk, influence);
+            provisionalRef.current.add(pk);
           }
           lsDirtyRef.current = true;
           flushAccumulator();
@@ -707,14 +736,14 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
     const currentPubkey = pubkey;
     lsSaveTimerRef.current = setInterval(() => {
       if (lsDirtyRef.current && scores && scores.size > 0) {
-        saveLsScores(currentPubkey, scores);
+        saveLsScores(currentPubkey, scoresWorthSaving(scores, provisionalRef.current));
         lsDirtyRef.current = false;
       }
     }, LS_SAVE_INTERVAL);
     return () => {
       if (lsSaveTimerRef.current) clearInterval(lsSaveTimerRef.current);
       if (lsDirtyRef.current && scores && scores.size > 0) {
-        saveLsScores(currentPubkey, scores);
+        saveLsScores(currentPubkey, scoresWorthSaving(scores, provisionalRef.current));
       }
     };
   }, [pubkey, scores]);

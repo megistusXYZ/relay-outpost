@@ -42,12 +42,15 @@ export interface BulkPlan {
  *                  never written or re-queued (per-observer wins)
  * @param room      remaining capacity of the refinement queue; overflow is
  *                  dropped (misses are kept preferentially)
+ * @param personallyUnknown pubkeys the viewer's own network answered "don't
+ *                  know" for: never given a shared score, still re-asked
  */
 export function planBulkResults(
   requested: readonly string[],
   results: ReadonlyMap<string, number>,
   resolved: ReadonlySet<string>,
   room: number = Infinity,
+  personallyUnknown: ReadonlySet<string> = new Set(),
 ): BulkPlan {
   const writes = new Map<string, number>();
   const missPks: string[] = [];
@@ -59,7 +62,11 @@ export function planBulkResults(
     seen.add(pk);
     if (resolved.has(pk)) continue;
     const v = results.get(pk);
-    if (v !== undefined && v >= 0) {
+    if (personallyUnknown.has(pk)) {
+      // The viewer's own network said it doesn't know this account: the
+      // shared score is not shown again; only their own answer can change it.
+      missPks.push(pk);
+    } else if (v !== undefined && v >= 0) {
       writes.set(pk, v);
       hitPks.push(pk);
     } else {
@@ -135,4 +142,30 @@ export function readinessAfterFetch(
   if (result === null) return { lastCalculated: saved, persist: "keep" };
   if (result.lastCalculated) return { lastCalculated: result.lastCalculated, persist: "save" };
   return { lastCalculated: null, persist: "clear" };
+}
+
+/**
+ * What the viewer's own answer about one account does to the shared map.
+ * The shared list stands in for the viewer's network; it is not a second
+ * opinion over it. "write": their own score replaces anything provisional.
+ * "drop": their network answered that it doesn't know the account, so a
+ * provisional shared score is removed and the account reads as unknown.
+ * "keep": nothing was learned (could not ask, or the viewer has no
+ * calculation of their own yet, when nobody at all is known).
+ */
+export function personalAnswerEffect(a: { asked: boolean; influence: number | null; viewerReady: boolean }): "write" | "drop" | "keep" {
+  if (!a.asked) return "keep";
+  if (a.influence !== null && a.influence !== undefined) return "write";
+  return a.viewerReady ? "drop" : "keep";
+}
+
+/**
+ * The scores worth keeping between sessions: the viewer's own answers only.
+ * A provisional shared-list score is asked for again next session, so it is
+ * always checked against the viewer's own network before it can settle.
+ */
+export function scoresWorthSaving(scores: ReadonlyMap<string, number>, provisional: ReadonlySet<string>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [pk, v] of scores) if (!provisional.has(pk)) out.set(pk, v);
+  return out;
 }
