@@ -448,7 +448,7 @@ function UpcomingScheduleList({ streams, onSelect }: { streams: LiveEventData[];
           label={group.label}
           count={group.items.length}
           icon={<Calendar className="w-3.5 h-3.5 text-amber-500/50" />}
-          labelColor="text-amber-600/60 dark:text-amber-400/50"
+          labelColor="text-warning"
           defaultOpen={group.label === "Today" || group.label === "Tomorrow" || i === 0}
         >
           {group.items.map(stream => (
@@ -1800,9 +1800,9 @@ function ParticipantBadge({ pubkey, role }: { pubkey: string; role: string }) {
     setShowZapDialog(true);
   }, []);
 
-  const roleColor = role === "Host" ? "text-amber-600 dark:text-amber-400/80 border-amber-400/20 dark:border-amber-500/20" :
+  const roleColor = role === "Host" ? "text-warning border-amber-400/20 dark:border-amber-500/20" :
     role === "Speaker" ? "text-primary border-primary/20 dark:border-brand/20" :
-    "text-muted-foreground dark:text-white/40 border-border dark:border-white/10";
+    "text-muted-foreground border-border dark:border-white/10";
 
   return (
     <HoverCard openDelay={300} closeDelay={150}>

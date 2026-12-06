@@ -1915,7 +1915,7 @@ function QuickFollowButton({ targetPubkey, isFollowed }: { targetPubkey: string;
   return (
     <span
       onClick={handleClick}
-      className={`text-[10px] transition-colors cursor-pointer select-none ${
+      className={`text-xs transition-colors cursor-pointer select-none ${
         localFollowed
           ? "text-brand"
           : "text-brand"

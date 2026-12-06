@@ -3067,7 +3067,7 @@ export default function Home() {
           <div className="mb-3">
             {topWindowLoading ? (
               <p className="text-[13px] text-muted-foreground flex items-center gap-1.5" data-testid="text-top-window-loading">
-                <RelayOutpostInlineLoader className="text-foreground/50" />
+                <RelayOutpostInlineLoader className="text-foreground" />
                 Loading posts from the last {topTimeWindow}...
               </p>
             ) : (
@@ -3099,7 +3099,7 @@ export default function Home() {
         {feedMode === "deep_scan" && trendingLoading && trendingPosts.length > 0 && (
           <div className="mb-3">
             <p className="text-[13px] text-muted-foreground flex items-center gap-1.5" data-testid="text-trending-loading">
-              <RelayOutpostInlineLoader className="text-foreground/50" />
+              <RelayOutpostInlineLoader className="text-foreground" />
               Loading {currentSelectorLabel}...
             </p>
           </div>
@@ -3547,7 +3547,7 @@ export default function Home() {
                       {feedToShare.hashtags.map(t => <Badge key={t} variant="secondary" className="text-xs bg-foreground/[0.06] text-foreground border-border/60">#{t}</Badge>)}
                       {feedToShare.includeKeywords.map(k => <Badge key={k} variant="outline" className="text-xs border-emerald-500/20 text-success dark:text-emerald-400">{k}</Badge>)}
                       {feedToShare.excludeKeywords.map(k => <Badge key={k} variant="outline" className="text-xs border-red-500/20 text-danger dark:text-red-400 line-through">{k}</Badge>)}
-                      {feedToShare.authorPubkeys.length > 0 && <Badge variant="outline" className="text-[11px] border-blue-500/20 text-blue-700 dark:text-blue-400"><Users className="w-3 h-3 mr-1" />{feedToShare.authorPubkeys.length} {feedToShare.authorPubkeys.length === 1 ? "person" : "people"}</Badge>}
+                      {feedToShare.authorPubkeys.length > 0 && <Badge variant="outline" className="text-xs border-blue-500/20 text-blue-700 dark:text-blue-400"><Users className="w-3 h-3 mr-1" />{feedToShare.authorPubkeys.length} {feedToShare.authorPubkeys.length === 1 ? "person" : "people"}</Badge>}
                       {feedToShare.contentType !== "all" && <Badge variant="outline" className="text-xs border-border/60 text-foreground">{feedToShare.contentType === "text_only" ? "Text" : feedToShare.contentType === "media" ? "Media" : "Links"}</Badge>}
                     </div>
                   </div>
@@ -3602,7 +3602,7 @@ export default function Home() {
                     {feedToShare.hashtags.map(t => <Badge key={t} variant="secondary" className="text-xs bg-foreground/[0.06] text-foreground border-border/60">#{t}</Badge>)}
                     {feedToShare.includeKeywords.map(k => <Badge key={k} variant="outline" className="text-xs border-emerald-500/20 text-success dark:text-emerald-400">{k}</Badge>)}
                     {feedToShare.excludeKeywords.map(k => <Badge key={k} variant="outline" className="text-xs border-red-500/20 text-danger dark:text-red-400 line-through">{k}</Badge>)}
-                    {feedToShare.authorPubkeys.length > 0 && <Badge variant="outline" className="text-[11px] border-blue-500/20 text-blue-700 dark:text-blue-400"><Users className="w-3 h-3 mr-1" />{feedToShare.authorPubkeys.length} {feedToShare.authorPubkeys.length === 1 ? "person" : "people"}</Badge>}
+                    {feedToShare.authorPubkeys.length > 0 && <Badge variant="outline" className="text-xs border-blue-500/20 text-blue-700 dark:text-blue-400"><Users className="w-3 h-3 mr-1" />{feedToShare.authorPubkeys.length} {feedToShare.authorPubkeys.length === 1 ? "person" : "people"}</Badge>}
                     {feedToShare.contentType !== "all" && <Badge variant="outline" className="text-xs border-border/60 text-foreground">{feedToShare.contentType === "text_only" ? "Text" : feedToShare.contentType === "media" ? "Media" : "Links"}</Badge>}
                   </div>
                 </div>

@@ -390,7 +390,7 @@ function NotificationBanner({ ntype, byPubkey, sats, emoji }: { ntype: string; b
         return {
           icon: <Zap className="w-4 h-4 fill-current" />,
           label: sats ? `zapped ${Number(sats).toLocaleString()} sats` : "zapped this post",
-          color: "text-amber-600 dark:text-amber-400",
+          color: "text-warning",
           bgColor: "bg-amber-500/10 dark:bg-amber-500/8",
           borderColor: "border-amber-500/25 dark:border-amber-500/15",
         };
@@ -406,7 +406,7 @@ function NotificationBanner({ ntype, byPubkey, sats, emoji }: { ntype: string; b
   }, [ntype, sats, emoji]);
 
   const nameEl = profileLink
-    ? <Link href={profileLink} className="font-medium text-foreground/90 no-underline hover:underline">{displayName}</Link>
+    ? <Link href={profileLink} className="font-medium text-foreground no-underline hover:underline">{displayName}</Link>
     : <span className="font-medium text-foreground">{displayName}</span>;
 
   return (

@@ -210,7 +210,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
 
         <div className="space-y-4 mt-1 min-w-0 w-full">
           <div className="rounded-xl bg-brand/[0.04]/[0.06] border border-brand/15 dark:border-brand/20 p-3 sm:p-4 shadow-sm shadow-brand/5 dark:shadow-brand/10 transition-all duration-300">
-            <p className="text-[13px] text-brand/60 mb-2.5 font-medium">Video file</p>
+            <p className="text-[13px] text-brand mb-2.5 font-medium">Video file</p>
             {videoUrl ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -219,7 +219,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium truncate" data-testid="text-video-filename">{videoFileName || "Video uploaded"}</p>
-                    <p className="text-[10px] text-muted-foreground/50 break-all line-clamp-1 mt-0.5">{videoUrl}</p>
+                    <p className="text-xs text-muted-foreground break-all line-clamp-1 mt-0.5">{videoUrl}</p>
                   </div>
                 </div>
                 <Button
@@ -233,14 +233,14 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
                 </Button>
                 {detectedOrientation && (
                   <div className="flex items-center gap-2 mt-2 p-2 rounded-lg bg-black/[0.03] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
-                    <span className="text-[13px] text-muted-foreground/60 shrink-0 font-medium">Format</span>
+                    <span className="text-[13px] text-muted-foreground shrink-0 font-medium">Format</span>
                     <div className="flex items-center gap-1.5 flex-1">
                       <button
                         type="button"
-                        className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all ${
+                        className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-all ${
                           detectedOrientation === "portrait"
                             ? "bg-brand/15 dark:bg-brand/20 text-brand border border-brand/30 dark:border-brand/25 shadow-sm"
-                            : "text-muted-foreground/60 hover:text-muted-foreground hover:bg-muted/20"
+                            : "text-muted-foreground hover:text-muted-foreground hover:bg-muted/20"
                         }`}
                         onClick={() => setDetectedOrientation("portrait")}
                         data-testid="button-orientation-portrait"
@@ -251,10 +251,10 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
                       </button>
                       <button
                         type="button"
-                        className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all ${
+                        className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-all ${
                           detectedOrientation === "landscape"
                             ? "bg-brand/15 dark:bg-brand/20 text-brand border border-brand/30 dark:border-brand/25 shadow-sm"
-                            : "text-muted-foreground/60 hover:text-muted-foreground hover:bg-muted/20"
+                            : "text-muted-foreground hover:text-muted-foreground hover:bg-muted/20"
                         }`}
                         onClick={() => setDetectedOrientation("landscape")}
                         data-testid="button-orientation-landscape"
@@ -265,7 +265,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
                       </button>
                     </div>
                     {videoDimensions && videoDimensions.width > 0 && (
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 text-muted-foreground/50 border-border/30 shrink-0">
+                      <Badge variant="outline" className="text-xs px-1.5 py-0 text-muted-foreground border-border/30 shrink-0">
                         {videoDimensions.width}×{videoDimensions.height}
                       </Badge>
                     )}
@@ -286,14 +286,14 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
                 </Button>
                 <div className="flex items-start gap-1.5">
                   <AlertTriangle className="w-3 h-3 text-amber-500/70 shrink-0 mt-0.5" />
-                  <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     Phone videos (MP4, MOV) have their location and device data removed before upload. Other formats can't be cleaned here, so remove it beforehand.
                   </p>
                 </div>
               </div>
             )}
             {videoUploading && videoUploadStatus && (
-              <span className="text-[10px] text-brand/60 flex items-center gap-1 mt-2">
+              <span className="text-xs text-brand flex items-center gap-1 mt-2">
                 <RelayOutpostInlineLoader className="w-2.5 h-2.5" />
                 {videoUploadStatus}
               </span>
@@ -304,7 +304,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
           <input ref={thumbInputRef} type="file" accept="image/*" className="hidden" onChange={handleThumbUpload} data-testid="input-upload-video-thumb" />
 
           <div className="rounded-xl border border-border/30 dark:border-primary/10 bg-card/30 dark:bg-card/15 p-3 sm:p-4 shadow-sm shadow-primary/5 dark:shadow-primary/10 transition-all duration-300">
-            <label className="text-[13px] text-muted-foreground/70 mb-1.5 block font-medium">Caption</label>
+            <label className="text-[13px] text-muted-foreground mb-1.5 block font-medium">Caption</label>
             <Textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
@@ -318,7 +318,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
           </div>
 
           <div className="rounded-xl border border-border/30 dark:border-primary/10 bg-card/30 dark:bg-card/15 p-3 shadow-sm shadow-primary/5 dark:shadow-primary/10 transition-all duration-300">
-            <label className="text-[13px] text-muted-foreground/70 mb-1.5 block font-medium">Thumbnail</label>
+            <label className="text-[13px] text-muted-foreground mb-1.5 block font-medium">Thumbnail</label>
             {thumbUrl ? (
               <div className="flex items-center gap-2.5">
                 <img src={thumbUrl} alt="Thumbnail" className="w-16 h-10 rounded-lg object-cover ring-1 ring-border/20 dark:ring-primary/10 shadow-sm" data-testid="img-thumb-preview" />
@@ -346,7 +346,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
               </Button>
             )}
             {thumbUploading && thumbUploadStatus && (
-              <span className="text-[10px] text-brand/60 flex items-center gap-1 mt-1.5">
+              <span className="text-xs text-brand flex items-center gap-1 mt-1.5">
                 <RelayOutpostInlineLoader className="w-2.5 h-2.5" />
                 {thumbUploadStatus}
               </span>
@@ -367,7 +367,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
             {isPublishing ? "Publishing..." : "Publish Video"}
           </Button>
 
-          <p className="text-[10px] text-muted-foreground/40 text-center">
+          <p className="text-xs text-muted-foreground text-center">
             Your video will be published as a post. Videos up to 100 MB.
           </p>
         </div>

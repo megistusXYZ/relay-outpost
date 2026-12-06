@@ -493,28 +493,28 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
                 <PostBadgeIcons pubkey={event.pubkey} />
                 {authorNip05 && (
                   <>
-                    <span className="text-muted-foreground/30 select-none hidden sm:inline shrink-0">|</span>
+                    <span className="text-muted-foreground select-none hidden sm:inline shrink-0">|</span>
                     <Nip05VerifiedCheck nip05={authorNip05} pubkey={event.pubkey} className="w-3 h-3 sm:w-3.5 sm:h-3.5 hidden sm:inline-block" />
                   </>
                 )}
               </div>
-              <span className="text-[11px] text-brand/50 dark:text-muted-foreground/70 block sm:hidden mt-0.5">
+              <span className="text-xs text-muted-foreground block sm:hidden mt-0.5">
                 {timeAgo}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {hasVoted ? (
-                <Badge variant="secondary" data-no-navigate className="text-[10px] px-2 py-0.5 bg-green-500/15 text-success dark:text-green-500 border-green-500/30 gap-1 font-semibold">
+                <Badge variant="secondary" data-no-navigate className="text-xs px-2 py-0.5 bg-green-500/15 text-success dark:text-green-500 border-green-500/30 gap-1 font-semibold">
                   <CheckCircle2 className="w-3 h-3" />
                   Voted
                 </Badge>
               ) : (
-                <Badge variant="secondary" data-no-navigate className="text-[10px] px-2 py-0.5 bg-brand/15 text-brand border-brand/30 gap-1 font-semibold">
+                <Badge variant="secondary" data-no-navigate className="text-xs px-2 py-0.5 bg-transparent text-foreground border-border gap-1 font-semibold">
                   <BarChart3 className={`w-3 h-3 ${expired ? "" : "animate-pulse motion-reduce:animate-none"}`} />
                   {expired ? "Closed" : "Poll"}
                 </Badge>
               )}
-              <span className="text-xs sm:text-[11px] text-brand/60 dark:text-muted-foreground/80 whitespace-nowrap hidden sm:inline">
+              <span className="text-xs text-muted-foreground whitespace-nowrap hidden sm:inline">
                 {timeAgo}
               </span>
             </div>
@@ -572,7 +572,7 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
                             {isMyVote && (
                               <CheckCircle2 className="w-3.5 h-3.5 text-brand shrink-0" />
                             )}
-                            <span className={`text-sm sm:text-xs ${isMyVote ? "font-semibold text-brand" : "text-foreground/80"}`}>
+                            <span className={`text-sm sm:text-xs ${isMyVote ? "font-semibold text-brand" : "text-foreground"}`}>
                               {opt.label}
                             </span>
                           </div>
@@ -585,7 +585,7 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
                                 <span className={`text-xs font-mono ${isMyVote || isWinning ? "text-brand font-bold" : "text-muted-foreground"}`}>
                                   {percentage}%
                                 </span>
-                                <span className="text-[10px] text-muted-foreground/60">
+                                <span className="text-xs text-muted-foreground">
                                   ({count})
                                 </span>
                               </>
@@ -600,12 +600,12 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
 
               <div className="flex items-center justify-between mt-3 pt-2 border-t border-border/20">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Users className="w-3 h-3" />
                     <span>{totalVotes} vote{totalVotes !== 1 ? "s" : ""}</span>
                   </div>
                   {trustedVoteCount !== null && trustedVoteCount > 0 && (
-                    <div className="flex items-center gap-1 text-[11px] text-success dark:text-green-500/60" title="Votes from accounts in your trust network">
+                    <div className="flex items-center gap-1 text-xs text-success dark:text-green-500" title="Votes from accounts in your trust network">
                       <ShieldCheck className="w-3 h-3" />
                       <span>{trustedVoteCount} trusted</span>
                     </div>
@@ -615,12 +615,12 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
                   {expiresLabel && (
                     <div
                       title={expiresTitle || undefined}
-                      className={`flex items-center gap-1 text-[11px] tabular-nums whitespace-nowrap ${
+                      className={`flex items-center gap-1 text-xs tabular-nums whitespace-nowrap ${
                         expired
-                          ? "text-danger dark:text-red-400/70"
+                          ? "text-danger dark:text-red-400"
                           : isUrgent
-                          ? "text-danger dark:text-red-400/90 font-semibold"
-                          : "text-amber-500/70"
+                          ? "text-danger dark:text-red-400 font-semibold"
+                          : "text-amber-500"
                       }`}
                     >
                       {expired ? (
@@ -646,12 +646,12 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
           <div className="border-t border-border/15">
             <button
               onClick={(e) => { e.stopPropagation(); toggleComments(); }}
-              className="flex items-center gap-1.5 px-5 py-2 text-[11px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors w-full"
+              className="flex items-center gap-1.5 px-5 py-2 text-xs text-muted-foreground hover:text-muted-foreground/80 transition-colors w-full"
             >
               <MessageSquare className="w-3 h-3" />
               <span>Comments</span>
               {hasVoted && replies.length > 0 && (
-                <span className="text-[10px] text-brand/60">({replies.length})</span>
+                <span className="text-xs text-brand">({replies.length})</span>
               )}
               {showComments ? <ChevronUp className="w-3 h-3 ml-auto" /> : <ChevronDown className="w-3 h-3 ml-auto" />}
             </button>
@@ -670,7 +670,7 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
                     {replies.length > 10 && (
                       <button
                         onClick={(e) => { e.stopPropagation(); navigate(threadUrl); }}
-                        className="w-full px-5 py-2 text-[10px] text-brand/70 hover:text-brand-strong text-center transition-colors"
+                        className="w-full px-5 py-2 text-xs text-brand hover:text-brand-strong text-center transition-colors"
                         data-testid={`button-poll-view-thread-${event.id}`}
                       >
                         View all {replies.length} comments in thread
@@ -678,7 +678,7 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
                     )}
                   </div>
                 ) : (
-                  <div className="px-5 py-3 text-[11px] text-muted-foreground/40 text-center">
+                  <div className="px-5 py-3 text-xs text-muted-foreground text-center">
                     No comments yet
                   </div>
                 )}
@@ -717,12 +717,12 @@ function PollComment({ event }: { event: Event }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <Link href={profileUrl}>
-            <span className="text-xs font-semibold text-foreground/80 truncate cursor-pointer hover:underline">{name}</span>
+            <span className="text-xs font-semibold text-foreground truncate cursor-pointer hover:underline">{name}</span>
           </Link>
           <TrustTierDot pubkey={event.pubkey} />
-          <span className="text-[10px] text-muted-foreground/40">{timeAgo}</span>
+          <span className="text-xs text-muted-foreground">{timeAgo}</span>
         </div>
-        <p className="text-xs text-foreground/70 leading-relaxed mt-0.5 break-words whitespace-pre-wrap">
+        <p className="text-xs text-foreground leading-relaxed mt-0.5 break-words whitespace-pre-wrap">
           {event.content.length > 280 ? event.content.slice(0, 280) + "..." : event.content}
         </p>
       </div>
