@@ -1793,7 +1793,7 @@ function MetricCard({ label, value, icon: Icon, iconColor, suffix = "sats", valu
           <div className="space-y-1 min-w-0">
             <span className="text-[13px] text-muted-foreground block font-medium">{label}</span>
             <div className="flex items-baseline gap-1 flex-wrap">
-              <span className={`text-base sm:text-lg font-bold tabular-nums transition-all duration-200 ${valueColor || "text-foreground dark:text-white/85"} ${blurred ? "blur-[6px] select-none" : ""}`} data-testid={`text-metric-${label.toLowerCase().replace(/\s+/g, "-")}`}>
+              <span className={`text-base sm:text-lg font-bold tabular-nums transition-all duration-200 ${valueColor || "text-foreground dark:text-white"} ${blurred ? "blur-[6px] select-none" : ""}`} data-testid={`text-metric-${label.toLowerCase().replace(/\s+/g, "-")}`}>
                 {value}
               </span>
               <span className={`text-[12px] text-muted-foreground transition-all duration-200 ${blurred ? "blur-[6px] select-none" : ""}`}>{suffix}</span>
@@ -2038,7 +2038,7 @@ function ZapPresetsEditor() {
             <p className={`text-[12px] font-medium mt-0.5 leading-tight truncate ${
               defaultAmount === preset.amount ? "text-background" : "text-foreground"
             }`}>{preset.label}</p>
-            <p className={`text-[11px] mt-0.5 leading-tight tabular-nums ${
+            <p className={`text-xs mt-0.5 leading-tight tabular-nums ${
               defaultAmount === preset.amount ? "text-background/70" : "text-muted-foreground"
             }`}>{formatAmount(preset.amount)} sats</p>
             {defaultAmount === preset.amount && (

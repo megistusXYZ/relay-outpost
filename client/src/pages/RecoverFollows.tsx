@@ -142,11 +142,11 @@ function RecoverFollowsCard() {
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="rounded-lg border border-border/40 bg-muted/10 p-4">
               <div className="text-2xl font-semibold">{newestCount}</div>
-              <div className="text-[12px] text-muted-foreground/70 mt-1 font-medium">Current (newest)</div>
+              <div className="text-[12px] text-muted-foreground mt-1 font-medium">Current (newest)</div>
             </div>
             <div className="rounded-lg border border-brand/30 bg-brand/[0.06] p-4">
               <div className="text-2xl font-semibold text-brand">{bestCount}</div>
-              <div className="text-[12px] text-muted-foreground/70 mt-1 font-medium">Best found{best ? ` · ${new Date(best.created_at * 1000).toLocaleDateString()}` : ""}</div>
+              <div className="text-[12px] text-muted-foreground mt-1 font-medium">Best found{best ? ` · ${new Date(best.created_at * 1000).toLocaleDateString()}` : ""}</div>
             </div>
           </div>
 
@@ -170,7 +170,7 @@ function RecoverFollowsCard() {
             </p>
           )}
 
-          <button onClick={scan} disabled={restoring} className="w-full text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors">Re-scan relays</button>
+          <button onClick={scan} disabled={restoring} className="w-full text-xs text-muted-foreground hover:text-muted-foreground transition-colors">Re-scan relays</button>
         </>
       )}
 
@@ -200,7 +200,7 @@ function verdictChipClasses(verdict: FlagVerdict): string {
   switch (verdict.level) {
     case "strong": return "bg-red-500/10 text-danger dark:text-red-300 border border-red-400/30";
     case "worth-a-look": return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-400/30";
-    case "weak": return "bg-muted/40 text-muted-foreground/80 border border-border/40";
+    case "weak": return "bg-muted/40 text-muted-foreground border border-border/40";
   }
 }
 
@@ -231,7 +231,7 @@ function HealthRow({
         </Avatar>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-sm font-medium text-foreground/90 truncate">{name}</span>
+            <span className="text-sm font-medium text-foreground truncate">{name}</span>
             {verdict && verdict.standingTier !== "none" && (
               <TrustTierGlyph
                 tier={verdict.standingTier}
@@ -240,15 +240,15 @@ function HealthRow({
               />
             )}
             {isNew && (
-              <span className="shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-brand/15 text-brand">New</span>
+              <span className="shrink-0 text-xs font-semibold px-1.5 py-0.5 rounded-full bg-brand/15 text-brand">New</span>
             )}
           </div>
           {verdict ? (
-            <span className={`inline-block mt-0.5 text-[11px] leading-snug px-1.5 py-0.5 rounded-md ${verdictChipClasses(verdict)}`}>
+            <span className={`inline-block mt-0.5 text-xs leading-snug px-1.5 py-0.5 rounded-md ${verdictChipClasses(verdict)}`}>
               {verdict.summary}
             </span>
           ) : (
-            <p className="text-xs text-muted-foreground/70 truncate">{subtitle}</p>
+            <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
           )}
         </div>
       </Link>
@@ -260,31 +260,31 @@ function HealthRow({
           onClick={onKeep}
           title="Keep — dismiss from this list"
           aria-label={`Keep ${name}`}
-          className="flex flex-col items-center justify-center gap-0.5 min-h-11 min-w-11 px-1.5 py-1 rounded-lg text-muted-foreground/70 hover:text-emerald-600 hover:bg-emerald-500/10 transition-colors"
+          className="flex flex-col items-center justify-center gap-0.5 min-h-11 min-w-11 px-1.5 py-1 rounded-lg text-muted-foreground hover:text-emerald-600 hover:bg-emerald-500/10 transition-colors"
           data-testid={`button-keep-${pubkey.slice(0, 8)}`}
         >
           <Check className="h-4 w-4" />
-          <span className="text-[10px] leading-none font-medium">Keep</span>
+          <span className="text-xs leading-none font-medium">Keep</span>
         </button>
         <button
           onClick={onMute}
           title="Mute"
           aria-label={`Mute ${name}`}
-          className="flex flex-col items-center justify-center gap-0.5 min-h-11 min-w-11 px-1.5 py-1 rounded-lg text-muted-foreground/70 hover:text-amber-600 hover:bg-amber-500/10 transition-colors"
+          className="flex flex-col items-center justify-center gap-0.5 min-h-11 min-w-11 px-1.5 py-1 rounded-lg text-muted-foreground hover:text-amber-600 hover:bg-amber-500/10 transition-colors"
           data-testid={`button-mute-${pubkey.slice(0, 8)}`}
         >
           <VolumeX className="h-4 w-4" />
-          <span className="text-[10px] leading-none font-medium">Mute</span>
+          <span className="text-xs leading-none font-medium">Mute</span>
         </button>
         <button
           onClick={onUnfollow}
           title="Unfollow"
           aria-label={`Unfollow ${name}`}
-          className="flex flex-col items-center justify-center gap-0.5 min-h-11 min-w-11 px-1.5 py-1 rounded-lg text-muted-foreground/70 hover:text-red-600 hover:bg-red-500/10 transition-colors"
+          className="flex flex-col items-center justify-center gap-0.5 min-h-11 min-w-11 px-1.5 py-1 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors"
           data-testid={`button-unfollow-${pubkey.slice(0, 8)}`}
         >
           <UserMinus className="h-4 w-4" />
-          <span className="text-[10px] leading-none font-medium">Unfollow</span>
+          <span className="text-xs leading-none font-medium">Unfollow</span>
         </button>
       </div>
     </div>
@@ -295,7 +295,7 @@ function HealthRow({
 // genuine all-clear, so an empty section never reads as a false reassurance.
 function ScanningNote({ progress }: { progress?: { done: number; total: number } | null }) {
   return (
-    <p className="text-sm text-muted-foreground/60 py-1" data-testid="text-scanning">
+    <p className="text-sm text-muted-foreground py-1" data-testid="text-scanning">
       Still checking your follows… come back in a moment.
       {progress && progress.total > 0 ? ` (${progress.done}/${progress.total})` : ""}
     </p>
@@ -541,7 +541,7 @@ export default function FollowListHealth() {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-foreground">Flagged by your network</h2>
-            <p className="text-xs text-muted-foreground/70">Follows flagged by {FLAG_THRESHOLD}+ people you trust.</p>
+            <p className="text-xs text-muted-foreground">Follows flagged by {FLAG_THRESHOLD}+ people you trust.</p>
           </div>
         </div>
 
@@ -581,10 +581,10 @@ export default function FollowListHealth() {
                     <ShieldCheck className="h-3.5 w-3.5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground/90">
+                    <span className="block text-sm font-medium text-foreground">
                       {trustedFlagged.length} account{trustedFlagged.length === 1 ? "" : "s"} you trust {trustedFlagged.length === 1 ? "was" : "were"} also flagged
                     </span>
-                    <span className="block text-xs text-muted-foreground/70">You trust these — tap to review</span>
+                    <span className="block text-xs text-muted-foreground">You trust these — tap to review</span>
                   </span>
                   <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform group-data-[state=open]:rotate-180" />
                 </CollapsibleTrigger>
@@ -609,7 +609,7 @@ export default function FollowListHealth() {
         ) : (flagReporterCounts === null || wotLoading) ? (
           <ScanningNote />
         ) : (
-          <p className="text-sm text-muted-foreground/70 py-1">No one you follow has been flagged by your network. All clear.</p>
+          <p className="text-sm text-muted-foreground py-1">No one you follow has been flagged by your network. All clear.</p>
         )}
       </Card>
 
@@ -621,7 +621,7 @@ export default function FollowListHealth() {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-foreground">Gone quiet</h2>
-            <p className="text-xs text-muted-foreground/70">Follows who haven’t posted in over 90 days.</p>
+            <p className="text-xs text-muted-foreground">Follows who haven’t posted in over 90 days.</p>
           </div>
         </div>
 
@@ -639,7 +639,7 @@ export default function FollowListHealth() {
             ))}
           </div>
         ) : (activityScanned || followList.length === 0) ? (
-          <p className="text-sm text-muted-foreground/70 py-1">Everyone you follow has posted recently. Nice and active.</p>
+          <p className="text-sm text-muted-foreground py-1">Everyone you follow has posted recently. Nice and active.</p>
         ) : (
           <ScanningNote progress={activityProgress} />
         )}

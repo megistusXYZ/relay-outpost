@@ -205,7 +205,7 @@ export function IdentityPresence({
 
       {topTopics.length > 0 && (
         <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-[13px]" data-testid="identity-presence-topics">
-          <span className="text-muted-foreground/70">Often posts about</span>
+          <span className="text-muted-foreground">Often posts about</span>
           {topTopics.map((t) => (
             <a
               key={t}

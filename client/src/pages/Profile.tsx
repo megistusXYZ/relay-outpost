@@ -227,10 +227,10 @@ function InlineProfileMention({ bech32 }: { bech32: string }) {
         />
       ) : (
         <span className="w-3.5 h-3.5 rounded-full bg-foreground/[0.1] shrink-0 flex items-center justify-center">
-          <span className="text-[8px] text-foreground/80 font-semibold">{displayName[0]?.toUpperCase()}</span>
+          <span className="text-[8px] text-foreground font-semibold">{displayName[0]?.toUpperCase()}</span>
         </span>
       )}
-      <span className="text-xs font-medium text-brand truncate leading-tight group-hover:text-brand/80 dark:group-hover:text-brand transition-colors">
+      <span className="text-xs font-medium text-brand truncate leading-tight group-hover:text-brand dark:group-hover:text-brand transition-colors">
         {displayName}
       </span>
     </span>
@@ -1865,7 +1865,7 @@ export default function Profile() {
             <Pencil className="w-4 h-4 text-muted-foreground" /> Rename for you
           </DropdownMenuItem>
           {wotEnabled && !!grapeRankTier && grapeRankTier !== "none" && (
-            <div className="px-2 py-1.5 text-[12px] font-medium text-brand/80 capitalize" data-testid="menu-item-trust-tier">
+            <div className="px-2 py-1.5 text-[12px] font-medium text-brand capitalize" data-testid="menu-item-trust-tier">
               {grapeRankTier} in your network
             </div>
           )}
@@ -2439,7 +2439,7 @@ export default function Profile() {
     const openNetwork = () => { setShowNetworkDialog(true); loadFollowing(); };
     const identityVouches = vouchCount > 0 ? (
       <button onClick={() => { setNetworkView("trust"); setShowNetworkDialog(true); }} className="w-full text-left" data-testid="identity-vouch-card">
-        <p className="text-sm text-foreground/90 leading-snug">
+        <p className="text-sm text-foreground leading-snug">
           <span className="font-bold">{vouchCount}</span> {vouchCount === 1 ? "person has" : "people have"} vouched for {displayName}.
         </p>
         <span className="text-[13px] font-medium text-brand mt-1 inline-block">See who vouched →</span>
@@ -2790,13 +2790,13 @@ export default function Profile() {
                   </>
                 )}
               </div>
-              <span className="text-[12px] leading-none text-white/70 mt-1" data-testid="text-hud-disclaimer">Based on available relay data</span>
+              <span className="text-[12px] leading-none text-white mt-1" data-testid="text-hud-disclaimer">Based on available relay data</span>
               {grapeRankScore && grapeRankTier !== "none" && (
                 <>
                   <div className="banner-hud-rule mt-1.5" />
                   <div className="flex items-center gap-2 mt-1.5" data-testid="hud-trust-signal">
                     <BrainstormIcon className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" />
-                    <span className="text-[12px] font-semibold leading-none text-foreground/80">Trust</span>
+                    <span className="text-[12px] font-semibold leading-none text-foreground">Trust</span>
                     <div className="flex items-center gap-1.5">
                       <div className="flex items-center gap-[2px]">
                         {[0, 1, 2, 3].map((i) => {
@@ -2829,7 +2829,7 @@ export default function Profile() {
                       </span>
                     </div>
                   </div>
-                  <a href="https://brainstorm.nosfabrica.com" target="_blank" rel="noopener noreferrer" className="text-[12px] leading-none text-white/70 hover:text-white transition-colors mt-0.5">Powered by Brainstorm · NIP-85</a>
+                  <a href="https://brainstorm.nosfabrica.com" target="_blank" rel="noopener noreferrer" className="text-[12px] leading-none text-white hover:underline transition-colors mt-0.5">Powered by Brainstorm · NIP-85</a>
                 </>
               )}
             </div>
@@ -2910,7 +2910,7 @@ export default function Profile() {
                   >
                     <Pencil className="w-3 h-3" />
                     {getPetname("person", pubkey)?.name
-                      ? <>You call them <span className="text-foreground/85 font-medium">“{getPetname("person", pubkey)!.name}”</span></>
+                      ? <>You call them <span className="text-foreground font-medium">“{getPetname("person", pubkey)!.name}”</span></>
                       : "Rename for you"}
                   </button>
                 )}
@@ -2943,7 +2943,7 @@ export default function Profile() {
             />
           )}
 
-          <div className="flex flex-col gap-1.5 text-xs text-muted-foreground/80 mt-3">
+          <div className="flex flex-col gap-1.5 text-xs text-muted-foreground mt-3">
             {profileContent?.website && (
               <a
                 href={profileContent.website.startsWith("http") ? profileContent.website : `https://${profileContent.website}`}
@@ -3581,7 +3581,7 @@ function ProfileRelaysTab({ relayList, fetched }: { relayList: RelayPreference[]
         <div>
           <div className="flex items-center gap-1.5 mb-2">
             <Signal className="w-3.5 h-3.5 text-foreground/60" />
-            <span className="text-xs text-foreground/70 dark:text-muted-foreground font-medium">Posts go to</span>
+            <span className="text-xs text-foreground dark:text-muted-foreground font-medium">Posts go to</span>
             <Badge variant="secondary" className="text-[12px] ml-auto">{writeRelays.length}</Badge>
           </div>
           <div className="space-y-1">
@@ -3590,7 +3590,7 @@ function ProfileRelaysTab({ relayList, fetched }: { relayList: RelayPreference[]
               return (
                 <div key={r.url} className="flex items-center gap-2 px-3 py-2 rounded-md glass-card border text-sm" data-testid={`relay-write-${r.url}`}>
                   <div className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
-                  <span className="font-mono text-xs truncate text-foreground/80 dark:text-foreground">{r.url.replace("wss://", "")}</span>
+                  <span className="font-mono text-xs truncate text-foreground dark:text-foreground">{r.url.replace("wss://", "")}</span>
                   {r.mode === "both" && (
                     <Badge variant="secondary" className="text-[12px] shrink-0">read + write</Badge>
                   )}
@@ -3622,7 +3622,7 @@ function ProfileRelaysTab({ relayList, fetched }: { relayList: RelayPreference[]
         <div>
           <div className="flex items-center gap-1.5 mb-2">
             <Satellite className="w-3.5 h-3.5 text-foreground/60" />
-            <span className="text-xs text-foreground/70 dark:text-muted-foreground font-medium">Receiving from</span>
+            <span className="text-xs text-foreground dark:text-muted-foreground font-medium">Receiving from</span>
             <Badge variant="secondary" className="text-[12px] ml-auto">{readOnlyRelays.length}</Badge>
           </div>
           <div className="space-y-1">
@@ -3631,7 +3631,7 @@ function ProfileRelaysTab({ relayList, fetched }: { relayList: RelayPreference[]
               return (
                 <div key={r.url} className="flex items-center gap-2 px-3 py-2 rounded-md glass-card border text-sm" data-testid={`relay-read-${r.url}`}>
                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-500/80 shrink-0" />
-                  <span className="font-mono text-xs truncate text-foreground/80 dark:text-foreground">{r.url.replace("wss://", "")}</span>
+                  <span className="font-mono text-xs truncate text-foreground dark:text-foreground">{r.url.replace("wss://", "")}</span>
                   <div className="ml-auto shrink-0">
                     {connected ? (
                       <span className="inline-flex items-center gap-1 text-[12px] text-success font-medium" data-testid={`badge-connected-${r.url}`}>

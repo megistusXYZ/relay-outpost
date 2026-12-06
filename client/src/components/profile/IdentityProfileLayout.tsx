@@ -214,7 +214,7 @@ export function IdentityProfileLayout({ data, actions, headActions, onCoverState
           {(bioInDetails || data.website || data.lud16 || joined) && (
             <Section title="Details">
               <div className="space-y-2.5">
-                {bioInDetails && (data.aboutNode ?? (data.about && <p className="text-sm text-foreground/85 whitespace-pre-wrap break-words leading-relaxed">{linkifyBio(data.about)}</p>))}
+                {bioInDetails && (data.aboutNode ?? (data.about && <p className="text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">{linkifyBio(data.about)}</p>))}
                 <dl className="space-y-1.5 text-[13px]">
                   {data.website && <DetailLink url={data.website} />}
                   {data.lud16 && (
@@ -324,14 +324,14 @@ export function IdentityProfileLayout({ data, actions, headActions, onCoverState
                 >
                   <Pencil className="w-3 h-3" />
                   {petname
-                    ? <>Real name <span className="text-foreground/85 font-medium">“{data.realName}”</span></>
+                    ? <>Real name <span className="text-foreground font-medium">“{data.realName}”</span></>
                     : "Rename for you"}
                 </button>
               )}
               {showTrust && !isMobile && (
                 <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1">
                   <TrustTierGlyph tier={data.grapeRankTier as never} size="w-3 h-3" />
-                  <span className="text-[13px] font-medium text-brand/90 capitalize">{data.grapeRankTier} in your network</span>
+                  <span className="text-[13px] font-medium text-brand capitalize">{data.grapeRankTier} in your network</span>
                 </div>
               )}
             </IdentityHead>
@@ -348,7 +348,7 @@ export function IdentityProfileLayout({ data, actions, headActions, onCoverState
               {/* Who this is, in two lines; "more" opens the rest right here. */}
               {(data.aboutNode || data.about) && (
                 <div className="px-3" data-testid="profile-bio-head">
-                  {data.aboutNode ?? <p className="text-sm text-foreground/85 whitespace-pre-wrap break-words leading-relaxed">{linkifyBio(data.about!)}</p>}
+                  {data.aboutNode ?? <p className="text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">{linkifyBio(data.about!)}</p>}
                 </div>
               )}
             </>

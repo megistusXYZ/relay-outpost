@@ -137,7 +137,7 @@ export function ProfileCompanion({
                 data-on={on}
                 aria-current={on ? "true" : undefined}
                 className={`block w-full text-left rounded-md px-1.5 py-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  on ? "text-foreground font-semibold text-[15px]" : "text-muted-foreground/70 hover:text-foreground text-[13px]"
+                  on ? "text-foreground font-semibold text-[15px]" : "text-muted-foreground hover:text-foreground text-[13px]"
                 }`}
                 data-testid="companion-chapter"
               >

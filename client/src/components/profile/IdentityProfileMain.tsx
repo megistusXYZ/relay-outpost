@@ -367,7 +367,7 @@ export function IdentityProfileMain({
             <button
               key={f.key}
               onClick={() => selectFilter(f.key)}
-              className={`h-8 shrink-0 px-2.5 rounded-full text-xs font-medium transition-colors ${filter === f.key ? "bg-primary text-primary-foreground" : dimmed ? "bg-muted/15 text-muted-foreground/45 hover:bg-muted/30 hover:text-muted-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted/50"}`}
+              className={`h-8 shrink-0 px-2.5 rounded-full text-xs font-medium transition-colors ${filter === f.key ? "bg-primary text-primary-foreground" : dimmed ? "bg-muted/15 text-muted-foreground hover:bg-muted/30 hover:text-muted-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted/50"}`}
               title={dimmed ? `No ${f.label.toLowerCase()} yet` : undefined}
               data-dimmed={dimmed || undefined}
               data-testid={`identity-filter-${f.key}`}

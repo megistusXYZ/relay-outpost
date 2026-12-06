@@ -192,24 +192,24 @@ function ProtocolCard({ name, tagline, icon: Icon, iconColor, bgColor, borderCol
       <div className="space-y-1.5 text-[12px]">
         <div className="flex gap-2">
           <span className="text-muted-foreground shrink-0 w-20">Architecture</span>
-          <span className="text-foreground/70">{architecture}</span>
+          <span className="text-foreground">{architecture}</span>
         </div>
         <div className="flex gap-2">
           <span className="text-muted-foreground shrink-0 w-20">Identity</span>
-          <span className="text-foreground/70">{identity}</span>
+          <span className="text-foreground">{identity}</span>
         </div>
         <div className="flex gap-2">
           <span className="text-muted-foreground shrink-0 w-20">Launched</span>
-          <span className="text-foreground/70">{launched}</span>
+          <span className="text-foreground">{launched}</span>
         </div>
         <div className="mt-2 pt-2 border-t border-border/20 space-y-1">
           <div className="flex gap-2">
             <span className="text-success shrink-0 w-20 font-medium">Strength</span>
-            <span className="text-foreground/70">{strength}</span>
+            <span className="text-foreground">{strength}</span>
           </div>
           <div className="flex gap-2">
             <span className="text-amber-700 dark:text-amber-400 shrink-0 w-20 font-medium">Trade-off</span>
-            <span className="text-foreground/70">{weakness}</span>
+            <span className="text-foreground">{weakness}</span>
           </div>
         </div>
       </div>
@@ -221,7 +221,7 @@ function CountBar({ label, count, total, color }: { label: string; count: number
   const pct = Math.round((count / total) * 100);
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[12px] font-bold text-foreground/70 w-20 shrink-0">{label}</span>
+      <span className="text-[12px] font-bold text-foreground w-20 shrink-0">{label}</span>
       <div className="flex-1 h-2.5 rounded-full bg-foreground/[0.06] overflow-hidden">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
@@ -263,11 +263,11 @@ export default function NostrVsAlternatives() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             The "decentralized social" space has several serious contenders. Each protocol makes different trade-offs between control, usability, independence, and features. This isn't about declaring a winner — it's about understanding those trade-offs so you can decide what matters most to you.
           </p>
-          <p className="text-[15px] text-foreground/75 leading-relaxed mt-3">
-            We built Relay Outpost on Nostr because we believe <strong className="text-foreground/90">true ownership of identity and data</strong> is the foundation everything else should be built on. But we'll be honest about where Nostr still has ground to cover.
+          <p className="text-[15px] text-foreground leading-relaxed mt-3">
+            We built Relay Outpost on Nostr because we believe <strong className="text-foreground">true ownership of identity and data</strong> is the foundation everything else should be built on. But we'll be honest about where Nostr still has ground to cover.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
             <Globe className="w-3.5 h-3.5 text-foreground/70" />
@@ -287,7 +287,7 @@ export default function NostrVsAlternatives() {
             name="Nostr"
             tagline="Notes and Other Stuff Transmitted by Relays"
             icon={Radio}
-            iconColor="text-foreground/75"
+            iconColor="text-foreground"
             bgColor="bg-card"
             borderColor="border-border/60"
             architecture="Relay network (you choose your relays)"
@@ -300,7 +300,7 @@ export default function NostrVsAlternatives() {
             name="Bluesky"
             tagline="AT Protocol (Authenticated Transfer)"
             icon={Globe}
-            iconColor="text-foreground/75"
+            iconColor="text-foreground"
             bgColor="bg-card"
             borderColor="border-border/60"
             architecture="Federated (PDS servers + central relay)"
@@ -313,7 +313,7 @@ export default function NostrVsAlternatives() {
             name="Mastodon"
             tagline="ActivityPub / Fediverse"
             icon={Users}
-            iconColor="text-foreground/75"
+            iconColor="text-foreground"
             bgColor="bg-card"
             borderColor="border-border/60"
             architecture="Federated instances (each server is independent)"
@@ -326,7 +326,7 @@ export default function NostrVsAlternatives() {
             name="Farcaster"
             tagline="Sufficiently decentralized social"
             icon={Shield}
-            iconColor="text-foreground/75"
+            iconColor="text-foreground"
             bgColor="bg-card"
             borderColor="border-border/60"
             architecture="Hybrid (onchain IDs + offchain hubs)"
@@ -347,7 +347,7 @@ export default function NostrVsAlternatives() {
 
         <div className="rounded-[20px] border border-border/60 bg-card p-4 mb-4">
           <div className="space-y-2.5">
-            <CountBar label="Nostr" count={totals.nostr} total={total} color="bg-brand" />
+            <CountBar label="Nostr" count={totals.nostr} total={total} color="bg-foreground" />
             <CountBar label="Bluesky" count={totals.bluesky} total={total} color="bg-foreground/35" />
             <CountBar label="Mastodon" count={totals.mastodon} total={total} color="bg-foreground/35" />
             <CountBar label="Farcaster" count={totals.farcaster} total={total} color="bg-foreground/35" />
@@ -358,10 +358,10 @@ export default function NostrVsAlternatives() {
         <div className="rounded-[20px] border border-border/30 dark:border-border/15 overflow-hidden">
           <div className="grid grid-cols-[1fr_auto_auto_auto_auto] bg-foreground/[0.03] border-b border-border/60">
             <div className="px-3 py-2.5 text-[13px] font-bold text-muted-foreground">Feature</div>
-            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground/80 text-center w-16 sm:w-20">Nostr</div>
-            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground/80 text-center w-16 sm:w-20">Bluesky</div>
-            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground/80 text-center w-16 sm:w-20">Mast.</div>
-            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground/80 text-center w-16 sm:w-20">Farc.</div>
+            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground text-center w-16 sm:w-20">Nostr</div>
+            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground text-center w-16 sm:w-20">Bluesky</div>
+            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground text-center w-16 sm:w-20">Mast.</div>
+            <div className="px-2.5 py-2.5 text-[13px] font-semibold text-foreground text-center w-16 sm:w-20">Farc.</div>
           </div>
           {COMPARISON_DATA.map((row, i) => (
             <div
@@ -370,7 +370,7 @@ export default function NostrVsAlternatives() {
               title={row.tooltip}
             >
               <div className="px-3 py-2.5 flex items-center">
-                <span className="text-[12px] text-foreground/70 leading-tight">{row.feature}</span>
+                <span className="text-[12px] text-foreground leading-tight">{row.feature}</span>
               </div>
               <div className="px-2.5 py-2.5 flex flex-col items-center justify-center gap-0.5 w-16 sm:w-20">
                 <RatingIcon rating={row.nostr} />
@@ -408,7 +408,7 @@ export default function NostrVsAlternatives() {
               </div>
               <h3 className="text-[16px] font-semibold text-foreground">Identity: owned vs. rented</h3>
             </div>
-            <p className="text-[12px] text-foreground/60 leading-relaxed">
+            <p className="text-[12px] text-foreground leading-relaxed">
               On Nostr, your identity is a cryptographic keypair. Period. No company issued it, no company can revoke it. If every Nostr app disappeared tomorrow, your identity would still work — you'd just need a new app to use it. Bluesky's DIDs are <em>conceptually</em> portable but practically managed by the Bluesky PLC server. Mastodon ties your identity to a server admin. Farcaster puts your ID on Ethereum — ownable but at a cost. Only Nostr gives you full ownership of your identity, with no company in the middle.
             </p>
           </div>
@@ -420,7 +420,7 @@ export default function NostrVsAlternatives() {
               </div>
               <h3 className="text-[16px] font-semibold text-foreground">Censorship: architecture matters</h3>
             </div>
-            <p className="text-[12px] text-foreground/60 leading-relaxed">
+            <p className="text-[12px] text-foreground leading-relaxed">
               Nostr's relay model means your post goes to multiple independent servers. If one blocks you, the others don't care — your content survives. Bluesky has moderation layers that can hide content network-wide because the central Big Graph Service controls discovery. Mastodon instances can defederate from each other, fragmenting the network. Farcaster's hub network is small enough that coordination between operators is practical. Only Nostr's architecture makes true censorship structurally difficult rather than just policy-based.
             </p>
           </div>
@@ -432,7 +432,7 @@ export default function NostrVsAlternatives() {
               </div>
               <h3 className="text-[16px] font-semibold text-foreground">Payments: built in vs. bolted on</h3>
             </div>
-            <p className="text-[12px] text-foreground/60 leading-relaxed">
+            <p className="text-[12px] text-foreground leading-relaxed">
               Nostr has native Bitcoin Lightning integration — "zaps" let you send an optional tip to any post or profile instantly. It's not a tip jar you paste into your bio; it's baked into the protocol, and 100% of every zap goes to the person receiving it. Farcaster has some crypto-native tipping through frames, but it's not protocol-level. Bluesky and Mastodon have no native payment capability — you're back to PayPal links in your bio. (Accurate as of August 2026.)
             </p>
           </div>
@@ -444,7 +444,7 @@ export default function NostrVsAlternatives() {
               </div>
               <h3 className="text-[16px] font-semibold text-foreground">Privacy: encryption as default</h3>
             </div>
-            <p className="text-[12px] text-foreground/60 leading-relaxed">
+            <p className="text-[12px] text-foreground leading-relaxed">
               Nostr supports end-to-end encrypted direct messages (NIP-17) — there is no server-side copy of your conversations for relay operators or app developers to read. Mastodon DMs are technically just restricted-visibility posts that instance admins can read. Bluesky's DMs run through a central server and aren't end-to-end encrypted today. Farcaster has Direct Casts, but no protocol-level end-to-end encrypted messaging. (Accurate as of August 2026.) In a world of data breaches and surveillance, encryption isn't optional — it's essential.
             </p>
           </div>
@@ -456,7 +456,7 @@ export default function NostrVsAlternatives() {
               </div>
               <h3 className="text-[16px] font-semibold text-foreground">Where Nostr is still catching up</h3>
             </div>
-            <p className="text-[12px] text-foreground/60 leading-relaxed">
+            <p className="text-[12px] text-foreground leading-relaxed">
               Let's be honest. Bluesky has a more polished onboarding experience. Mastodon has a more mature moderation ecosystem. Key management on Nostr is still harder than it should be for normal people — losing your private key means losing your identity forever. Media handling and content discovery are improving rapidly but haven't reached parity with Bluesky's refinement. And the network is smaller, which means less content in some niches. These are real gaps. We're working on all of them.
             </p>
           </div>
@@ -471,13 +471,13 @@ export default function NostrVsAlternatives() {
         </div>
 
         <div className="rounded-[20px] border border-border/60 bg-card p-5 sm:p-6">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
-            We didn't pick Nostr because it's the easiest or the most polished. We picked it because it's the only protocol where <strong className="text-foreground/90">you actually own everything</strong>.
+          <p className="text-[15px] text-foreground leading-relaxed">
+            We didn't pick Nostr because it's the easiest or the most polished. We picked it because it's the only protocol where <strong className="text-foreground">you actually own everything</strong>.
           </p>
-          <p className="text-[15px] text-foreground/75 leading-relaxed mt-3">
+          <p className="text-[15px] text-foreground leading-relaxed mt-3">
             Your keys. Your data. Your social graph. Your payments. No central server that becomes the next Facebook. No company that can enshittify the experience once they need revenue. No blockchain gas fees just to post.
           </p>
-          <p className="text-[15px] text-foreground/75 leading-relaxed mt-3">
+          <p className="text-[15px] text-foreground leading-relaxed mt-3">
             Nostr is the simplest protocol for human communication where no one company is in control. It's not perfect yet — but it's the right foundation. And foundations matter more than features, because features can be built, but architecture is forever.
           </p>
           <div className="flex flex-wrap gap-2 mt-5 pt-4 border-t border-border/60">

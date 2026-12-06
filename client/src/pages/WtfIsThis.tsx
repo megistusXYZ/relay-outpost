@@ -334,9 +334,9 @@ function ContentTypeBadge({ type }: { type: "article" | "video" | "infographic" 
     // Light: a neutral chip, the type's colour on its icon only (owner,
     // 2026-10-08: calm, like Activity #399). Dark: unchanged — the chip keeps
     // every class it wore, spelled out with dark:.
-    article: { icon: FileText, label: "Article", chip: "", iconColor: "text-foreground/60" },
-    video: { icon: Play, label: "Video", chip: "", iconColor: "text-foreground/60" },
-    infographic: { icon: ImageIcon, label: "Infographic", chip: "", iconColor: "text-foreground/60" },
+    article: { icon: FileText, label: "Article", chip: "", iconColor: "text-foreground" },
+    video: { icon: Play, label: "Video", chip: "", iconColor: "text-foreground" },
+    infographic: { icon: ImageIcon, label: "Infographic", chip: "", iconColor: "text-foreground" },
   }[type];
 
   const Icon = config.icon;
@@ -369,11 +369,11 @@ function FAQAccordion({ item }: { item: FAQItem }) {
           open ? "dark:bg-foreground/[0.08]" : "dark:bg-foreground/[0.05]"
         }`}>
           <Icon className={`w-4 h-4 transition-colors duration-150 ${
-            open ? "text-foreground" : "text-foreground/60"
+            open ? "text-foreground" : "text-foreground"
           }`} />
         </div>
         <span className={`flex-1 text-[15px] font-medium transition-colors duration-150 ${
-          open ? "text-foreground" : "text-foreground/80"
+          open ? "text-foreground" : "text-foreground"
         }`}>
           {item.question}
         </span>
@@ -385,7 +385,7 @@ function FAQAccordion({ item }: { item: FAQItem }) {
       </button>
       {open && (
         <div className="px-4 pb-4 pt-0">
-          <div className="ml-11 text-[15px] text-foreground/75 leading-relaxed">
+          <div className="ml-11 text-[15px] text-foreground leading-relaxed">
             {item.answer}
           </div>
         </div>
@@ -457,7 +457,7 @@ function DeepDiveCard({ item }: { item: DeepDiveItem }) {
             <p className="text-[13px] text-muted-foreground">{item.subtitle}</p>
           </div>
         </div>
-        <p className="text-[14px] text-foreground/70 leading-relaxed">{item.description}</p>
+        <p className="text-[14px] text-foreground leading-relaxed">{item.description}</p>
         <div className="flex items-center gap-2 mt-4">
           <ContentTypeBadge type={item.type} />
         </div>
