@@ -28,6 +28,8 @@ export interface CircleSignals {
   isFollowed: (pubkey: string) => boolean;
   /** Followed, or vouched for when the wider network is on. */
   inCircle: (pubkey: string) => boolean;
+  /** Who the counted people are, when not everyone is followed. Default "in your circle". */
+  circleWords?: string;
 }
 
 export interface TrendingRow<T> {
@@ -43,7 +45,7 @@ export const MIN_CIRCLE_PEOPLE = 2;
 
 const KIND_ORDER: InteractionKind[] = ["reply", "repost", "zap", "like"];
 
-function reasonFor(byKind: Map<InteractionKind, Set<string>>, everyone: Set<string>, isFollowed: (pk: string) => boolean): string {
+function reasonFor(byKind: Map<InteractionKind, Set<string>>, everyone: Set<string>, isFollowed: (pk: string) => boolean, circleWords = "in your circle"): string {
   let top: InteractionKind | null = null;
   for (const kind of KIND_ORDER) {
     const n = byKind.get(kind)?.size ?? 0;
@@ -51,7 +53,7 @@ function reasonFor(byKind: Map<InteractionKind, Set<string>>, everyone: Set<stri
   }
   const people = top ? byKind.get(top)! : everyone;
   const n = people.size;
-  const who = Array.from(people).every(isFollowed) ? `${n} people you follow` : `${n} in your circle`;
+  const who = Array.from(people).every(isFollowed) ? `${n} people you follow` : `${n} ${circleWords}`;
   switch (top) {
     case "reply": return `${who} replied`;
     case "repost": return `Reposted by ${who}`;
@@ -93,7 +95,7 @@ export function rankCircleTrending<T extends { id: string; pubkey: string; creat
     if (r.everyone.size < MIN_CIRCLE_PEOPLE) continue;
     const post = candidates.get(id)!;
     const hours = Math.max(0, now - post.created_at) / 3600;
-    rows.push({ post, people: r.everyone.size, reason: reasonFor(r.byKind, r.everyone, circle.isFollowed), heat: r.everyone.size / Math.sqrt(hours + 2) });
+    rows.push({ post, people: r.everyone.size, reason: reasonFor(r.byKind, r.everyone, circle.isFollowed, circle.circleWords), heat: r.everyone.size / Math.sqrt(hours + 2) });
   }
   rows.sort((a, b) => b.heat - a.heat || b.post.created_at - a.post.created_at);
   return rows.map(({ post, people, reason }) => ({ post, people, reason }));

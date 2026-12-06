@@ -87,3 +87,13 @@ describe("rankCircleTrending", () => {
     });
   });
 });
+
+describe("circleWords: the list can say who the counted people are", () => {
+  it("names them when they are not all people you follow", () => {
+    const now = 1_000_000;
+    const p = { id: "a", pubkey: "writer", created_at: now - 3600 };
+    const ix: Interaction[] = [{ eventId: "a", by: "v1", kind: "like" }, { eventId: "a", by: "v2", kind: "like" }];
+    const [row] = rankCircleTrending([p], ix, { me: "me", isFollowed: () => false, inCircle: () => true, circleWords: "people your network trusts" }, now);
+    expect(row.reason).toBe("2 people your network trusts liked this");
+  });
+});
