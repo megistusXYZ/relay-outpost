@@ -791,7 +791,7 @@ function VideoCard({ event, videoUrl }: { event: Event; videoUrl: string }) {
                 <AvatarFallback className="text-[8px] bg-muted">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
             </Link>
-            <Link href={profileUrl} className="text-xs font-medium truncate flex-1 text-foreground/80 cursor-pointer" data-testid={`link-author-${event.id}`}>
+            <Link href={profileUrl} className="text-xs font-medium truncate flex-1 text-foreground cursor-pointer" data-testid={`link-author-${event.id}`}>
               {displayName}
             </Link>
             <span className="text-xs text-muted-foreground shrink-0" data-testid={`text-time-${event.id}`}>{timeAgo}</span>
@@ -901,7 +901,7 @@ function VideoCard({ event, videoUrl }: { event: Event; videoUrl: string }) {
               <AvatarFallback className="text-[8px] bg-muted">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
           </Link>
-          <Link href={profileUrl} className="text-xs font-medium truncate flex-1 text-foreground/80 cursor-pointer" data-testid={`link-author-${event.id}`}>
+          <Link href={profileUrl} className="text-xs font-medium truncate flex-1 text-foreground cursor-pointer" data-testid={`link-author-${event.id}`}>
             {displayName}
           </Link>
           <span className="text-xs text-muted-foreground shrink-0" data-testid={`text-time-${event.id}`}>{timeAgo}</span>
@@ -1034,7 +1034,7 @@ function VideoListItem({ event, videoUrl }: { event: Event; videoUrl: string }) 
                   <AvatarFallback className="text-[7px] bg-muted">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
               </Link>
-              <Link href={profileUrl} className="text-xs font-medium truncate text-foreground/80 cursor-pointer" data-testid={`link-list-author-${event.id}`} onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+              <Link href={profileUrl} className="text-xs font-medium truncate text-foreground cursor-pointer" data-testid={`link-list-author-${event.id}`} onClick={(e: React.MouseEvent) => e.stopPropagation()}>
                 {displayName}
               </Link>
               <span className="text-xs text-muted-foreground shrink-0 ml-auto" data-testid={`text-list-time-${event.id}`}>{timeAgo}</span>

@@ -90,8 +90,8 @@ function MediaReplyComposer({ replyTo, onClose, onPublished }: { replyTo: Event;
         <div className="bg-background border-t border-border/50" style={vpRect ? {} : { paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/30">
             <CornerUpLeft className="w-3 h-3 text-muted-foreground/60 shrink-0" />
-            <span className="text-xs text-muted-foreground/70 truncate">Add a comment</span>
-            <button onClick={onClose} className="ml-auto p-1 text-muted-foreground/60 cursor-pointer" data-testid={`button-cancel-media-reply-${replyTo.id}`}>
+            <span className="text-xs text-muted-foreground truncate">Add a comment</span>
+            <button onClick={onClose} className="ml-auto p-1 text-muted-foreground cursor-pointer" data-testid={`button-cancel-media-reply-${replyTo.id}`}>
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -103,7 +103,7 @@ function MediaReplyComposer({ replyTo, onClose, onPublished }: { replyTo: Event;
             <MentionHighlightTextarea
               ref={textareaRef}
               placeholder="Write a comment..."
-              className="flex-1 min-h-[42px] max-h-[120px] bg-muted/30 border-border/40 resize-none focus-visible:ring-0 text-foreground/90"
+              className="flex-1 min-h-[42px] max-h-[120px] bg-muted/30 border-border/40 resize-none focus-visible:ring-0 text-foreground"
               style={{ fontSize: "16px" }}
               value={content}
               onChange={(e) => setContent(e.target.value)}
@@ -133,7 +133,7 @@ function MediaReplyComposer({ replyTo, onClose, onPublished }: { replyTo: Event;
           <MentionHighlightTextarea
             ref={textareaRef}
             placeholder="Write a comment..."
-            className="min-h-[50px] bg-background/40 border-border/40 resize-none focus-visible:ring-0 text-sm text-foreground/90"
+            className="min-h-[50px] bg-background/40 border-border/40 resize-none focus-visible:ring-0 text-sm text-foreground"
             style={{ fontSize: 16 }}
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -182,11 +182,11 @@ function MediaCommentItem({ reply }: { reply: Event }) {
         </Avatar>
       </Link>
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] sm:text-xs leading-relaxed break-words">
-          <Link href={profileUrl} className="font-semibold text-foreground/90 mr-1 sm:mr-1.5" data-testid={`link-comment-author-${reply.id}`}>{displayName}</Link>
-          <span className="text-foreground/70">{reply.content.length > 300 ? reply.content.slice(0, 300) + "..." : reply.content}</span>
+        <p className="text-xs sm:text-xs leading-relaxed break-words">
+          <Link href={profileUrl} className="font-semibold text-foreground mr-1 sm:mr-1.5" data-testid={`link-comment-author-${reply.id}`}>{displayName}</Link>
+          <span className="text-foreground">{reply.content.length > 300 ? reply.content.slice(0, 300) + "..." : reply.content}</span>
         </p>
-        <span className="text-[9px] sm:text-[10px] text-muted-foreground/50 mt-0.5 block">{timeAgo}</span>
+        <span className="text-xs text-muted-foreground mt-0.5 block">{timeAgo}</span>
       </div>
     </div>
   );
@@ -313,7 +313,7 @@ export function MediaCommentsSection({ event, open, autoComposer = false }: { ev
     return (
       <div className="px-2.5 sm:px-3 pb-2.5 sm:pb-3 flex items-center gap-2 text-muted-foreground" data-testid={`media-comments-loading-${event.id}`}>
         <RelayOutpostInlineLoader />
-        <span className="text-[11px] sm:text-xs">
+        <span className="text-xs sm:text-xs">
           {cachedReplyCount > 0
             ? `Loading ${cachedReplyCount} ${cachedReplyCount === 1 ? "comment" : "comments"}...`
             : "Loading comments..."}
@@ -332,14 +332,14 @@ export function MediaCommentsSection({ event, open, autoComposer = false }: { ev
             data-testid={`button-toggle-comments-${event.id}`}
           >
             <MessageCircle className="w-3 h-3 text-muted-foreground/60" />
-            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground/80">
+            <span className="text-xs sm:text-xs font-medium text-muted-foreground">
               {sortedReplies.length} {sortedReplies.length === 1 ? "comment" : "comments"}
-              {loading && <span className="text-muted-foreground/50 ml-1">(refreshing...)</span>}
+              {loading && <span className="text-muted-foreground ml-1">(refreshing...)</span>}
             </span>
             {collapsed ? <ChevronDown className="w-3 h-3 text-muted-foreground/50" /> : <ChevronUp className="w-3 h-3 text-muted-foreground/50" />}
           </div>
           <button
-            className="flex items-center gap-0.5 text-[10px] text-muted-foreground/60 hover:text-foreground/70 transition-colors"
+            className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground/70 transition-colors"
             onClick={() => setSortOrder((s) => s === "oldest" ? "newest" : "oldest")}
             data-testid={`button-sort-comments-${event.id}`}
           >
@@ -362,7 +362,7 @@ export function MediaCommentsSection({ event, open, autoComposer = false }: { ev
           <MediaReplyComposer replyTo={event} onClose={() => setShowComposer(false)} />
         ) : (
           <button
-            className="w-full text-left text-[11px] sm:text-xs text-muted-foreground/60 mt-2 py-1 cursor-pointer"
+            className="w-full text-left text-xs sm:text-xs text-muted-foreground mt-2 py-1 cursor-pointer"
             onClick={() => setShowComposer(true)}
             data-testid={`button-add-comment-${event.id}`}
           >
@@ -370,7 +370,7 @@ export function MediaCommentsSection({ event, open, autoComposer = false }: { ev
           </button>
         )
       ) : sortedReplies.length === 0 ? (
-        <p className="text-[11px] sm:text-xs text-muted-foreground/50 mt-1">No comments yet</p>
+        <p className="text-xs sm:text-xs text-muted-foreground mt-1">No comments yet</p>
       ) : null}
     </div>
   );

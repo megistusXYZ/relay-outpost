@@ -435,7 +435,7 @@ function EngagementScoreBadge({ eventId, score, stats, size = "default" }: { eve
         <div className="p-3 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[13px] font-semibold text-foreground">Engagement score</p>
-            <span className={`text-sm tabular-nums font-semibold ${tier === "high" ? "text-foreground" : tier === "mid" ? "text-foreground/80" : "text-muted-foreground"}`}>
+            <span className={`text-sm tabular-nums font-semibold ${tier === "high" ? "text-foreground" : tier === "mid" ? "text-foreground" : "text-muted-foreground"}`}>
               {score}
             </span>
           </div>

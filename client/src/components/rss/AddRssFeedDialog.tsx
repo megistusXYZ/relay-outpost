@@ -108,7 +108,7 @@ export function PodcastArtwork({ src, size = "md", className = "" }: {
   if (!src || failed) {
     return (
       <div className={`${dims} rounded-xl bg-gradient-to-br from-brand/20 to-brand/20 border border-brand/20 flex items-center justify-center shrink-0 ${className}`}>
-        <Mic className={`${iconDims} text-brand/70`} />
+        <Mic className={`${iconDims} text-brand`} />
       </div>
     );
   }
@@ -127,7 +127,7 @@ export function PodcastArtwork({ src, size = "md", className = "" }: {
 function V4VPill({ compact = false }: { compact?: boolean }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-amber-400/10 border border-amber-400/30 px-1.5 py-0.5 text-xs text-amber-500/90"
+      className="inline-flex items-center gap-1 rounded-full bg-amber-400/10 border border-amber-400/30 px-1.5 py-0.5 text-xs text-amber-500"
       title="Supports Lightning (value for value)"
       data-testid="badge-v4v"
     >
@@ -286,9 +286,9 @@ function TrendingTile({ feed, onPreview, onAdd, isAdded }: {
 // Small accent chip naming a suggestion's momentum tier ("Rising" etc.).
 function MomentumChip({ momentum }: { momentum: TrendMomentum }) {
   const styles = {
-    new: "bg-sky-400/10 border-sky-400/30 text-sky-500/90",
-    rising: "bg-emerald-400/10 border-emerald-400/30 text-success dark:text-emerald-500/90",
-    surging: "bg-amber-400/10 border-amber-400/30 text-amber-500/90",
+    new: "bg-sky-400/10 border-sky-400/30 text-sky-500",
+    rising: "bg-emerald-400/10 border-emerald-400/30 text-success dark:text-emerald-500",
+    surging: "bg-amber-400/10 border-amber-400/30 text-amber-500",
   }[momentum];
   return (
     <span
@@ -355,7 +355,7 @@ function RisingNowRow({ cat, onPreview, onAdd, existingUrls, enabled }: {
               <MomentumChip momentum={s.momentum} />
               {s.consistent && (
                 <span
-                  className="inline-flex w-fit items-center rounded-full border border-brand/30 bg-brand/10 px-1.5 py-0.5 text-xs font-medium text-brand/90"
+                  className="inline-flex w-fit items-center rounded-full border border-brand/30 bg-brand/10 px-1.5 py-0.5 text-xs font-medium text-brand"
                   title="Consistently strong — in the trending top 15 on 3+ recent days"
                   data-testid={`chip-consistent-${s.feedId}`}
                 >
@@ -420,7 +420,7 @@ export function FeedPreviewPanel({ feed, isAdded, onBack, onAdd, addLabel = "Add
       <CategoryChips feed={feed} max={6} />
 
       {isAdded ? (
-        <div className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-500/10 border border-green-500/20 text-sm font-medium text-green-500/90" data-testid="preview-added">
+        <div className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-500/10 border border-green-500/20 text-sm font-medium text-green-500" data-testid="preview-added">
           <Check className="w-4 h-4" /> In your feeds
         </div>
       ) : (
@@ -481,7 +481,7 @@ export function FeedPreviewPanel({ feed, isAdded, onBack, onAdd, addLabel = "Add
                   {ep.pubDate ? new Date(ep.pubDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : ""}
                   {dur ? ` · ${dur}` : ""}
                   {ep.transcriptUrl ? (
-                    <span className="ml-1.5 inline-flex items-center rounded border border-brand/20 bg-brand/5 px-1 py-px text-xs font-medium text-brand/70 align-middle" title="This episode has a transcript — open it from the player">
+                    <span className="ml-1.5 inline-flex items-center rounded border border-brand/20 bg-brand/5 px-1 py-px text-xs font-medium text-brand align-middle" title="This episode has a transcript — open it from the player">
                       Transcript
                     </span>
                   ) : null}
@@ -823,7 +823,7 @@ function AddFeedBody({
               <button
                 type="button"
                 onClick={() => setShowCategorySheet(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-brand/70 hover:text-brand transition-colors px-1"
+                className="inline-flex items-center gap-1.5 text-xs text-brand hover:text-brand transition-colors px-1"
                 data-testid="button-more-categories"
               >
                 <LayoutGrid className="w-3 h-3" /> More categories
@@ -1062,7 +1062,7 @@ function AddFeedBody({
               <p className="text-xs text-muted-foreground font-mono truncate">{f.url}</p>
             </div>
             {added
-              ? <span className="text-xs text-success dark:text-emerald-400/70 shrink-0">Added</span>
+              ? <span className="text-xs text-success dark:text-emerald-400 shrink-0">Added</span>
               : <Plus className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-brand shrink-0 transition-colors" />}
           </button>
         );

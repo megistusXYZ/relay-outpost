@@ -532,12 +532,12 @@ function ShareToNostrDialog({ item, onClose, feedTitle, feedImage }: { item: RSS
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 <div className="flex items-center gap-1">
                   <AudioLines className="w-3 h-3 text-green-800/70 dark:text-green-400/70" />
-                  <span className="text-[13px] text-success dark:text-green-400/60 font-medium">Audio</span>
+                  <span className="text-[13px] text-success dark:text-green-400 font-medium">Audio</span>
                 </div>
                 {imageUrl && (
                   <div className="flex items-center gap-1">
                     <ImageIcon className="w-3 h-3 text-blue-700/70 dark:text-blue-400/70" />
-                    <span className="text-[13px] text-blue-700/60 dark:text-blue-400/60 font-medium">Artwork</span>
+                    <span className="text-[13px] text-blue-700 dark:text-blue-400 font-medium">Artwork</span>
                   </div>
                 )}
               </div>

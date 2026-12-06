@@ -283,12 +283,12 @@ export function MediaInteractionBar({ event, vertical, onCommentClick }: MediaIn
               <MessageCircle className={vertical ? "w-5 h-5" : "w-3.5 h-3.5"} />
             </Button>
             {vertical && replyCount > 0 && (
-              <span className="text-[11px] text-white/60 -mt-1.5" data-testid={`text-media-reply-count-${event.id}`}>
+              <span className="text-xs text-white -mt-1.5" data-testid={`text-media-reply-count-${event.id}`}>
                 {replyCount}
               </span>
             )}
             {!vertical && replyCount > 0 && (
-              <span className="text-[11px] text-muted-foreground/70 -ml-1 mr-0.5" data-testid={`text-media-reply-count-${event.id}`}>
+              <span className="text-xs text-muted-foreground -ml-1 mr-0.5" data-testid={`text-media-reply-count-${event.id}`}>
                 {replyCount}
               </span>
             )}
@@ -310,12 +310,12 @@ export function MediaInteractionBar({ event, vertical, onCommentClick }: MediaIn
             {isReposting ? <RelayOutpostInlineLoader className="w-3 h-3" /> : <Repeat className={vertical ? "w-5 h-5" : "w-3.5 h-3.5"} />}
           </Button>
           {vertical && repostCount > 0 && (
-            <span className="text-[11px] text-white/60 -mt-1.5" data-testid={`text-media-repost-count-${event.id}`}>
+            <span className="text-xs text-white -mt-1.5" data-testid={`text-media-repost-count-${event.id}`}>
               {repostCount}
             </span>
           )}
           {!vertical && repostCount > 0 && (
-            <span className={`text-[11px] -ml-1 mr-0.5 ${boosted ? "text-success dark:text-green-500/80" : "text-muted-foreground/70"}`} data-testid={`text-media-repost-count-${event.id}`}>
+            <span className={`text-xs -ml-1 mr-0.5 ${boosted ? "text-success dark:text-green-500" : "text-muted-foreground"}`} data-testid={`text-media-repost-count-${event.id}`}>
               {repostCount}
             </span>
           )}
@@ -336,12 +336,12 @@ export function MediaInteractionBar({ event, vertical, onCommentClick }: MediaIn
             {isLiking ? <RelayOutpostInlineLoader className="w-3 h-3" /> : <Heart className={`${vertical ? "w-5 h-5" : "w-3.5 h-3.5"} ${hasLiked ? "fill-current" : ""}`} />}
           </Button>
           {vertical && likeCount > 0 && (
-            <span className="text-[11px] text-white/60 -mt-1.5" data-testid={`text-media-like-count-${event.id}`}>
+            <span className="text-xs text-white -mt-1.5" data-testid={`text-media-like-count-${event.id}`}>
               {likeCount}
             </span>
           )}
           {!vertical && likeCount > 0 && (
-            <span className={`text-[11px] -ml-1 mr-0.5 ${hasLiked ? "text-red-700/80 dark:text-red-400/80" : "text-muted-foreground/70"}`} data-testid={`text-media-like-count-${event.id}`}>
+            <span className={`text-xs -ml-1 mr-0.5 ${hasLiked ? "text-red-700 dark:text-red-400" : "text-muted-foreground"}`} data-testid={`text-media-like-count-${event.id}`}>
               {likeCount}
             </span>
           )}
@@ -367,12 +367,12 @@ export function MediaInteractionBar({ event, vertical, onCommentClick }: MediaIn
             <BtcZapIcon className={vertical ? "w-5 h-5" : "w-3.5 h-3.5"} />
           </Button>
           {vertical && (zapCount > 0 || zapAmount > 0) && (
-            <span className="text-[11px] text-amber-800/80 dark:text-amber-400/80 -mt-1.5" data-testid={`text-media-zap-count-${event.id}`}>
+            <span className="text-xs text-amber-800 dark:text-amber-400 -mt-1.5" data-testid={`text-media-zap-count-${event.id}`}>
               {zapAmount > 0 ? formatSats(zapAmount) : zapCount}
             </span>
           )}
           {!vertical && (zapCount > 0 || zapAmount > 0) && (
-            <span className="text-[11px] text-amber-500/60 -ml-1 mr-0.5" data-testid={`text-media-zap-count-${event.id}`}>
+            <span className="text-xs text-amber-500 -ml-1 mr-0.5" data-testid={`text-media-zap-count-${event.id}`}>
               {zapAmount > 0 ? formatSats(zapAmount) : zapCount}
             </span>
           )}
@@ -484,7 +484,7 @@ export function MediaInteractionBar({ event, vertical, onCommentClick }: MediaIn
             </DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-auto">
-            <pre className="text-xs font-mono text-foreground/80 bg-muted/50 dark:bg-black/20 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all">
+            <pre className="text-xs font-mono text-foreground bg-muted/50 dark:bg-black/20 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all">
               {JSON.stringify(event, null, 2)}
             </pre>
           </div>
