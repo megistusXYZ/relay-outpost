@@ -49,7 +49,7 @@ export function ConcordPinsButton({ pins, unavailable, cardOf, canPin, canUnpin,
         <button
           className={`flex items-center justify-center gap-1 shrink-0 rounded-full transition-colors hover:bg-muted/40 data-[state=open]:bg-brand/10 data-[state=open]:text-brand ${
             compact ? "h-10 min-w-10 px-2" : "h-7 min-w-7 px-1.5"
-          } ${count > 0 ? "text-foreground/70 hover:text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          } ${count > 0 ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           title="Pinned messages"
           aria-label={count > 0 ? `Pinned messages: ${count}` : "Pinned messages"}
           data-testid={compact ? "concord-pins-mobile" : "concord-pins"}

@@ -263,7 +263,7 @@ export function ConcordMembers({ community, onCommunityChange, showActivity = tr
           ) : (
             <>
               <div className="space-y-1">
-                <label className="text-xs font-medium text-muted-foreground">Reason <span className="opacity-50">(optional, shown in the audit log)</span></label>
+                <label className="text-xs font-medium text-muted-foreground">Reason <span className="font-normal">(optional, shown in the audit log)</span></label>
                 <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={200} placeholder="Why?" className="resize-none text-xs" data-testid="input-remove-reason" />
               </div>
               <AlertDialogFooter>

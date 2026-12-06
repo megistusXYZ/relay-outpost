@@ -98,7 +98,7 @@ function MenuItem({ icon: Icon, label, onClick, destructive, testid }: {
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2.5 w-full px-2.5 h-11 md:h-9 rounded-lg text-sm transition-colors ${destructive ? "text-destructive hover:bg-destructive/10" : "text-foreground/80 hover:bg-muted/50"}`}
+      className={`flex items-center gap-2.5 w-full px-2.5 h-11 md:h-9 rounded-lg text-sm transition-colors ${destructive ? "text-destructive hover:bg-destructive/10" : "text-foreground hover:bg-muted/50"}`}
       data-testid={testid}
     >
       <Icon className="w-4 h-4 shrink-0" /> {label}

@@ -39,7 +39,7 @@ function MentionRow({ row }: { row: GroupMentionRow }) {
         <Lock className="w-3.5 h-3.5 text-brand" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm text-foreground/90 truncate">
+        <span className="block text-sm text-foreground truncate">
           <span className="font-medium">{who}</span> {row.verb} in <span className="font-medium">{row.groupName}</span>
           {row.roomName && <span className="text-muted-foreground"> · #{row.roomName}</span>}
         </span>

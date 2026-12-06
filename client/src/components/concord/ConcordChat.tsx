@@ -1189,8 +1189,8 @@ export function ConcordChat({ community, onCommunityChange, onOverview, onInvite
               key={ch.id}
               onClick={() => setActiveId(ch.id)}
               className={`flex items-center gap-1.5 w-full px-2.5 py-1.5 rounded-lg text-sm text-left transition-colors ${
-                ch.id === activeChannel?.id ? ACTIVE_ROOM : `${unreadChannels.has(ch.id) ? "text-foreground font-medium" : "text-muted-foreground"} hover:text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.05]`
-              } ${mutedChannels.has(ch.id) ? "opacity-50" : ""}`}
+                ch.id === activeChannel?.id ? ACTIVE_ROOM : `${unreadChannels.has(ch.id) && !mutedChannels.has(ch.id) ? "text-foreground font-medium" : "text-muted-foreground"} hover:text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.05]`
+              }`}
               data-testid={`concord-channel-side-${ch.id.slice(0, 8)}`}
             >
               {hangoutIds.has(ch.id) ? <Headphones className="w-3.5 h-3.5 shrink-0 opacity-60" /> : ch.isPrivate ? <Lock className="w-3.5 h-3.5 shrink-0 opacity-60" /> : <Hash className="w-3.5 h-3.5 shrink-0 opacity-60" />}
@@ -1335,8 +1335,8 @@ export function ConcordChat({ community, onCommunityChange, onOverview, onInvite
                     key={ch.id}
                     onClick={() => { setActiveId(ch.id); setChannelSheetOpen(false); }}
                     className={`flex items-center gap-2 w-full px-3 py-2.5 rounded-xl text-sm text-left transition-colors ${
-                      ch.id === activeChannel?.id ? ACTIVE_ROOM : `${unreadChannels.has(ch.id) ? "text-foreground font-medium" : "text-foreground/75"} active:bg-accent`
-                    } ${mutedChannels.has(ch.id) ? "opacity-50" : ""}`}
+                      ch.id === activeChannel?.id ? ACTIVE_ROOM : `${mutedChannels.has(ch.id) ? "text-muted-foreground" : unreadChannels.has(ch.id) ? "text-foreground font-medium" : "text-foreground"} active:bg-accent`
+                    }`}
                     data-testid={`concord-channel-${ch.id.slice(0, 8)}`}
                   >
                     {hangoutIds.has(ch.id) ? <Headphones className="w-4 h-4 shrink-0 opacity-60" /> : ch.isPrivate ? <Lock className="w-4 h-4 shrink-0 opacity-60" /> : <Hash className="w-4 h-4 shrink-0 opacity-60" />}
@@ -1528,7 +1528,7 @@ export function ConcordChat({ community, onCommunityChange, onOverview, onInvite
         <div className="flex items-center gap-2.5 px-3 md:px-4 py-2 border-b border-border/20 shrink-0 bg-primary/5" data-testid="concord-hangout-bar">
           <Headphones className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-foreground/90">Voice call</p>
+            <p className="text-xs font-medium text-foreground">Voice call</p>
             <p className="text-xs text-muted-foreground truncate">Runs on Corny Chat · voice isn't end-to-end encrypted</p>
           </div>
           <button
@@ -2020,7 +2020,7 @@ function QuotedParent({ parent, replyPubkey, mine }: { parent?: ChatMsg; replyPu
           that can push this row past the screen, and the reply line is the one
           place a name is context rather than content. Same colour as the
           person's name everywhere else in the chat. */}
-      <span className="font-semibold text-foreground/80 shrink-0 max-w-[45%] truncate" style={!mine && hasProfile ? { color: senderColor(pk) } : undefined}>{name}</span>
+      <span className="font-semibold text-foreground shrink-0 max-w-[45%] truncate" style={!mine && hasProfile ? { color: senderColor(pk) } : undefined}>{name}</span>
       <span className="truncate text-muted-foreground">
         {parent
           ? <ConcordContentPreview content={parent.content} fallback={parent.media?.length ? "Attachment" : undefined} />
@@ -2127,7 +2127,7 @@ function ConcordMessageRow({ msgId, pubkey, content, media, mine, removable, rem
           <AuthorHoverCard pubkey={pubkey}>
             <Link href={authorNpub ? `/profile/${authorNpub}` : "#"} onClick={(e: React.MouseEvent) => e.stopPropagation()} className="min-w-0 no-underline">
               <span
-                className={`text-[13px] font-semibold truncate cursor-pointer hover:underline underline-offset-2 ${!mine && hasProfile ? "" : "text-foreground/90"}`}
+                className={`text-[13px] font-semibold truncate cursor-pointer hover:underline underline-offset-2 ${!mine && hasProfile ? "" : "text-foreground"}`}
                 style={!mine && hasProfile ? { color: senderColor(pubkey) } : undefined}
               >{name}</span>
             </Link>

@@ -474,8 +474,8 @@ function FloatingCallBar({ call, error, onToggleMic, onLeave }: { call: ActiveCa
       <button onClick={back} className="min-w-0 flex-1 text-left" data-testid="concord-call-floating-back">
         <p className="truncate text-sm font-medium leading-tight">{call.title}</p>
         {error
-          ? <p className="truncate text-[11px] text-destructive" title={error} data-testid="concord-call-floating-error">{error}</p>
-          : <p className="truncate text-[11px] text-muted-foreground">In call{others > 0 ? ` · ${others} other${others === 1 ? "" : "s"}` : ""}</p>}
+          ? <p className="truncate text-xs text-destructive" title={error} data-testid="concord-call-floating-error">{error}</p>
+          : <p className="truncate text-xs text-muted-foreground">In call{others > 0 ? ` · ${others} other${others === 1 ? "" : "s"}` : ""}</p>}
       </button>
       {sound.blocked && (
         <button onClick={() => void sound.start()} aria-label="Tap to hear the call" title="Tap to hear the call" data-testid="concord-call-floating-hear"

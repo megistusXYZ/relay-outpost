@@ -91,7 +91,7 @@ function ReportForm({ community, roster, channelId, message, onDone }: {
             role="radio"
             aria-checked={reason === r}
             onClick={() => setReason(r)}
-            className={`w-full text-left px-3 min-h-11 md:min-h-9 rounded-lg border text-sm transition-colors ${reason === r ? "border-primary/60 bg-primary/10 text-foreground" : "border-border/30 text-foreground/80 hover:bg-muted/30"}`}
+            className={`w-full text-left px-3 min-h-11 md:min-h-9 rounded-lg border text-sm transition-colors ${reason === r ? "border-primary/60 bg-primary/10 text-foreground" : "border-border/30 text-foreground hover:bg-muted/30"}`}
             data-testid={`report-reason-${r}`}
           >
             {REASON_LABEL[r]}
