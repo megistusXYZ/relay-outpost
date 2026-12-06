@@ -783,7 +783,7 @@ function AddFeedBody({
       {hasQuery && !detecting && !searchFetching && (
         <button
           onClick={clearQuery}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground hover:text-muted-foreground/70 transition-colors cursor-pointer"
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           aria-label="Clear search"
         >
           <X className="w-4 h-4" />
@@ -1084,8 +1084,8 @@ function AddFeedBody({
         aria-expanded={manualOpen}
         data-testid="button-toggle-manual-add"
       >
-        <Rss className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-brand/70 transition-colors" />
-        <span className="text-[12px] text-muted-foreground group-hover:text-muted-foreground/80 transition-colors font-medium">
+        <Rss className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-brand transition-colors" />
+        <span className="text-[12px] text-muted-foreground group-hover:text-foreground transition-colors font-medium">
           Add manually
         </span>
         {manualOpen

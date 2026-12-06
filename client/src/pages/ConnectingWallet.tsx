@@ -28,7 +28,7 @@ function WalletProviderCard({ name, url, description }: { name: string; url: str
       <div className="flex items-center gap-2 mb-1">
         <BtcZapIcon className="w-3.5 h-3.5 text-[#F7931A]" />
         <span className="text-xs font-semibold text-foreground">{name}</span>
-        <ExternalLink className="w-2.5 h-2.5 text-muted-foreground group-hover:text-foreground/60 transition-colors ml-auto" />
+        <ExternalLink className="w-2.5 h-2.5 text-muted-foreground group-hover:text-foreground transition-colors ml-auto" />
       </div>
       <p className="text-[12px] text-muted-foreground leading-relaxed">{description}</p>
     </a>

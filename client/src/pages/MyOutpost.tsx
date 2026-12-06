@@ -1622,7 +1622,7 @@ export default function MyOutpost() {
             <button
               type="button"
               onClick={() => setShowWotInfo(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold bg-[rgba(10,10,20,0.75)] dark:bg-[rgba(8,8,18,0.8)] backdrop-blur-xl text-white hover:text-white/80 transition-colors border border-amber-500/20 cursor-pointer hover:scale-105 active:scale-95 transition-transform shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold bg-[rgba(10,10,20,0.75)] dark:bg-[rgba(8,8,18,0.8)] backdrop-blur-xl text-white hover:text-white transition-colors border border-amber-500/20 cursor-pointer hover:scale-105 active:scale-95 transition-transform shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
               Trust paused
@@ -1634,7 +1634,7 @@ export default function MyOutpost() {
             <button
               type="button"
               onClick={() => setShowWotInfo(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold bg-[rgba(10,10,20,0.75)] dark:bg-[rgba(8,8,18,0.8)] backdrop-blur-xl text-white hover:text-white/90 transition-colors border border-brand/25 cursor-pointer hover:scale-105 active:scale-95 transition-transform shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold bg-[rgba(10,10,20,0.75)] dark:bg-[rgba(8,8,18,0.8)] backdrop-blur-xl text-white hover:text-white transition-colors border border-brand/25 cursor-pointer hover:scale-105 active:scale-95 transition-transform shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
               data-testid="badge-wot-building"
             >
               <RelayOutpostInlineLoader className="w-2.5 h-2.5" />
@@ -1644,7 +1644,7 @@ export default function MyOutpost() {
             <button
               type="button"
               onClick={() => setShowWotInfo(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold bg-[rgba(10,10,20,0.75)] dark:bg-[rgba(8,8,18,0.8)] backdrop-blur-xl text-white hover:text-white/80 transition-colors border border-white/[0.08] cursor-pointer hover:scale-105 active:scale-95 transition-transform shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold bg-[rgba(10,10,20,0.75)] dark:bg-[rgba(8,8,18,0.8)] backdrop-blur-xl text-white hover:text-white transition-colors border border-white/[0.08] cursor-pointer hover:scale-105 active:scale-95 transition-transform shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
             >
               <BrainstormIcon className="w-3.5 h-3.5 text-white/50" />
               Trust offline
@@ -1816,7 +1816,7 @@ export default function MyOutpost() {
                 return (
                   <>
                     <div className="inline-flex items-center gap-2 min-w-0 max-w-full">
-                      <Link href={`/outposts/${encodeURIComponent(first.url)}`} className="inline-flex items-center gap-2 hover:text-foreground/80 transition-colors min-w-0">
+                      <Link href={`/outposts/${encodeURIComponent(first.url)}`} className="inline-flex items-center gap-2 hover:text-foreground transition-colors min-w-0">
                         <RelayOutpostIcon className="w-3.5 h-3.5 shrink-0 text-brand/60" />
                         <span className="truncate min-w-0">{firstName}</span>
                         {first.access === "private" && <Lock className="w-2.5 h-2.5 shrink-0 opacity-40" />}
@@ -1836,7 +1836,7 @@ export default function MyOutpost() {
                     {badgesExpanded && rest.map((b) => {
                       const displayName = pubkey ? getBadgeDisplayName(pubkey, b.url, b.name) : b.name;
                       return (
-                        <Link key={b.url} href={`/outposts/${encodeURIComponent(b.url)}`} className="inline-flex items-center gap-2 hover:text-foreground/80 transition-colors w-fit min-w-0 max-w-full">
+                        <Link key={b.url} href={`/outposts/${encodeURIComponent(b.url)}`} className="inline-flex items-center gap-2 hover:text-foreground transition-colors w-fit min-w-0 max-w-full">
                           <RelayOutpostIcon className="w-3.5 h-3.5 shrink-0 text-brand/60" />
                           <span className="truncate min-w-0">{displayName}</span>
                           {b.access === "private" && <Lock className="w-2.5 h-2.5 shrink-0 opacity-40" />}
@@ -2643,7 +2643,7 @@ function EditProfileForm({
                           }}
                           disabled={isFirst}
                           aria-label={`Move ${b.name} up`}
-                          className={`p-0.5 rounded transition-colors ${isFirst ? "text-muted-foreground cursor-default" : "text-muted-foreground hover:text-foreground/70"}`}
+                          className={`p-0.5 rounded transition-colors ${isFirst ? "text-muted-foreground cursor-default" : "text-muted-foreground hover:text-foreground"}`}
                           title="Move up"
                         >
                           <ChevronUp className="w-3 h-3" />
@@ -2658,7 +2658,7 @@ function EditProfileForm({
                           }}
                           disabled={isLast}
                           aria-label={`Move ${b.name} down`}
-                          className={`p-0.5 rounded transition-colors ${isLast ? "text-muted-foreground cursor-default" : "text-muted-foreground hover:text-foreground/70"}`}
+                          className={`p-0.5 rounded transition-colors ${isLast ? "text-muted-foreground cursor-default" : "text-muted-foreground hover:text-foreground"}`}
                           title="Move down"
                         >
                           <ChevronDown className="w-3 h-3" />
@@ -2683,7 +2683,7 @@ function EditProfileForm({
                     </div>
                     <button
                       onClick={() => toggleHidden(b.url)}
-                      className={`p-1 rounded transition-colors shrink-0 ${ isFeatured ? "text-brand" : "text-muted-foreground hover:text-muted-foreground/60" }`}
+                      className={`p-1 rounded transition-colors shrink-0 ${ isFeatured ? "text-brand" : "text-muted-foreground hover:text-foreground" }`}
                       title={isFeatured ? "Hide from profile" : "Show on profile"}
                     >
                       {isFeatured ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -3215,7 +3215,7 @@ function UpcomingStreamsSection({
                             setCustomDays([dayIdx]);
                           }
                         }}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${ recurrence === val ? "border-brand/20 bg-accent text-accent-foreground dark:text-brand" : "border-brand/15 dark:border-brand/10 text-muted-foreground hover:text-muted-foreground/70 hover:border-brand/25" }`}
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${ recurrence === val ? "border-brand/20 bg-accent text-accent-foreground dark:text-brand" : "border-brand/15 dark:border-brand/10 text-muted-foreground hover:text-foreground hover:border-brand/25" }`}
                       >
                         {label}
                       </button>
@@ -3235,7 +3235,7 @@ function UpcomingStreamsSection({
                                 : [...prev, idx].sort()
                             );
                           }}
-                          className={`w-9 h-7 rounded text-xs font-semibold transition-colors border ${ customDays.includes(idx) ? "border-brand/20 bg-accent text-accent-foreground dark:text-brand" : "border-brand/10 text-muted-foreground hover:text-muted-foreground/60 hover:border-brand/20" }`}
+                          className={`w-9 h-7 rounded text-xs font-semibold transition-colors border ${ customDays.includes(idx) ? "border-brand/20 bg-accent text-accent-foreground dark:text-brand" : "border-brand/10 text-muted-foreground hover:text-foreground hover:border-brand/20" }`}
                         >
                           {day}
                         </button>
@@ -3913,7 +3913,7 @@ function RelaysTab({ relayList, writeRelays, readRelays, loaded }: {
         </div>
         <p className="text-xs text-foreground mb-2">Your starred relays — clients can use this list to suggest where to reach you.</p>
         <div className="px-3 py-2 rounded-md border border-dashed border-border/40 dark:border-border/15 text-xs text-muted-foreground">
-          Favorites publishing isn't wired up yet. For now, manage your set in <Link href="/relays" className="underline hover:text-foreground/80">Relays</Link>.
+          Favorites publishing isn't wired up yet. For now, manage your set in <Link href="/relays" className="underline hover:text-foreground">Relays</Link>.
         </div>
       </div>
 

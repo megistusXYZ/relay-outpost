@@ -877,7 +877,7 @@ function FontPanel({ font, onFontChange, currentFont }: {
             role="tab"
             aria-selected={activeCategory === cat.key}
             onClick={() => setActiveCategory(cat.key)}
-            className={`flex-1 py-2 text-[13px] font-medium transition-colors ${FOCUS_RING} ${ activeCategory === cat.key ? "text-foreground border-b-2 border-foreground" : "text-muted-foreground hover:text-muted-foreground/85 hover:bg-accent" }`}
+            className={`flex-1 py-2 text-[13px] font-medium transition-colors ${FOCUS_RING} ${ activeCategory === cat.key ? "text-foreground border-b-2 border-foreground" : "text-muted-foreground hover:text-foreground hover:bg-accent" }`}
           >
             {cat.label}
           </button>
@@ -2549,20 +2549,20 @@ export default function Settings() {
         <div className="border-t border-black/[0.06] dark:border-white/[0.04] mt-3" />
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground mt-3" data-testid="section-legal-links">
-          <Link href="/whats-new" className="hit-area inline-flex items-center gap-1 hover:text-foreground/70 transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-whats-new">
+          <Link href="/whats-new" className="hit-area inline-flex items-center gap-1 hover:text-foreground transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-whats-new">
             What's new
             {hasUnseenChangelog() && <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-label="new updates" />}
           </Link>
           <span aria-hidden="true" className="text-muted-foreground/40">·</span>
-          <Link href="/privacy" className="hit-area hover:text-foreground/70 transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-privacy">
+          <Link href="/privacy" className="hit-area hover:text-foreground transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-privacy">
             Privacy
           </Link>
           <span aria-hidden="true" className="text-muted-foreground/40">·</span>
-          <Link href="/terms" className="hit-area hover:text-foreground/70 transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-covenant">
+          <Link href="/terms" className="hit-area hover:text-foreground transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-covenant">
             Terms
           </Link>
           <span aria-hidden="true" className="text-muted-foreground/40">·</span>
-          <Link href="/child-safety" className="hit-area hover:text-foreground/70 transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-child-safety">
+          <Link href="/child-safety" className="hit-area hover:text-foreground transition-colors underline decoration-dotted underline-offset-2" data-testid="link-settings-child-safety">
             Child safety
           </Link>
         </div>

@@ -2949,7 +2949,7 @@ export default function Profile() {
                 href={profileContent.website.startsWith("http") ? profileContent.website : `https://${profileContent.website}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 hover:text-foreground/80 transition-colors w-fit"
+                className="inline-flex items-center gap-2 hover:text-foreground transition-colors w-fit"
                 data-testid="link-website"
               >
                 <Globe className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
@@ -2964,7 +2964,7 @@ export default function Profile() {
             )}
             <button
               onClick={handleCopyNpub}
-              className="inline-flex items-center gap-2 font-mono hover:text-foreground/80 transition-colors cursor-pointer w-fit"
+              className="inline-flex items-center gap-2 font-mono hover:text-foreground transition-colors cursor-pointer w-fit"
               data-testid="button-copy-npub"
             >
               <img src={nostrOstrich} alt="" className="w-3.5 h-3.5 shrink-0 opacity-50" />
@@ -2981,7 +2981,7 @@ export default function Profile() {
               return (
                 <>
                   <div className="inline-flex items-center gap-2 min-w-0 max-w-full">
-                    <Link href={`/outposts/${encodeURIComponent(first.url)}`} className="inline-flex items-center gap-2 hover:text-foreground/80 transition-colors min-w-0">
+                    <Link href={`/outposts/${encodeURIComponent(first.url)}`} className="inline-flex items-center gap-2 hover:text-foreground transition-colors min-w-0">
                       <RelayOutpostIcon className="w-3.5 h-3.5 shrink-0 text-foreground/60" />
                       <span className="truncate min-w-0">{firstName}</span>
                       {first.access === "private" && <Lock className="w-2.5 h-2.5 shrink-0 opacity-40" />}
@@ -3001,7 +3001,7 @@ export default function Profile() {
                   {badgesExpanded && rest.map((b) => {
                     const displayName = (isOwnProfile && myPubkey) ? getBadgeDisplayName(myPubkey, b.url, b.name) : b.name;
                     return (
-                      <Link key={b.url} href={`/outposts/${encodeURIComponent(b.url)}`} className="inline-flex items-center gap-2 hover:text-foreground/80 transition-colors w-fit min-w-0 max-w-full">
+                      <Link key={b.url} href={`/outposts/${encodeURIComponent(b.url)}`} className="inline-flex items-center gap-2 hover:text-foreground transition-colors w-fit min-w-0 max-w-full">
                         <RelayOutpostIcon className="w-3.5 h-3.5 shrink-0 text-foreground/60" />
                         <span className="truncate min-w-0">{displayName}</span>
                         {b.access === "private" && <Lock className="w-2.5 h-2.5 shrink-0 opacity-40" />}

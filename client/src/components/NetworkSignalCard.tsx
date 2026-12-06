@@ -342,7 +342,7 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
           href="https://brainstorm.nosfabrica.com/what-is-wot"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-muted-foreground hover:text-muted-foreground/60 transition-colors inline-flex items-center gap-1"
+          className="text-xs text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
         >
           Powered by GrapeRank
           <ExternalLink className="w-2 h-2" />

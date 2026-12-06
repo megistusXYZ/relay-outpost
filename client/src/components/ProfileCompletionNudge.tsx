@@ -65,7 +65,7 @@ export function ProfileCompletionNudge({
       </Link>
       <button
         onClick={handleDismiss}
-        className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground/70"
+        className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
         aria-label="Dismiss"
         data-testid="button-dismiss-profile-completion"
       >

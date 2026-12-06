@@ -3174,7 +3174,7 @@ export default function Home() {
                   Enter with Trust Filter (2 Hops)
                 </button>
                 <button
-                  className="w-full py-2 px-5 text-[13px] text-foreground dark:hover:text-white/70 font-medium transition-colors duration-200 flex items-center justify-center gap-1.5 underline underline-offset-2 decoration-foreground/15 hover:decoration-foreground/35 dark:decoration-white/15 dark:hover:decoration-white/35"
+                  className="w-full py-2 px-5 text-[13px] text-foreground dark:hover:text-white font-medium transition-colors duration-200 flex items-center justify-center gap-1.5 underline underline-offset-2 decoration-foreground/15 hover:decoration-foreground/35 dark:decoration-white/15 dark:hover:decoration-white/35"
                   onClick={() => acknowledgeRaw(false)}
                   data-testid="button-raw-gate-unfiltered"
                 >

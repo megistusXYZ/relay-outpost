@@ -324,7 +324,7 @@ export function SidebarOutposts({
                           draggable
                           onDragStart={() => { dragUrlRef.current = o.url; }}
                           onDragEnd={() => { dragUrlRef.current = null; setDragOverUrl(null); }}
-                          className="shrink-0 cursor-grab active:cursor-grabbing p-0.5 -ml-0.5 text-muted-foreground hover:text-muted-foreground/70 opacity-0 group-hover/row:opacity-100 transition-opacity"
+                          className="shrink-0 cursor-grab active:cursor-grabbing p-0.5 -ml-0.5 text-muted-foreground hover:text-foreground opacity-0 group-hover/row:opacity-100 transition-opacity"
                           aria-label={`Drag to reorder ${name}`}
                           title="Drag to reorder"
                           data-testid={`drag-outpost-${normalize(o.url).slice(0, 24)}`}

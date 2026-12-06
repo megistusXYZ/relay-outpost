@@ -710,7 +710,7 @@ export function GalaxyWarpOverlay({ mode, onLaunch, onWarpStarted, onWarpComplet
                     <button
                       type="button"
                       onClick={() => setBetaCodeVisible(!betaCodeVisible)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/30 hover:text-white/60 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/30 hover:text-white transition-colors"
                       data-testid="button-beta-reveal"
                       tabIndex={-1}
                     >

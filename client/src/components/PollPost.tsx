@@ -646,7 +646,7 @@ export const PollPost = memo(function PollPost({ event }: PollPostProps) {
           <div className="border-t border-border/15">
             <button
               onClick={(e) => { e.stopPropagation(); toggleComments(); }}
-              className="flex items-center gap-1.5 px-5 py-2 text-xs text-muted-foreground hover:text-muted-foreground/80 transition-colors w-full"
+              className="flex items-center gap-1.5 px-5 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors w-full"
             >
               <MessageSquare className="w-3 h-3" />
               <span>Comments</span>
