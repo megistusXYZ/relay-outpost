@@ -304,7 +304,7 @@ export function ContentFormatEvolution({ relays: propRelays }: { relays?: string
                   {summary.dominantFormat}
                 </p>
               </div>
-              <p className="text-[10px] text-muted-foreground/50" data-testid="text-dominant-pct">
+              <p className="text-xs text-muted-foreground" data-testid="text-dominant-pct">
                 {summary.dominantPct}% of total
               </p>
             </div>
@@ -317,7 +317,7 @@ export function ContentFormatEvolution({ relays: propRelays }: { relays?: string
                   {summary.fastestGrowing}
                 </p>
               </div>
-              <p className="text-[10px] text-muted-foreground/50" data-testid="text-growth-rate">
+              <p className="text-xs text-muted-foreground" data-testid="text-growth-rate">
                 {summary.growthRate > 0 ? "+" : ""}{summary.growthRate.toFixed(1)}% growth
               </p>
             </div>
@@ -447,7 +447,7 @@ export function ContentFormatEvolution({ relays: propRelays }: { relays?: string
                         <span className="text-xs text-foreground flex-1 min-w-0 truncate">{stat.name}</span>
                         <span className="text-xs font-mono text-brand">{stat.pct}%</span>
                         <DirectionIcon className={`w-3 h-3 shrink-0 ${dirColor}`} />
-                        <span className={`text-[10px] font-mono ${dirColor} shrink-0`}>
+                        <span className={`text-xs font-mono ${dirColor} shrink-0`}>
                           {stat.direction === "up" ? "up" : stat.direction === "down" ? "down" : "flat"} from {stat.firstPct}%
                         </span>
                       </div>

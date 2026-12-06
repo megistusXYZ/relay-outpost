@@ -459,7 +459,7 @@ export function BatchFunnelAnalysis({ relays: propRelays }: { relays?: string[] 
 
         {analysis.status === "done" && analysis.stages.length === 0 && (
           <div
-            className="text-center py-8 text-sm text-muted-foreground/50"
+            className="text-center py-8 text-sm text-muted-foreground"
             data-testid="text-no-data"
           >
             No new accounts found in the selected time range. Try a longer range
@@ -469,7 +469,7 @@ export function BatchFunnelAnalysis({ relays: propRelays }: { relays?: string[] 
 
         {analysis.status === "idle" && (
           <div
-            className="text-center py-8 text-sm text-muted-foreground/50"
+            className="text-center py-8 text-sm text-muted-foreground"
             data-testid="text-idle-message"
           >
             Configure the time range and sample size, then click Run Analysis to

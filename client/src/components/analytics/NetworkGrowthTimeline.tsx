@@ -230,7 +230,7 @@ export function NetworkGrowthTimeline({ relays: propRelays }: { relays?: string[
                   <p className="text-lg font-mono text-amber-800 dark:text-amber-400" data-testid="text-peak-count">
                     {summary.peakDay.count.toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-muted-foreground/50" data-testid="text-peak-date">
+                  <p className="text-xs text-muted-foreground" data-testid="text-peak-date">
                     {summary.peakDay.date}
                   </p>
                 </div>

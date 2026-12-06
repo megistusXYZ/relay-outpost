@@ -216,7 +216,7 @@ function ClientUserList({ users, maxShow = 8 }: { users: string[]; maxShow?: num
       {users.length > maxShow && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="text-[10px] text-brand hover:underline mt-1"
+          className="text-xs text-brand hover:underline mt-1"
         >
           {expanded ? "Show less" : `Show ${users.length - maxShow} more users`}
         </button>
@@ -615,18 +615,18 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <Globe className="w-3.5 h-3.5 text-muted-foreground/50" />
-              <Label className="text-[10px] text-muted-foreground/50">All connected relays</Label>
+              <Label className="text-xs text-muted-foreground">All connected relays</Label>
               <Switch
                 checked={scanAllRelays}
                 onCheckedChange={setScanAllRelays}
                 className="scale-75"
               />
             </div>
-            <span className="text-[10px] text-muted-foreground/40">
+            <span className="text-xs text-muted-foreground">
               {scanRelays.length} relay{scanRelays.length !== 1 ? "s" : ""}
             </span>
             {loading && relayStats.total > 0 && (
-              <span className="text-[10px] text-brand">
+              <span className="text-xs text-brand">
                 {relayStats.responded}/{relayStats.total} relays responded
               </span>
             )}
@@ -641,7 +641,7 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
               {selectedClients.size > 0 && (
                 <button
                   onClick={() => setSelectedClients(new Set())}
-                  className="text-[9px] text-brand hover:underline"
+                  className="text-xs text-brand hover:underline"
                 >
                   Clear ({selectedClients.size})
                 </button>
@@ -662,10 +662,10 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
                 <button
                   key={c.id}
                   onClick={() => toggleClient(c.id)}
-                  className={`px-2 py-1 rounded-md text-[10px] font-medium transition-colors ${
+                  className={`px-2 py-1 rounded-md text-xs font-medium transition-colors ${
                     selectedClients.has(c.id)
                       ? "bg-foreground text-background border border-transparent"
-                      : "bg-black/[0.02] dark:bg-white/[0.03] text-foreground/60 border border-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+                      : "bg-black/[0.02] dark:bg-white/[0.03] text-foreground border border-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
                   }`}
                 >
                   {c.label}
@@ -695,7 +695,7 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
                   <p className="text-sm font-mono text-brand truncate" data-testid="text-top-client">
                     {summary.topClientName}
                   </p>
-                  <p className="text-[10px] text-muted-foreground/50" data-testid="text-top-client-pct">
+                  <p className="text-xs text-muted-foreground" data-testid="text-top-client-pct">
                     {summary.topClientPct}% share
                   </p>
                 </div>
@@ -710,7 +710,7 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
                   <p className="text-lg font-mono text-success dark:text-emerald-400" data-testid="text-identified-pct">
                     {summary.identifiedPct}%
                   </p>
-                  <p className="text-[10px] text-muted-foreground/50">
+                  <p className="text-xs text-muted-foreground">
                     {summary.identifiedCount.toLocaleString()} of {summary.totalEvents.toLocaleString()}
                   </p>
                 </div>
@@ -725,7 +725,7 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
                   <p className="text-lg font-mono text-foreground" data-testid="text-total-users">
                     {summary.totalUniqueUsers.toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-muted-foreground/50">
+                  <p className="text-xs text-muted-foreground">
                     {summary.identifiedUniqueUsers.toLocaleString()} identified
                   </p>
                 </div>
@@ -745,7 +745,7 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
         )}
 
         {summary && (
-          <p className="text-[10px] text-muted-foreground/40 italic">
+          <p className="text-xs text-muted-foreground italic">
             Scanned {scanRelays.length} relay{scanRelays.length !== 1 ? "s" : ""} (defaults{scanAllRelays ? " + communities" : ""}). {summary.identifiedPct}% of events had client identification tags.
           </p>
         )}
@@ -875,7 +875,7 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
                             className="border-b border-brand/5"
                             data-testid={`row-client-${i}`}
                           >
-                            <td className="py-1.5 pr-3 text-muted-foreground/40 font-mono align-top">{i + 1}</td>
+                            <td className="py-1.5 pr-3 text-muted-foreground font-mono align-top">{i + 1}</td>
                             <td className="py-1.5 pr-3 text-foreground align-top" data-testid={`text-client-name-${i}`}>
                               <div>
                                 <button
@@ -912,19 +912,19 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
                             <td className="py-1.5 pr-3 text-right font-mono text-foreground align-top" data-testid={`text-client-users-${i}`}>
                               {client.users.size.toLocaleString()}
                             </td>
-                            <td className="py-1.5 text-right font-mono text-muted-foreground/60 align-top">
+                            <td className="py-1.5 text-right font-mono text-muted-foreground align-top">
                               <div className="flex flex-wrap justify-end gap-1">
                                 {Array.from(client.relays).slice(0, 3).map((r) => {
                                   let host = r;
                                   try { host = new URL(r).hostname; } catch {}
                                   return (
-                                    <span key={r} className="text-[9px] bg-brand/10 rounded px-1 py-0.5 whitespace-nowrap" title={r}>
+                                    <span key={r} className="text-xs bg-brand/10 rounded px-1 py-0.5 whitespace-nowrap" title={r}>
                                       {host}
                                     </span>
                                   );
                                 })}
                                 {client.relays.size > 3 && (
-                                  <span className="text-[9px] text-muted-foreground/40">+{client.relays.size - 3}</span>
+                                  <span className="text-xs text-muted-foreground">+{client.relays.size - 3}</span>
                                 )}
                               </div>
                             </td>
@@ -945,7 +945,7 @@ export function ClientDiversity({ relays: propRelays }: { relays?: string[] }) {
             <p className="text-sm text-muted-foreground">
               Scan your connected relays to discover which clients are active across the network.
             </p>
-            <p className="text-[10px] text-muted-foreground/40">
+            <p className="text-xs text-muted-foreground">
               Filter by specific clients, expand rows to see users, or enable live mode for real-time tracking.
             </p>
           </div>

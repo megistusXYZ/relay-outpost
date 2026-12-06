@@ -536,7 +536,7 @@ export function ChurnResurrection({ relays: propRelays }: { relays?: string[] })
                 </div>
                 <div className="space-y-1.5 max-h-[260px] overflow-y-auto">
                   {stats.churned.length === 0 ? (
-                    <p className="text-xs text-muted-foreground/50" data-testid="text-no-churned">No churned users detected</p>
+                    <p className="text-xs text-muted-foreground" data-testid="text-no-churned">No churned users detected</p>
                   ) : (
                     stats.churned.slice(0, 20).map((user, i) => (
                       <div
@@ -544,9 +544,9 @@ export function ChurnResurrection({ relays: propRelays }: { relays?: string[] })
                         className="flex items-center gap-2 p-2 rounded-lg bg-brand/5 border border-brand/10 text-xs"
                         data-testid={`churned-user-${i}`}
                       >
-                        <span className="text-muted-foreground/40 w-4 text-right font-mono">{i + 1}</span>
+                        <span className="text-muted-foreground w-4 text-right font-mono">{i + 1}</span>
                         <ProfileLink pubkey={user.pubkey} className="text-foreground truncate flex-1" />
-                        <span className="text-muted-foreground/50">
+                        <span className="text-muted-foreground">
                           {new Date(user.lastSeen * 1000).toLocaleDateString()}
                         </span>
                       </div>
@@ -567,7 +567,7 @@ export function ChurnResurrection({ relays: propRelays }: { relays?: string[] })
                 </div>
                 <div className="space-y-1.5 max-h-[260px] overflow-y-auto">
                   {stats.resurrected.length === 0 ? (
-                    <p className="text-xs text-muted-foreground/50" data-testid="text-no-resurrected">No resurrected users detected</p>
+                    <p className="text-xs text-muted-foreground" data-testid="text-no-resurrected">No resurrected users detected</p>
                   ) : (
                     stats.resurrected.slice(0, 20).map((user, i) => (
                       <div
@@ -575,7 +575,7 @@ export function ChurnResurrection({ relays: propRelays }: { relays?: string[] })
                         className="flex items-center gap-2 p-2 rounded-lg bg-brand/5 border border-brand/10 text-xs"
                         data-testid={`resurrected-user-${i}`}
                       >
-                        <span className="text-muted-foreground/40 w-4 text-right font-mono">{i + 1}</span>
+                        <span className="text-muted-foreground w-4 text-right font-mono">{i + 1}</span>
                         <ProfileLink pubkey={user.pubkey} className="text-foreground truncate flex-1" />
                         <div className="flex items-center gap-1.5 flex-shrink-0">
                           {user.firstRecentEvent && (
@@ -583,7 +583,7 @@ export function ChurnResurrection({ relays: propRelays }: { relays?: string[] })
                               {getKindLabel(user.firstRecentEvent.kind)}
                             </Badge>
                           )}
-                          <span className="text-muted-foreground/50">
+                          <span className="text-muted-foreground">
                             {new Date(user.lastSeen * 1000).toLocaleDateString()}
                           </span>
                         </div>

@@ -1037,7 +1037,7 @@ export function OrbitMenu() {
   }, [go]);
 
   const chipClass =
-    "inline-flex items-center gap-1.5 h-11 px-4 rounded-full border text-[12px] font-medium transition-colors border-primary/25 bg-white/70 text-foreground/85 active:bg-primary/10 dark:border-brand/20 dark:bg-white/[0.05] dark:text-white/75 dark:active:bg-white/[0.12]";
+    "inline-flex items-center gap-1.5 h-11 px-4 rounded-full border text-[12px] font-medium transition-colors border-primary/25 bg-white/70 text-foreground active:bg-primary/10 dark:border-brand/20 dark:bg-white/[0.05] dark:text-white dark:active:bg-white/[0.12]";
   // Dock bar — ONE glass container for the utility overflow, every button the
   // same geometry (replaces the old mixed pills/circles). Mobile shows tiny
   // labels under the icons for discoverability; ≥sm is icon-only (tooltips via
@@ -1046,17 +1046,17 @@ export function OrbitMenu() {
   const dockClass =
     "flex w-full max-w-[26rem] items-center justify-between gap-0.5 rounded-2xl border p-1.5 border-primary/25 bg-white/70 dark:border-brand/20 dark:bg-white/[0.05] sm:w-auto sm:max-w-none sm:justify-center sm:gap-1";
   const dockItemClass =
-    "flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-foreground/75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-primary/10 dark:text-white/70 dark:active:bg-white/[0.12] sm:min-h-0 sm:flex-none sm:basis-auto sm:px-2 sm:py-1.5";
+    "flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-primary/10 dark:text-white dark:active:bg-white/[0.12] sm:min-h-0 sm:flex-none sm:basis-auto sm:px-2 sm:py-1.5";
   // The name under each icon (owner, 2026-10-10, from the first-use review):
   // a row of look-alike round icons is where the bug got clicked for the moon.
-  const dockLabelClass = "text-[13px] leading-none font-medium text-foreground/60 dark:text-white/55";
+  const dockLabelClass = "text-[13px] leading-none font-medium text-foreground dark:text-white";
   // Signed-in adds equal flexing so 7–8 items share the mobile row evenly;
   // signed-out items stay content-sized (only 3, the dock hugs them).
   const dockItemFlexClass = "flex-1 basis-0";
   const rowClass =
     "flex min-h-11 w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors border-primary/15 bg-white/70 active:bg-primary/[0.06] dark:border-brand/10 dark:bg-white/[0.03] dark:active:bg-white/[0.08]";
   const microLabelClass =
-    "mb-2 text-[13px] font-semibold text-primary/80 dark:text-brand/70";
+    "mb-2 text-[13px] font-semibold text-primary/80 dark:text-brand";
   const avatarFallbackClass =
     "bg-secondary text-secondary-foreground dark:bg-[hsl(220,18%,14%)] dark:text-brand";
 
@@ -1205,7 +1205,7 @@ export function OrbitMenu() {
                       }
                     }
                   }}
-                  className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground dark:text-white/90 dark:placeholder:text-white/50 focus:outline-none"
+                  className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground dark:text-white dark:placeholder:text-white/50 focus:outline-none"
                   aria-label="Search"
                   aria-expanded={searchDropdownVisible || recentsDropdownVisible}
                   data-testid="orbit-search-input"
@@ -1213,7 +1213,7 @@ export function OrbitMenu() {
                 {/* Desktop-only affordance: this launcher answers the ⌘K/Ctrl-K
                     global hotkey the Stories rail binds. */}
                 <kbd
-                  className="ml-auto hidden shrink-0 items-center gap-0.5 rounded border border-brand/20 bg-brand/[0.08] px-1.5 py-0.5 text-[10px] font-mono text-brand/60 md:inline-flex"
+                  className="ml-auto hidden shrink-0 items-center gap-0.5 rounded border border-brand/20 bg-brand/[0.08] px-1.5 py-0.5 text-xs font-mono text-brand md:inline-flex"
                   aria-hidden="true"
                   data-testid="orbit-search-shortcut"
                 >
@@ -1252,8 +1252,8 @@ export function OrbitMenu() {
                           </AvatarFallback>
                         </Avatar>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium text-foreground dark:text-white/90">{name}</span>
-                          <span className="block truncate text-[11px] text-muted-foreground dark:text-white/45">
+                          <span className="block truncate text-[13px] font-medium text-foreground dark:text-white">{name}</span>
+                          <span className="block truncate text-xs text-muted-foreground dark:text-muted-foreground">
                             {nip05 || shortenNpub(formatNpub(ev.pubkey))}
                           </span>
                         </span>
@@ -1285,7 +1285,7 @@ export function OrbitMenu() {
                   {recentPeople.length > 0 && (
                     <div className="px-3 pb-1 pt-2" data-testid="orbit-recent-people">
                       <div className="flex items-center justify-between pb-1.5">
-                        <span className="text-[13px] font-semibold text-brand/80 dark:text-brand/70">
+                        <span className="text-[13px] font-semibold text-brand dark:text-brand">
                           Recent people
                         </span>
                         {/* Clear-all, mirroring the Recent searches header — the
@@ -1297,7 +1297,7 @@ export function OrbitMenu() {
                             clearRecentProfiles(pubkey!);
                             setRecentPeople([]);
                           }}
-                          className="min-h-[24px] px-1.5 text-[11px] font-medium text-muted-foreground active:text-foreground dark:text-white/45 dark:active:text-white/80"
+                          className="min-h-[24px] px-1.5 text-xs font-medium text-muted-foreground active:text-foreground dark:text-muted-foreground dark:active:text-white/80"
                           data-testid="orbit-recent-people-clear"
                         >
                           Clear
@@ -1321,7 +1321,7 @@ export function OrbitMenu() {
                                     {label.slice(0, 2).toUpperCase()}
                                   </AvatarFallback>
                                 </Avatar>
-                                <span className="w-full truncate text-center text-[10px] text-muted-foreground dark:text-white/50">
+                                <span className="w-full truncate text-center text-xs text-muted-foreground dark:text-muted-foreground">
                                   {label}
                                 </span>
                               </button>
@@ -1329,7 +1329,7 @@ export function OrbitMenu() {
                                 type="button"
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => dismissRecentPerson(p.pubkey)}
-                                className="absolute -right-1 -top-0.5 flex h-6 w-6 items-center justify-center rounded-full border bg-white text-muted-foreground/60 active:text-foreground border-border/60 dark:border-white/15 dark:bg-[hsl(220,20%,10%)] dark:text-white/40 dark:active:text-white/80"
+                                className="absolute -right-1 -top-0.5 flex h-6 w-6 items-center justify-center rounded-full border bg-white text-muted-foreground/60 active:text-foreground border-border/60 dark:border-white/15 dark:bg-[hsl(220,20%,10%)] dark:text-muted-foreground dark:active:text-white/80"
                                 aria-label={`Remove ${label} from recent people`}
                                 data-testid={`orbit-recent-person-dismiss-${p.pubkey.slice(0, 8)}`}
                               >
@@ -1344,7 +1344,7 @@ export function OrbitMenu() {
                   {recentSearches.length > 0 && (
                     <>
                       <div className={`flex items-center justify-between px-3 pb-0.5 pt-2 ${recentPeople.length > 0 ? "border-t border-brand/10 dark:border-brand/15" : ""}`}>
-                        <span className="text-[13px] font-semibold text-brand/80 dark:text-brand/70">
+                        <span className="text-[13px] font-semibold text-brand dark:text-brand">
                           Recent
                         </span>
                         <button
@@ -1354,7 +1354,7 @@ export function OrbitMenu() {
                             clearRecentSearches(pubkey);
                             setRecentSearches([]);
                           }}
-                          className="min-h-[24px] px-1.5 text-[11px] font-medium text-muted-foreground active:text-foreground dark:text-white/45 dark:active:text-white/80"
+                          className="min-h-[24px] px-1.5 text-xs font-medium text-muted-foreground active:text-foreground dark:text-muted-foreground dark:active:text-white/80"
                           data-testid="orbit-recent-searches-clear"
                         >
                           Clear
@@ -1369,8 +1369,8 @@ export function OrbitMenu() {
                           className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left transition-colors active:bg-primary/[0.08] dark:active:bg-white/[0.1]"
                           data-testid={`orbit-recent-search-${q.slice(0, 16)}`}
                         >
-                          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70 dark:text-white/40" />
-                          <span className="min-w-0 flex-1 truncate text-[13px] text-foreground/90 dark:text-white/85">{q}</span>
+                          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70 dark:text-muted-foreground" />
+                          <span className="min-w-0 flex-1 truncate text-[13px] text-foreground dark:text-white">{q}</span>
                         </button>
                       ))}
                     </>
@@ -1475,7 +1475,7 @@ export function OrbitMenu() {
                         }}
                       >
                         <entry.icon
-                          className={`h-6 w-6 ${ active ? "text-brand" : isCreate ? "text-brand" : "text-foreground/80 dark:text-white/85" }`}
+                          className={`h-6 w-6 ${ active ? "text-brand" : isCreate ? "text-brand" : "text-foreground/80 dark:text-white" }`}
                         />
                       </span>
                       {/* The count used to live in the label text ("Chats · 3").
@@ -1484,7 +1484,7 @@ export function OrbitMenu() {
                           removing a word would have quietly removed the number. */}
                       {entry.count !== undefined && (
                         <span
-                          className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-background"
+                          className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground ring-2 ring-background"
                           data-testid={`${entry.testId}-count`}
                         >
                           {fmtCount(entry.count)}
@@ -1514,9 +1514,9 @@ export function OrbitMenu() {
                   style={{ boxShadow: cardShadow, animationDelay: `${180 + i * 60}ms` }}
                   data-testid={card.testId}
                 >
-                  <span className="block text-[13px] font-semibold text-foreground dark:text-white/90">{card.title}</span>
+                  <span className="block text-[13px] font-semibold text-foreground dark:text-white">{card.title}</span>
                   <span
-                    className="mt-0.5 block text-[12px] leading-snug text-muted-foreground dark:text-white/60"
+                    className="mt-0.5 block text-[12px] leading-snug text-muted-foreground dark:text-muted-foreground"
                     style={{
                       display: "-webkit-box",
                       WebkitLineClamp: 2,
@@ -1564,7 +1564,7 @@ export function OrbitMenu() {
                         </Avatar>
                         <span className="min-w-0 flex-1">
                           {primary ? (
-                            <span className="block truncate text-[12px] font-medium text-foreground/90 dark:text-white/85">
+                            <span className="block truncate text-[12px] font-medium text-foreground dark:text-white">
                               {primary}
                             </span>
                           ) : (
@@ -1573,19 +1573,19 @@ export function OrbitMenu() {
                             <span className="block h-3 w-24 animate-pulse rounded bg-primary/15 dark:bg-white/15" aria-hidden="true" />
                           )}
                           {r.secondary && (
-                            <span className="block truncate text-[10px] text-muted-foreground/80 dark:text-white/40">
+                            <span className="block truncate text-xs text-muted-foreground dark:text-muted-foreground">
                               {r.secondary}
                             </span>
                           )}
                         </span>
-                        <span className="shrink-0 text-[12px] text-muted-foreground/70 dark:text-white/40 font-medium">
+                        <span className="shrink-0 text-[12px] text-muted-foreground dark:text-muted-foreground font-medium">
                           {r.typeLabel}
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => dismissRecentRow(r.key)}
-                        className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground/50 active:text-foreground dark:text-white/30 dark:active:text-white/70"
+                        className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground/50 active:text-foreground dark:text-muted-foreground dark:active:text-white/70"
                         aria-label={`Dismiss ${primary ?? r.typeLabel} suggestion`}
                         data-testid={`${r.testId}-dismiss`}
                       >
@@ -1612,7 +1612,7 @@ export function OrbitMenu() {
                   className={`${rowClass} pr-11`}
                   data-testid={upNextRow.testId}
                 >
-                  <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-foreground/90 dark:text-white/85">
+                  <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-foreground dark:text-white">
                     {upNextRow.primary}
                   </span>
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 text-brand/60" />
@@ -1620,7 +1620,7 @@ export function OrbitMenu() {
                 <button
                   type="button"
                   onClick={() => dismissUpNext(upNextRow.suggestionId)}
-                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground/50 active:text-foreground dark:text-white/30 dark:active:text-white/70"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground/50 active:text-foreground dark:text-muted-foreground dark:active:text-white/70"
                   aria-label="Dismiss suggestion"
                   data-testid={`${upNextRow.testId}-dismiss`}
                 >
@@ -1660,10 +1660,10 @@ export function OrbitMenu() {
                       </AvatarFallback>
                     </Avatar>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-foreground/90 dark:text-white/90">
+                      <span className="block truncate text-[13px] font-medium text-foreground dark:text-white">
                         {displayName || npub}
                       </span>
-                      <span className="block truncate text-[11px] text-muted-foreground/80 dark:text-white/45">
+                      <span className="block truncate text-xs text-muted-foreground dark:text-muted-foreground">
                         View profile
                       </span>
                     </span>
@@ -1677,10 +1677,10 @@ export function OrbitMenu() {
                     className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left active:bg-primary/[0.08] dark:active:bg-white/[0.1]"
                     data-testid="orbit-account-edit-profile"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground dark:text-white/50">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground dark:text-muted-foreground">
                       <SquarePen className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="text-[13px] font-medium text-foreground/85 dark:text-white/85">Edit profile</span>
+                    <span className="text-[13px] font-medium text-foreground dark:text-white">Edit profile</span>
                   </button>
                   <div className="mx-2 my-1 h-px bg-primary/10 dark:bg-white/[0.08]" aria-hidden="true" />
                   {accounts.map((acct) => {
@@ -1705,8 +1705,8 @@ export function OrbitMenu() {
                             </AvatarFallback>
                           </Avatar>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-medium text-foreground/90 dark:text-white/90">{name}</span>
-                            <span className="block truncate text-[11px] text-muted-foreground/80 dark:text-white/45">
+                            <span className="block truncate text-[13px] font-medium text-foreground dark:text-white">{name}</span>
+                            <span className="block truncate text-xs text-muted-foreground dark:text-muted-foreground">
                               {shortenNpub(formatNpub(acct.pubkey))}
                             </span>
                           </span>
@@ -1718,7 +1718,7 @@ export function OrbitMenu() {
                           <button
                             type="button"
                             onClick={() => handleRemoveAccount(acct)}
-                            className="inline-flex h-11 shrink-0 items-center rounded-xl border border-red-500/40 bg-red-500/15 px-3 text-[11px] font-medium text-red-600 active:bg-red-500/25 dark:text-red-300"
+                            className="inline-flex h-11 shrink-0 items-center rounded-xl border border-red-500/40 bg-red-500/15 px-3 text-xs font-medium text-red-600 active:bg-red-500/25 dark:text-red-300"
                             data-testid={`orbit-account-remove-confirm-${acct.pubkey.slice(0, 8)}`}
                           >
                             {isActive ? "Sign out" : "Remove"}
@@ -1727,7 +1727,7 @@ export function OrbitMenu() {
                           <button
                             type="button"
                             onClick={() => setRemoveArmedPk(acct.pubkey)}
-                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 active:bg-primary/[0.08] active:text-foreground dark:text-white/40 dark:active:bg-white/[0.1] dark:active:text-white/70"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 active:bg-primary/[0.08] active:text-foreground dark:text-muted-foreground dark:active:bg-white/[0.1] dark:active:text-white/70"
                             aria-label={`Remove ${name} from this device`}
                             data-testid={`orbit-account-remove-${acct.pubkey.slice(0, 8)}`}
                           >
@@ -1747,7 +1747,7 @@ export function OrbitMenu() {
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-brand/40 text-brand">
                       <UserPlus className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="text-[13px] font-medium text-foreground/85 dark:text-white/85">Add account</span>
+                    <span className="text-[13px] font-medium text-foreground dark:text-white">Add account</span>
                   </button>
                   <button
                     type="button"
@@ -1755,10 +1755,10 @@ export function OrbitMenu() {
                     className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left active:bg-primary/[0.08] dark:active:bg-white/[0.1]"
                     data-testid="orbit-account-menu-link"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground dark:text-white/50">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground dark:text-muted-foreground">
                       <Settings className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="text-[13px] font-medium text-foreground/70 dark:text-white/70">Account menu</span>
+                    <span className="text-[13px] font-medium text-foreground dark:text-white">Account menu</span>
                   </button>
                   <div className="mx-2 my-1 h-px bg-primary/10 dark:bg-white/[0.08]" aria-hidden="true" />
                   {/* Sign out — folded in from the old standalone chip; arms
@@ -1773,10 +1773,10 @@ export function OrbitMenu() {
                     className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left active:bg-red-500/10 dark:active:bg-red-500/15"
                     data-testid="orbit-chip-signout"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-red-600/80 dark:text-red-300/80">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-danger">
                       <LogOut className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="text-[13px] font-medium text-danger dark:text-red-300/90">Sign out</span>
+                    <span className="text-[13px] font-medium text-danger dark:text-red-300">Sign out</span>
                   </button>
                 </div>
               )}
@@ -1804,7 +1804,7 @@ export function OrbitMenu() {
                           {displayName ? displayName.slice(0, 2).toUpperCase() : npub ? npub.slice(0, 2).toUpperCase() : "?"}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="max-w-[40vw] truncate text-[12px] font-medium text-foreground/90 dark:text-white/85">
+                      <span className="max-w-[40vw] truncate text-[12px] font-medium text-foreground dark:text-white">
                         {displayName || npub}
                       </span>
                     </button>
@@ -1817,7 +1817,7 @@ export function OrbitMenu() {
                         }
                         setAccountPanelOpen((v) => !v);
                       }}
-                      className="flex items-center gap-1 self-stretch rounded-full px-1 text-[11px] text-brand/70 transition-colors active:bg-brand/10 dark:text-brand/80 dark:active:bg-white/[0.12] font-medium"
+                      className="flex items-center gap-1 self-stretch rounded-full px-1 text-xs text-brand transition-colors active:bg-brand/10 dark:text-brand dark:active:bg-white/[0.12] font-medium"
                       aria-label={accountPanelOpen ? "Close account switcher" : "Switch account"}
                       aria-expanded={accountPanelOpen}
                       data-testid="orbit-identity-account-toggle"
@@ -1837,11 +1837,11 @@ export function OrbitMenu() {
                   {/* Offered only once this device has seen the account's
                       encrypted group list, the backup that brings them back. */}
                   {hasSeenList(pubkey) && (
-                    <label className="flex items-start gap-2 min-h-11 py-1 text-[12px] text-foreground/75 dark:text-white/70 cursor-pointer">
+                    <label className="flex items-start gap-2 min-h-11 py-1 text-[12px] text-foreground dark:text-white cursor-pointer">
                       <input type="checkbox" checked={wipeChats} onChange={(e) => setWipeChats(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" data-testid="orbit-signout-wipe-chats" />
                       <span>
                         Also remove my private group chats from this device
-                        <span className="block text-[11px] text-muted-foreground/60">They come back when you sign in again, from your encrypted backup.</span>
+                        <span className="block text-xs text-muted-foreground">They come back when you sign in again, from your encrypted backup.</span>
                       </span>
                     </label>
                   )}
@@ -1875,7 +1875,7 @@ export function OrbitMenu() {
                       <button
                         type="button"
                         onClick={() => go("/account?tab=wallet")}
-                        className={`${dockItemClass} ${dockItemFlexClass} !text-amber-600 dark:!text-amber-800/90 dark:text-amber-300/90`}
+                        className={`${dockItemClass} ${dockItemFlexClass} !text-amber-600 dark:!text-amber-800 dark:text-amber-300`}
                         aria-label="Wallet"
                         title="Wallet"
                         data-testid="orbit-chip-wallet"
@@ -2007,7 +2007,7 @@ export function OrbitMenu() {
                 </div>
               )}
               {/* Micro links the drawer surfaced via the beta dialog. */}
-              <div className="flex items-center gap-3 text-[10px] text-muted-foreground/80 dark:text-white/35">
+              <div className="flex items-center gap-3 text-xs text-muted-foreground dark:text-muted-foreground">
                 <button type="button" onClick={() => go("/terms")} className="min-h-[24px] px-1 underline-offset-2 active:text-foreground dark:active:text-white/60" data-testid="orbit-link-terms">
                   Terms
                 </button>

@@ -611,12 +611,12 @@ export function UserAdoptionFunnel({ pubkey: propPubkey, relays: propRelays }: U
                       >
                         <Icon
                           className={`w-3.5 h-3.5 shrink-0 ${
-                            completed ? "text-brand" : "text-muted-foreground/40"
+                            completed ? "text-brand" : "text-muted-foreground"
                           }`}
                         />
                         <span
                           className={`text-xs font-medium ${
-                            completed ? "text-foreground" : "text-muted-foreground/50"
+                            completed ? "text-foreground" : "text-muted-foreground"
                           }`}
                           data-testid={`text-milestone-label-${milestone.key}`}
                         >
@@ -624,7 +624,7 @@ export function UserAdoptionFunnel({ pubkey: propPubkey, relays: propRelays }: U
                         </span>
                         {timeSincePrev && (
                           <span
-                            className="text-[10px] text-muted-foreground/40 font-mono"
+                            className="text-xs text-muted-foreground font-mono"
                             data-testid={`text-time-since-${milestone.key}`}
                           >
                             {timeSincePrev}
@@ -639,12 +639,12 @@ export function UserAdoptionFunnel({ pubkey: propPubkey, relays: propRelays }: U
                       {completed && milestone.timestamp && (
                         <div className="mt-0.5 flex items-center gap-2 flex-wrap">
                           <span
-                            className="text-[10px] font-mono text-brand"
+                            className="text-xs font-mono text-brand"
                             data-testid={`text-milestone-date-${milestone.key}`}
                           >
                             {format(new Date(milestone.timestamp * 1000), "MMM d, yyyy HH:mm")}
                           </span>
-                          <span className="text-[10px] text-muted-foreground/40">
+                          <span className="text-xs text-muted-foreground">
                             ({formatDistanceToNow(new Date(milestone.timestamp * 1000), { addSuffix: true })})
                           </span>
                         </div>
@@ -667,18 +667,18 @@ export function UserAdoptionFunnel({ pubkey: propPubkey, relays: propRelays }: U
                               {eventSummary.label}
                             </span>
                             {milestone.event && (
-                              <span className="text-[9px] font-mono text-muted-foreground/30">
+                              <span className="text-xs font-mono text-muted-foreground">
                                 Kind {milestone.event.kind}
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-foreground/80 break-words leading-relaxed">
+                          <p className="text-xs text-foreground break-words leading-relaxed">
                             {eventSummary.detail}
                           </p>
                           {eventSummary.noteId && (
                             <a
                               href={`/thread/${eventSummary.noteId}`}
-                              className="inline-flex items-center gap-1 text-[10px] text-brand hover:underline mt-1"
+                              className="inline-flex items-center gap-1 text-xs text-brand hover:underline mt-1"
                               data-testid={`link-event-${milestone.key}`}
                             >
                               <ExternalLink className="w-2.5 h-2.5" />
@@ -686,7 +686,7 @@ export function UserAdoptionFunnel({ pubkey: propPubkey, relays: propRelays }: U
                             </a>
                           )}
                           {milestone.event && (
-                            <p className="text-[9px] font-mono text-muted-foreground/20 truncate mt-0.5">
+                            <p className="text-xs font-mono text-muted-foreground truncate mt-0.5">
                               ID: {milestone.event.id.slice(0, 16)}...
                             </p>
                           )}
@@ -717,17 +717,17 @@ export function UserAdoptionFunnel({ pubkey: propPubkey, relays: propRelays }: U
                           <span className={`text-sm font-display ${stage.color}`} data-testid="text-stage-name">
                             {stage.name}
                           </span>
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0" data-testid="badge-pace">
+                          <Badge variant="outline" className="text-xs px-1.5 py-0" data-testid="badge-pace">
                             {pace.label}
                           </Badge>
                         </div>
-                        <p className="text-[10px] text-muted-foreground/60 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           {completedCount} of {totalCount} milestones{timeSpanLabel ? ` · ${timeSpanLabel} span` : ""}
                         </p>
                       </div>
                     </div>
 
-                    <p className="text-xs text-muted-foreground/70 italic" data-testid="text-pace-description">
+                    <p className="text-xs text-muted-foreground italic" data-testid="text-pace-description">
                       {pace.description}
                     </p>
                   </div>
@@ -736,7 +736,7 @@ export function UserAdoptionFunnel({ pubkey: propPubkey, relays: propRelays }: U
                     <p className="text-[13px] text-muted-foreground font-medium">
                       Adoption analysis
                     </p>
-                    <p className="text-xs text-foreground/80 leading-relaxed" data-testid="text-narrative">
+                    <p className="text-xs text-foreground leading-relaxed" data-testid="text-narrative">
                       {narrative.split("**").map((part, i) =>
                         i % 2 === 1 ? (
                           <strong key={i} className="text-foreground font-medium">{part}</strong>

@@ -38,7 +38,7 @@ function RelationshipBadge({ relationship }: { relationship: string }) {
   const c = config[relationship];
   if (!c) return null;
   return (
-    <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full border ${c.className}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full border ${c.className}`}>
       {c.label}
     </span>
   );
@@ -85,7 +85,7 @@ function SignalGauge({ influence }: { influence: number | null }) {
         <span className={`text-xs font-semibold ${tierColor}`}>
           {getSignalTierLabel(tier)}
         </span>
-        <span className="text-[10px] text-muted-foreground/60">
+        <span className="text-xs text-muted-foreground">
           Network influence score
         </span>
       </div>
@@ -190,7 +190,7 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
           <Signal className="w-3.5 h-3.5 text-muted-foreground/30" />
           <span className="text-[12px] font-medium text-muted-foreground">Network trust</span>
         </div>
-        <p className="text-[11px] text-muted-foreground/50 mt-2 leading-relaxed">
+        <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
           Web of Trust is disabled. Enable it in Settings to see trust scores.
         </p>
       </div>
@@ -208,14 +208,14 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
         <div className="flex items-start gap-2.5">
           <Signal className="w-4 h-4 text-brand/60 mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-foreground/80">Network trust</p>
-            <p className="text-[11px] text-muted-foreground/70 mt-1 leading-relaxed">
+            <p className="text-xs font-medium text-foreground">Network trust</p>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
               Calculate your personalized network trust score to see trust data across profiles.
             </p>
             <button
               onClick={handleCalculate}
               disabled={triggering || !observerPubkey}
-              className="inline-flex items-center gap-1 text-[11px] text-brand hover:text-brand dark:hover:text-brand-strong transition-colors mt-2 disabled:opacity-50"
+              className="inline-flex items-center gap-1 text-xs text-brand hover:text-brand dark:hover:text-brand-strong transition-colors mt-2 disabled:opacity-50"
               data-testid="button-calculate-wot"
             >
               {triggering ? (
@@ -239,7 +239,7 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
       <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-1.5">
           <Signal className="w-3.5 h-3.5 text-brand/60" />
-          <span className="text-[12px] font-medium text-muted-foreground/70">Network trust</span>
+          <span className="text-[12px] font-medium text-muted-foreground">Network trust</span>
         </div>
         {score.relationship !== "none" && (
           <RelationshipBadge relationship={score.relationship} />
@@ -251,21 +251,21 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
       {(score.followedByCount > 0 || score.followingCount > 0 || score.trustedReporters !== null) && (
         <div className="flex items-center gap-3 mt-2.5 pt-2.5 border-t border-border/20">
           {score.followedByCount > 0 && (
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <Users className="w-3 h-3" />
               <span className="tabular-nums">{score.followedByCount.toLocaleString()}</span>
               <span>followers</span>
             </div>
           )}
           {score.followingCount > 0 && (
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <Users className="w-3 h-3" />
               <span className="tabular-nums">{score.followingCount.toLocaleString()}</span>
               <span>following</span>
             </div>
           )}
           {score.trustedReporters !== null && score.trustedReporters > 0 && (
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <Shield className="w-3 h-3" />
               <span className="tabular-nums">{score.trustedReporters}</span>
               <span>vouchers</span>
@@ -279,14 +279,14 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
           <div className="flex items-center justify-between">
             {recalculating ? (
               <div className="flex flex-col">
-                <span className="text-[10px] text-brand/70 inline-flex items-center gap-1">
+                <span className="text-xs text-brand inline-flex items-center gap-1">
                   <RelayOutpostInlineLoader className="w-2.5 h-2.5" />
                   Recalculating...
                 </span>
-                <span className="text-[9px] text-brand/50 ml-3.5">~15-20 min</span>
+                <span className="text-xs text-brand ml-3.5">~15-20 min</span>
               </div>
             ) : (
-              <span className="text-[10px] text-muted-foreground/50">
+              <span className="text-xs text-muted-foreground">
                 Last calculated: {formatTimeAgo(selfData.lastCalculated)}
               </span>
             )}
@@ -295,7 +295,7 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
                 href="https://brainstorm.nosfabrica.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[10px] text-muted-foreground/40 hover:text-brand transition-colors inline-flex items-center gap-0.5"
+                className="text-xs text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-0.5"
               >
                 View on Brainstorm
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -305,7 +305,7 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
                 <button
                   onClick={requestRecalc}
                   disabled={triggering || !observerPubkey}
-                  className="text-[10px] text-brand/60 hover:text-brand-strong transition-colors inline-flex items-center gap-0.5 disabled:opacity-50"
+                  className="text-xs text-brand hover:text-brand-strong transition-colors inline-flex items-center gap-0.5 disabled:opacity-50"
                   data-testid="button-recalculate-wot"
                 >
                   {triggering ? "Starting…" : "Recalculate"}
@@ -342,7 +342,7 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
           href="https://brainstorm.nosfabrica.com/what-is-wot"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[9px] text-muted-foreground/40 hover:text-muted-foreground/60 transition-colors inline-flex items-center gap-1"
+          className="text-xs text-muted-foreground hover:text-muted-foreground/60 transition-colors inline-flex items-center gap-1"
         >
           Powered by GrapeRank
           <ExternalLink className="w-2 h-2" />

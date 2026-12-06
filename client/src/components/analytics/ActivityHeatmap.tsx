@@ -229,15 +229,15 @@ function EventRow({ event }: { event: Event }) {
   return (
     <div className="flex items-start gap-2 py-2 px-3 rounded-lg hover:bg-brand/5 transition-colors group" data-testid={`event-row-${event.id.slice(0, 8)}`}>
       <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-        <span className="text-[10px] text-muted-foreground/50 font-mono w-10">{time}</span>
+        <span className="text-xs text-muted-foreground font-mono w-10">{time}</span>
         <Icon className={`w-3.5 h-3.5 ${meta.color}`} />
       </div>
       <div className="flex-1 min-w-0 space-y-0.5">
         {category === "notes" && (
           <>
-            <p className="text-xs text-foreground/80 leading-relaxed">{truncateContent(event.content)}</p>
+            <p className="text-xs text-foreground leading-relaxed">{truncateContent(event.content)}</p>
             {noteId && (
-              <Link href={`/thread/${noteId}`} className="text-[10px] text-brand hover:underline" data-testid={`link-thread-${event.id.slice(0, 8)}`}>
+              <Link href={`/thread/${noteId}`} className="text-xs text-brand hover:underline" data-testid={`link-thread-${event.id.slice(0, 8)}`}>
                 Open thread →
               </Link>
             )}
@@ -246,15 +246,15 @@ function EventRow({ event }: { event: Event }) {
 
         {category === "replies" && (
           <>
-            <p className="text-xs text-foreground/80 leading-relaxed">{truncateContent(event.content)}</p>
+            <p className="text-xs text-foreground leading-relaxed">{truncateContent(event.content)}</p>
             <div className="flex items-center gap-1.5 flex-wrap">
               {taggedPubkey && (
-                <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
-                  replied to <ProfileAvatar pubkey={taggedPubkey} /> <ProfileLink pubkey={taggedPubkey} className="text-sky-400 text-[10px]" showAvatar={false} />
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  replied to <ProfileAvatar pubkey={taggedPubkey} /> <ProfileLink pubkey={taggedPubkey} className="text-sky-400 text-xs" showAvatar={false} />
                 </span>
               )}
               {replyNoteId && (
-                <Link href={`/thread/${replyNoteId}`} className="text-[10px] text-brand hover:underline" data-testid={`link-reply-thread-${event.id.slice(0, 8)}`}>
+                <Link href={`/thread/${replyNoteId}`} className="text-xs text-brand hover:underline" data-testid={`link-reply-thread-${event.id.slice(0, 8)}`}>
                   View context →
                 </Link>
               )}
@@ -264,7 +264,7 @@ function EventRow({ event }: { event: Event }) {
 
         {category === "reposts" && (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs text-success dark:text-emerald-400/70">Reposted</span>
+            <span className="text-xs text-success dark:text-emerald-400">Reposted</span>
             {taggedPubkey && (
               <span className="flex items-center gap-1">
                 <ProfileAvatar pubkey={taggedPubkey} />
@@ -277,7 +277,7 @@ function EventRow({ event }: { event: Event }) {
               try {
                 const nid = nip19.noteEncode(eTag[1]);
                 return (
-                  <Link href={`/thread/${nid}`} className="text-[10px] text-brand hover:underline">
+                  <Link href={`/thread/${nid}`} className="text-xs text-brand hover:underline">
                     View →
                   </Link>
                 );
@@ -288,16 +288,16 @@ function EventRow({ event }: { event: Event }) {
 
         {category === "reactions" && (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-pink-500/20 text-pink-400">
+            <Badge variant="outline" className="text-xs px-1.5 py-0 border-pink-500/20 text-pink-400">
               {reactionContent === "+" ? <Heart className="w-2.5 h-2.5 fill-pink-400" /> : reactionContent}
             </Badge>
             {taggedPubkey && (
-              <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 on <ProfileAvatar pubkey={taggedPubkey} /> <ProfileLink pubkey={taggedPubkey} className="text-xs text-pink-400" showAvatar={false} />
               </span>
             )}
             {reactionTargetId && (
-              <Link href={`/thread/${reactionTargetId}`} className="text-[10px] text-brand hover:underline">
+              <Link href={`/thread/${reactionTargetId}`} className="text-xs text-brand hover:underline">
                 View post →
               </Link>
             )}
@@ -306,11 +306,11 @@ function EventRow({ event }: { event: Event }) {
 
         {category === "zaps" && (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500/20 text-amber-800 dark:text-amber-400 font-mono gap-0.5">
+            <Badge variant="outline" className="text-xs px-1.5 py-0 border-amber-500/20 text-amber-800 dark:text-amber-400 font-mono gap-0.5">
               <Zap className="w-2.5 h-2.5" /> {zapAmount > 0 ? zapAmount.toLocaleString() + " sats" : "zap"}
             </Badge>
             {taggedPubkey && (
-              <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 to <ProfileAvatar pubkey={taggedPubkey} /> <ProfileLink pubkey={taggedPubkey} className="text-xs text-amber-800 dark:text-amber-400" showAvatar={false} />
               </span>
             )}
@@ -319,9 +319,9 @@ function EventRow({ event }: { event: Event }) {
 
         {category === "dms" && (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs text-success dark:text-green-400/70">Encrypted message</span>
+            <span className="text-xs text-success dark:text-green-400">Encrypted message</span>
             {taggedPubkey && (
-              <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 to <ProfileAvatar pubkey={taggedPubkey} /> <ProfileLink pubkey={taggedPubkey} className="text-xs text-success dark:text-green-400" showAvatar={false} />
               </span>
             )}
@@ -330,9 +330,9 @@ function EventRow({ event }: { event: Event }) {
 
         {category === "media" && (
           <>
-            <p className="text-xs text-foreground/80">{truncateContent(event.content || "Media post")}</p>
+            <p className="text-xs text-foreground">{truncateContent(event.content || "Media post")}</p>
             {noteId && (
-              <Link href={`/thread/${noteId}`} className="text-[10px] text-brand hover:underline">
+              <Link href={`/thread/${noteId}`} className="text-xs text-brand hover:underline">
                 View →
               </Link>
             )}
@@ -341,11 +341,11 @@ function EventRow({ event }: { event: Event }) {
 
         {category === "articles" && (
           <>
-            <p className="text-xs text-foreground/80">
+            <p className="text-xs text-foreground">
               {event.tags.find(t => t[0] === "title")?.[1] || truncateContent(event.content)}
             </p>
             {noteId && (
-              <Link href={`/thread/${noteId}`} className="text-[10px] text-brand hover:underline">
+              <Link href={`/thread/${noteId}`} className="text-xs text-brand hover:underline">
                 Read →
               </Link>
             )}
@@ -353,7 +353,7 @@ function EventRow({ event }: { event: Event }) {
         )}
 
         {category === "other" && (
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-muted-foreground">
             {getKindLabel(event.kind)}{event.content ? ": " + truncateContent(event.content, 80) : ""}
           </p>
         )}
@@ -400,7 +400,7 @@ function DayDrilldown({ date, events, onClose }: DayDrilldownProps) {
           </Button>
           <div>
             <h3 className="text-sm font-semibold text-foreground" data-testid="drilldown-date">{displayDate}</h3>
-            <p className="text-[10px] text-muted-foreground/50 flex items-center gap-1">
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
               {events.length} events{totalZapSats > 0 && <><span className="mx-0.5">·</span><Zap className="w-2.5 h-2.5 text-amber-800 dark:text-amber-400 inline" /> {totalZapSats.toLocaleString()} sats</>}
             </p>
           </div>
@@ -427,12 +427,12 @@ function DayDrilldown({ date, events, onClose }: DayDrilldownProps) {
               >
                 <div className="flex items-center gap-2">
                   <CatIcon className={`w-3.5 h-3.5 ${meta.color}`} />
-                  <span className="text-xs font-medium text-foreground/80">{meta.label}</span>
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-brand/20 text-brand font-mono">
+                  <span className="text-xs font-medium text-foreground">{meta.label}</span>
+                  <Badge variant="outline" className="text-xs px-1.5 py-0 border-brand/20 text-brand font-mono">
                     {catEvents.length}
                   </Badge>
                   {cat === "zaps" && totalZapSats > 0 && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500/20 text-amber-800 dark:text-amber-400 font-mono gap-0.5">
+                    <Badge variant="outline" className="text-xs px-1.5 py-0 border-amber-500/20 text-amber-800 dark:text-amber-400 font-mono gap-0.5">
                       <Zap className="w-2.5 h-2.5" /> {totalZapSats.toLocaleString()}
                     </Badge>
                   )}
@@ -731,7 +731,7 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
                   variant={summaryMode === mode ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => { setSummaryMode(mode); setSelectedDay(null); setStatView(null); }}
-                  className="text-[10px] h-6 px-2"
+                  className="text-xs h-6 px-2"
                   data-testid={`button-summary-${mode}`}
                 >
                   {mode.charAt(0).toUpperCase() + mode.slice(1)}
@@ -903,7 +903,7 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold text-foreground">
                     {statView === "active-days" ? "All Active Days" : statView === "longest-streak" ? "Longest Streak Days" : "Current Streak Days"}
-                    <span className="text-muted-foreground/50 ml-1">({statDaysList.length})</span>
+                    <span className="text-muted-foreground ml-1">({statDaysList.length})</span>
                   </h4>
                   <Button variant="ghost" size="icon" onClick={() => setStatView(null)} className="w-6 h-6">
                     <X className="w-3.5 h-3.5" />
@@ -917,10 +917,10 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
                       className="w-full flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-brand/10 transition-colors text-left"
                       data-testid={`stat-day-${item.date}`}
                     >
-                      <span className="text-xs font-mono text-foreground/80">
+                      <span className="text-xs font-mono text-foreground">
                         {format(parseISO(item.date), "EEE, MMM d")}
                       </span>
-                      <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-brand/20 text-brand font-mono">
+                      <Badge variant="outline" className="text-xs px-1.5 py-0 border-brand/20 text-brand font-mono">
                         {item.count}
                       </Badge>
                     </button>
@@ -931,7 +931,7 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
 
             {summaryMode === "daily" && !selectedDay && (
               <div className="space-y-1 relative" data-testid="heatmap-grid-container">
-                <div className="flex gap-1 text-[9px] text-muted-foreground/40 pl-8">
+                <div className="flex gap-1 text-xs text-muted-foreground pl-8">
                   {monthLabels.map((m, i) => (
                     <span
                       key={`${m.label}-${i}`}
@@ -992,24 +992,24 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
                     style={{ left: hoveredCell.x, top: hoveredCell.y - 40 }}
                     data-testid="heatmap-tooltip"
                   >
-                    <p className="text-brand font-mono text-[10px]">{hoveredCell.date}</p>
+                    <p className="text-brand font-mono text-xs">{hoveredCell.date}</p>
                     <p className="text-foreground">
                       {hoveredCell.count} event{hoveredCell.count !== 1 ? "s" : ""}
                     </p>
                     {hoveredCell.count > 0 && (
-                      <p className="text-[9px] text-brand dark:text-brand/60 mt-0.5">Click to drill down</p>
+                      <p className="text-xs text-brand dark:text-brand mt-0.5">Click to drill down</p>
                     )}
                   </div>
                 )}
 
                 <div className="flex items-center justify-end gap-1.5 pt-1">
-                  <span className="text-[9px] text-muted-foreground/40">Less</span>
+                  <span className="text-xs text-muted-foreground">Less</span>
                   <div className="w-3 h-3 rounded-sm bg-brand/5 border border-brand/10" />
                   <div className="w-3 h-3 rounded-sm bg-brand" />
                   <div className="w-3 h-3 rounded-sm bg-brand" />
                   <div className="w-3 h-3 rounded-sm bg-brand" />
                   <div className="w-3 h-3 rounded-sm bg-brand" />
-                  <span className="text-[9px] text-muted-foreground/40">More</span>
+                  <span className="text-xs text-muted-foreground">More</span>
                 </div>
               </div>
             )}
@@ -1030,7 +1030,7 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
                       <div className="flex items-center justify-between mb-2">
                         <div>
                           <h4 className="text-xs font-semibold text-foreground">{bucket.label}</h4>
-                          <p className="text-[10px] text-muted-foreground/50 flex items-center gap-1">
+                          <p className="text-xs text-muted-foreground flex items-center gap-1">
                             {bucket.events.length} events{zapSats > 0 && <><span className="mx-0.5">·</span><Zap className="w-2.5 h-2.5 text-amber-800 dark:text-amber-400 inline" /> {zapSats.toLocaleString()} sats</>}
                           </p>
                         </div>
@@ -1042,7 +1042,7 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
                             const meta = CATEGORY_META[cat];
                             const CatIcon = meta.icon;
                             return (
-                              <Badge key={cat} variant="outline" className={`text-[10px] px-1.5 py-0.5 gap-1 border-brand/15 ${meta.color}`}>
+                              <Badge key={cat} variant="outline" className={`text-xs px-1.5 py-0.5 gap-1 border-brand/15 ${meta.color}`}>
                                 <CatIcon className="w-2.5 h-2.5" /> {count} {meta.label}
                               </Badge>
                             );
@@ -1067,14 +1067,14 @@ export function ActivityHeatmap({ pubkey: propPubkey, relays: propRelays }: Acti
         {!loading && activePubkey && events.length === 0 && (
           <div className="flex flex-col items-center justify-center py-8 gap-2" data-testid="heatmap-empty">
             <OttoEmpty mood="looking" size={72} className="text-foreground/70" />
-            <p className="text-sm text-muted-foreground/50">No events found for this pubkey in the selected range.</p>
+            <p className="text-sm text-muted-foreground">No events found for this pubkey in the selected range.</p>
           </div>
         )}
 
         {!activePubkey && !loading && (
           <div className="flex flex-col items-center justify-center py-8 gap-2" data-testid="heatmap-placeholder">
             <Search className="w-8 h-8 text-muted-foreground/20" />
-            <p className="text-sm text-muted-foreground/50">Enter a pubkey or npub to view activity heatmap.</p>
+            <p className="text-sm text-muted-foreground">Enter a pubkey or npub to view activity heatmap.</p>
           </div>
         )}
       </div>
