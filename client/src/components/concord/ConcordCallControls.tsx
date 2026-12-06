@@ -132,7 +132,7 @@ export function ConcordCallBar({ community, channel, title }: {
       <div className="flex items-center gap-2.5 px-3 md:px-4 py-2 border-b border-border/20 shrink-0 bg-emerald-500/5" data-testid="concord-call-bar">
         <Phone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          {count > 0 && <p className="text-xs font-medium text-foreground/90">{count} in the call</p>}
+          {count > 0 && <p className="text-xs font-medium text-foreground">{count} in the call</p>}
           {count > 0 && !error && <p className="text-xs text-muted-foreground truncate" data-testid="concord-call-scope">{callScopeLine(community.name ?? "")}</p>}
           {error && <p className="text-xs text-destructive truncate" data-testid="concord-call-error">{error}</p>}
           {count > 0 && !canEncrypt && <p className="text-xs text-muted-foreground truncate" data-testid="concord-call-cant-encrypt">{NO_ENCRYPTION}</p>}
@@ -155,7 +155,7 @@ export function ConcordCallBar({ community, channel, title }: {
     <div className="flex flex-wrap items-center gap-1.5 px-3 md:px-4 py-1.5 border-b border-border/20 shrink-0 bg-emerald-500/5" data-testid="concord-call-bar">
       <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-foreground/90 truncate">
+        <p className="text-xs font-medium text-foreground truncate">
           {alone.alone ? "You're the only one here" : `In the call · ${here.participants.length}`}
         </p>
         {/* A device that failed mid-call says so here, in plain words (call-trouble.ts).
@@ -286,7 +286,7 @@ function CallTile({ p, participant, source, small = false }: { p: CallParticipan
 
 function TileName({ label, isLocal }: { label: CallerLabel; isLocal: boolean }) {
   if (label.kind === "member") return <MemberName pubkey={label.pubkey} isLocal={isLocal} />;
-  return <span className={label.kind === "unverified" ? "text-amber-200" : "text-white/80"}>{label.kind === "verifying" ? "Verifying…" : "Unverified"}</span>;
+  return <span className={label.kind === "unverified" ? "text-amber-200" : "text-white"}>{label.kind === "verifying" ? "Verifying…" : "Unverified"}</span>;
 }
 
 function MemberName({ pubkey, isLocal }: { pubkey: string; isLocal: boolean }) {

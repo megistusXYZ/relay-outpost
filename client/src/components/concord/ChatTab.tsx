@@ -104,7 +104,7 @@ export function ChatTab({ relayUrl, outpostName, isOwner, createChannelOpen, onC
           >
             {adding ? <Loader2 className="w-4 h-4 animate-spin text-brand shrink-0" /> : <Lock className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />}
             <span className="min-w-0">
-              <span className="block text-xs font-semibold text-foreground/90">Add encrypted rooms</span>
+              <span className="block text-xs font-semibold text-foreground">Add encrypted rooms</span>
               <span className="block text-xs text-muted-foreground">Only people you invite can read them — not even the server can.</span>
             </span>
           </button>

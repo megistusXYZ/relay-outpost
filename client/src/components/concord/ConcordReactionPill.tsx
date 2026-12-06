@@ -46,7 +46,7 @@ function ReactorList({ emoji, emojiUrl, reactors, myPubkey }: { emoji: string; e
         {ordered.map((pk) => (
           <div key={pk} className="flex items-center justify-between gap-2">
             <ConcordIdentity pubkey={pk} size={22} />
-            {pk === myPubkey && <span className="text-xs text-brand/70 shrink-0">you</span>}
+            {pk === myPubkey && <span className="text-xs text-muted-foreground shrink-0">you</span>}
           </div>
         ))}
       </div>
@@ -82,7 +82,7 @@ export function ConcordReactionPill({ emoji, emojiUrl, reactors, reacted, onReac
           <button
             onClick={() => { onReact(); setOpen(false); }}
             className={`mt-2 w-full h-8 rounded-md text-xs font-medium transition-colors ${
-              reacted ? "bg-muted/40 text-foreground/70 hover:bg-muted/60" : "bg-brand/10 text-brand hover:bg-brand/20"
+              reacted ? "bg-muted/40 text-foreground hover:bg-muted/60" : "bg-brand/10 text-brand hover:bg-brand/20"
             }`}
             data-testid={`concord-reaction-toggle-${emoji}`}
           >

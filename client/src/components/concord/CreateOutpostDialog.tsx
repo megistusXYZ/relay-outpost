@@ -109,7 +109,7 @@ export function CreateOutpostDialog({ open, onOpenChange, onCreated }: {
             An end-to-end-encrypted group chat on Nostr — no relay to run. You own the keys; members join by invite.
           </p>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Group photo <span className="opacity-50">(optional)</span></label>
+            <label className="text-xs font-medium text-muted-foreground">Group photo <span className="font-normal">(optional)</span></label>
             <RoomImagePicker image={image ?? undefined} onChange={setImage} fallback={name || "?"} />
           </div>
           <div className="space-y-1">
@@ -117,7 +117,7 @@ export function CreateOutpostDialog({ open, onOpenChange, onCreated }: {
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My Community" autoFocus onKeyDown={(e) => { if (e.key === "Enter") create(); }} data-testid="input-concord-name" />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">Description <span className="opacity-50">(optional)</span></label>
+            <label className="text-xs font-medium text-muted-foreground">Description <span className="font-normal">(optional)</span></label>
             <Textarea value={about} onChange={(e) => setAbout(e.target.value)} rows={3} maxLength={500} placeholder="What's this group chat about?" className="resize-none text-sm" data-testid="input-concord-about" />
           </div>
           <Button onClick={create} disabled={!name.trim() || busy} className="w-full" data-testid="button-concord-create">

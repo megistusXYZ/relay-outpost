@@ -57,7 +57,7 @@ function ConcordHashtag({ name }: { name: string }) {
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); nav.onSelect(match.id); }}
-        className="text-brand dark:text-brand/90 font-medium hover:underline underline-offset-2 rounded px-0.5 -mx-0.5 hover:bg-brand/10 transition-colors"
+        className="text-brand font-medium hover:underline underline-offset-2 rounded px-0.5 -mx-0.5 hover:bg-brand/10 transition-colors"
         data-testid={`concord-channel-link-${name}`}
         title={`Go to #${match.name}`}
       >
@@ -69,7 +69,7 @@ function ConcordHashtag({ name }: { name: string }) {
   return (
     <Link
       href={`/search?tab=hashtags&q=${encodeURIComponent(`#${name}`)}`}
-      className="text-brand/80 hover:underline underline-offset-2"
+      className="text-brand hover:underline underline-offset-2"
       onClick={(e: React.MouseEvent) => e.stopPropagation()}
       data-testid={`link-hashtag-${name}`}
     >
@@ -124,7 +124,7 @@ const concordChatComponents: ComponentMap = {
         </span>
       );
     }
-    return <span className="text-brand dark:text-brand/90">{node.encoded.slice(0, 16)}…</span>;
+    return <span className="text-brand">{node.encoded.slice(0, 16)}…</span>;
   },
   link: ({ node }) => {
     const url = node.href || node.value || "";
@@ -155,7 +155,7 @@ const concordChatComponents: ComponentMap = {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-brand/80 hover:text-brand-strong underline underline-offset-2 decoration-brand/30 transition-colors break-all"
+        className="text-brand hover:text-brand-strong underline underline-offset-2 decoration-brand/30 transition-colors break-all"
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
       >
         {url.length > 60 ? `${url.slice(0, 50)}…${url.slice(-10)}` : url}
@@ -184,7 +184,7 @@ export const ConcordMessageBody = memo(function ConcordMessageBody({ id, pubkey,
 /** Resolved "@DisplayName" (plain text, no link) for one-line previews. */
 function PreviewMentionName({ pubkey }: { pubkey: string }) {
   const { name } = useConcordProfile(pubkey);
-  return <span className="text-brand/80">@{name}</span>;
+  return <span className="text-brand">@{name}</span>;
 }
 
 /**

@@ -69,9 +69,9 @@ export default function ConcordAsk({ npub }: { npub: string }) {
 
   return (
     <div className="max-w-sm mx-auto px-4 py-16" data-testid="ask-form">
-      <p className="text-[12px] font-medium text-brand/60 text-center">Ask to join</p>
+      <p className="text-xs font-medium text-muted-foreground text-center">Ask to join</p>
       <p className="text-lg font-bold mt-2 text-center break-words">{groupName}</p>
-      <p className="text-xs text-muted-foreground/70 mt-2 text-center">
+      <p className="text-xs text-muted-foreground mt-2 text-center">
         Your request goes privately to {creator} and the group's owner. They decide who gets in.
       </p>
       <Textarea
@@ -100,8 +100,8 @@ function Notice({ icon: Icon, title, body, testId, children }: {
   return (
     <div className="max-w-sm mx-auto px-4 py-20 text-center" data-testid={testId}>
       <Icon className="w-10 h-10 text-muted-foreground/30 mx-auto" />
-      <p className="text-sm font-medium text-foreground/90 mt-3 break-words">{title}</p>
-      {body && <p className="text-xs text-muted-foreground/60 mt-1">{body}</p>}
+      <p className="text-sm font-medium text-foreground mt-3 break-words">{title}</p>
+      {body && <p className="text-xs text-muted-foreground mt-1">{body}</p>}
       {children}
     </div>
   );

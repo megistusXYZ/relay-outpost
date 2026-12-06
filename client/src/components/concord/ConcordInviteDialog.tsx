@@ -253,14 +253,14 @@ export function ConcordInviteDialog({ open, onOpenChange, community, memberPubke
                 : <Lock className="w-3.5 h-3.5 mt-px shrink-0 text-muted-foreground" aria-hidden="true" />}
               <span>
                 {groupLinks.length
-                  ? <><span className="font-medium text-foreground/80">Public.</span> Anyone with {groupLinks.length === 1 ? "the group's live invite link" : `one of its ${groupLinks.length} live invite links`} can join.</>
-                  : <><span className="font-medium text-foreground/80">Private.</span> No invite links are on, so people join only by a direct invite.</>}
+                  ? <><span className="font-medium text-foreground">Public.</span> Anyone with {groupLinks.length === 1 ? "the group's live invite link" : `one of its ${groupLinks.length} live invite links`} can join.</>
+                  : <><span className="font-medium text-foreground">Private.</span> No invite links are on, so people join only by a direct invite.</>}
               </span>
             </p>
           )}
           {goneQuiet && (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2" data-testid="invite-resecure-offer">
-              <p className="text-xs font-medium text-foreground/90">The group is private now</p>
+              <p className="text-xs font-medium text-foreground">The group is private now</p>
               <p className="text-xs text-muted-foreground">
                 Anyone who opened one of its links, even without joining, still has its keys. Re-secure it so only the people in the group can read what's said from now on.
               </p>
@@ -348,7 +348,7 @@ export function ConcordInviteDialog({ open, onOpenChange, community, memberPubke
                 <div key={l.linkSignerPubkey} className="flex items-center gap-1 pl-3 pr-1 py-1 rounded-lg border border-border/20 min-w-0" data-testid={`invite-link-${l.linkSignerPubkey.slice(0, 8)}`}>
                   <Link2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-medium text-foreground/90 truncate">{l.label || "Invite link"}</div>
+                    <div className="text-xs font-medium text-foreground truncate">{l.label || "Invite link"}</div>
                     <div className="text-xs text-muted-foreground truncate">
                       {[
                         l.createdAt > 0 ? `Made ${formatCompactTime(Math.floor(l.createdAt / 1000))}` : null,
@@ -406,7 +406,7 @@ export function ConcordInviteDialog({ open, onOpenChange, community, memberPubke
                   <div key={s.recipient} className="flex items-center gap-2 pl-1 pr-1 py-1 rounded-lg min-w-0" data-testid={`sent-invite-${s.recipient.slice(0, 8)}`}>
                     <Avatar className="w-6 h-6 shrink-0"><AvatarFallback className="text-xs bg-muted text-muted-foreground">{label.slice(0, 2).toUpperCase()}</AvatarFallback></Avatar>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-medium text-foreground/90 truncate">{label}</div>
+                      <div className="text-xs font-medium text-foreground truncate">{label}</div>
                       <div className="text-xs text-muted-foreground">Invited {formatCompactTime(Math.floor(s.at / 1000))}</div>
                     </div>
                     {joined ? (

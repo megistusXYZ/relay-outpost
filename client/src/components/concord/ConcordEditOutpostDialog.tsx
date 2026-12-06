@@ -164,7 +164,7 @@ export function ConcordEditOutpostDialog({ open, onOpenChange, community, onComm
             <Input value={name} onChange={(e) => { touch("name"); setName(e.target.value); }} onKeyDown={(e) => { if (e.key === "Enter") save(); }} data-testid="input-edit-outpost-name" />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">Description <span className="opacity-50">(optional)</span></label>
+            <label className="text-xs font-medium text-muted-foreground">Description <span className="font-normal">(optional)</span></label>
             <Textarea value={about} onChange={(e) => { touch("about"); setAbout(e.target.value); }} rows={3} maxLength={500} placeholder="What's this group chat about?" className="resize-none text-sm" data-testid="input-edit-outpost-about" />
           </div>
           <div className="flex items-center justify-between gap-3 rounded-lg border border-border/30 bg-muted/10 p-2.5">

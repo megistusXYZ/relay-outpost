@@ -24,12 +24,12 @@ import type { MembershipEvent } from "./useConcordGovernance";
 function ActivityRow({ pubkey, kind, t }: { pubkey: string; kind: "join" | "leave" | "ban"; t?: number }) {
   const { name } = useConcordProfile(pubkey);
   const Icon = kind === "join" ? LogIn : kind === "leave" ? LogOut : Ban;
-  const color = kind === "join" ? "text-success dark:text-emerald-500/70" : kind === "ban" ? "text-destructive/70" : "text-muted-foreground";
+  const color = kind === "join" ? "text-success dark:text-emerald-500" : kind === "ban" ? "text-destructive" : "text-muted-foreground";
   const verb = kind === "join" ? "joined" : kind === "leave" ? "left" : "banned";
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground px-0.5">
       <Icon className={`w-3 h-3 shrink-0 ${color}`} />
-      <span className="font-medium text-foreground/70 truncate">{name}</span>
+      <span className="font-medium text-foreground truncate">{name}</span>
       <span className="shrink-0">{verb}</span>
       {t ? <span className="ml-auto shrink-0 text-muted-foreground">{formatDistanceToNow(new Date(t), { addSuffix: true })}</span> : null}
     </div>
@@ -37,9 +37,9 @@ function ActivityRow({ pubkey, kind, t }: { pubkey: string; kind: "join" | "leav
 }
 
 const AUDIT_META: Record<AuditAction, { icon: typeof Ban; color: string; verb: string; hasTarget: boolean }> = {
-  ban: { icon: Ban, color: "text-destructive/70", verb: "banned", hasTarget: true },
-  kick: { icon: UserMinus, color: "text-amber-500/70", verb: "removed", hasTarget: true },
-  unban: { icon: ShieldCheck, color: "text-success dark:text-emerald-500/70", verb: "unbanned", hasTarget: true },
+  ban: { icon: Ban, color: "text-destructive", verb: "banned", hasTarget: true },
+  kick: { icon: UserMinus, color: "text-warning", verb: "removed", hasTarget: true },
+  unban: { icon: ShieldCheck, color: "text-success dark:text-emerald-500", verb: "unbanned", hasTarget: true },
   delete_message: { icon: Trash2, color: "text-muted-foreground", verb: "removed a message by", hasTarget: true },
   make_admin: { icon: Shield, color: "text-primary/70", verb: "made admin", hasTarget: true },
   remove_admin: { icon: ShieldOff, color: "text-muted-foreground", verb: "removed admin from", hasTarget: true },
@@ -47,9 +47,9 @@ const AUDIT_META: Record<AuditAction, { icon: typeof Ban; color: string; verb: s
   revoke_role: { icon: ShieldOff, color: "text-muted-foreground", verb: "took a role from", hasTarget: true },
   edit_role: { icon: Settings2, color: "text-muted-foreground", verb: "edited the role", hasTarget: false },
   rename_channel: { icon: Hash, color: "text-muted-foreground", verb: "renamed a channel to", hasTarget: false },
-  delete_channel: { icon: Trash2, color: "text-destructive/70", verb: "deleted channel", hasTarget: false },
+  delete_channel: { icon: Trash2, color: "text-destructive", verb: "deleted channel", hasTarget: false },
   edit_metadata: { icon: Settings2, color: "text-muted-foreground", verb: "edited the group chat", hasTarget: false },
-  dissolve: { icon: Trash2, color: "text-destructive/70", verb: "dissolved the group chat", hasTarget: false },
+  dissolve: { icon: Trash2, color: "text-destructive", verb: "dissolved the group chat", hasTarget: false },
 };
 
 /** One rich moderation-audit line: actor · action · target/detail · reason · when. */
@@ -63,10 +63,10 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
       <Icon className={`w-3 h-3 shrink-0 mt-0.5 ${meta?.color ?? "text-muted-foreground"}`} />
       <div className="min-w-0 flex-1">
         <p className="leading-snug">
-          <span className="font-medium text-foreground/70">{actorName}</span>{" "}
+          <span className="font-medium text-foreground">{actorName}</span>{" "}
           <span>{meta?.verb ?? entry.action}</span>
-          {meta?.hasTarget && entry.target ? <> <span className="font-medium text-foreground/70">{targetName}</span></> : null}
-          {!meta?.hasTarget && entry.detail ? <> <span className="font-medium text-foreground/70">{entry.detail}</span></> : null}
+          {meta?.hasTarget && entry.target ? <> <span className="font-medium text-foreground">{targetName}</span></> : null}
+          {!meta?.hasTarget && entry.detail ? <> <span className="font-medium text-foreground">{entry.detail}</span></> : null}
         </p>
         {entry.reason && <p className="text-muted-foreground italic truncate">“{entry.reason}”</p>}
       </div>

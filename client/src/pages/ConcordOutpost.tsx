@@ -239,7 +239,7 @@ export default function ConcordOutpost({ communityId }: { communityId: string })
           snapshot so members see the owner's edits (their stored record never
           rewrites on remote editions). */}
       {aboutText ? (
-        <p className="text-sm leading-relaxed text-foreground/85 whitespace-pre-wrap break-words" data-testid="concord-about-description">{aboutText}</p>
+        <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words" data-testid="concord-about-description">{aboutText}</p>
       ) : null}
       {/* Calls exist and are off: say so here, where calls happen, with the
           door to the switch (owner, 2026-10-10). */}
@@ -268,12 +268,12 @@ export default function ConcordOutpost({ communityId }: { communityId: string })
       {/* The group's id and its relays are for the curious and for support, not
           for reading: behind a disclosure, not in the way. */}
       <details className="group/details text-xs text-muted-foreground" data-testid="concord-about-details">
-        <summary className="cursor-pointer select-none py-2 md:py-0 font-medium text-foreground/70 text-[13px] list-none flex items-center gap-1">
+        <summary className="cursor-pointer select-none py-2 md:py-0 font-medium text-foreground text-[13px] list-none flex items-center gap-1">
           <ChevronDown className="w-3 h-3 transition-transform group-open/details:rotate-180" aria-hidden="true" /> Details
         </summary>
         <div className="mt-2 space-y-3">
       <div className="space-y-1.5 text-xs text-muted-foreground">
-        <p className="font-medium text-foreground/70 text-[13px]">Group id</p>
+        <p className="font-medium text-foreground text-[13px]">Group id</p>
         <button
           onClick={() => { navigator.clipboard?.writeText(community.community_id); setCopied(true); toast({ title: "Copied" }); setTimeout(() => setCopied(false), 1500); }}
           className="flex items-center gap-1.5 font-mono text-xs break-all text-left hover:text-foreground"
@@ -283,7 +283,7 @@ export default function ConcordOutpost({ communityId }: { communityId: string })
         </button>
       </div>
       <div className="space-y-1 text-xs text-muted-foreground">
-        <p className="font-medium text-foreground/70 text-[13px]">Relays</p>
+        <p className="font-medium text-foreground text-[13px]">Relays</p>
         {community.relays.map((r) => <p key={r} className="font-mono text-xs">{r.replace(/^wss?:\/\//, "")}</p>)}
       </div>
         </div>

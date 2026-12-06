@@ -90,12 +90,12 @@ function SearchResultRow({ hit, showRoom, onSelect }: { hit: SearchHit; showRoom
       data-testid={`group-search-hit-${hit.msg.id.slice(0, 8)}`}
     >
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
-        <span className="font-medium text-foreground/80 truncate">{name}</span>
+        <span className="font-medium text-foreground truncate">{name}</span>
         {showRoom && <span className="flex items-center gap-0.5 shrink-0"><Hash className="w-3 h-3" aria-hidden="true" />{hit.roomName}</span>}
         {hit.msg.rootId && <span className="shrink-0">· in a thread</span>}
         <span className="ml-auto shrink-0 tabular-nums">{formatCompactTime(Math.floor(hit.msg.t / 1000))}</span>
       </div>
-      <p className="text-xs text-foreground/85 break-words [overflow-wrap:anywhere] line-clamp-2 mt-0.5">
+      <p className="text-xs text-foreground break-words [overflow-wrap:anywhere] line-clamp-2 mt-0.5">
         {hit.snippet.before}<mark className="bg-primary/20 text-foreground rounded px-0.5">{hit.snippet.match}</mark>{hit.snippet.after}
       </p>
     </button>

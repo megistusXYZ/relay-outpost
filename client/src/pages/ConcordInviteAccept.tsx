@@ -206,7 +206,7 @@ export default function ConcordInviteAccept({ naddr }: { naddr: string }) {
   const tryAgain = () => { setLookup(undefined); setAttempt((n) => n + 1); };
 
   if (lookup === undefined) {
-    return <Wrap><Loader2 className="w-6 h-6 animate-spin text-muted-foreground/40 mx-auto" /><p className="text-sm text-muted-foreground/50 mt-3">Opening invite…</p></Wrap>;
+    return <Wrap><Loader2 className="w-6 h-6 animate-spin text-muted-foreground/40 mx-auto" /><p className="text-sm text-muted-foreground mt-3">Opening invite…</p></Wrap>;
   }
   if (lookup.status === "unreachable") {
     const retrying = attempt < AUTO_RETRIES;
@@ -233,13 +233,13 @@ export default function ConcordInviteAccept({ naddr }: { naddr: string }) {
   const expired = lookup.status === "expired";
   return (
     <Wrap>
-      <p className="text-[12px] font-medium text-brand/60">You're invited to join</p>
+      <p className="text-xs font-medium text-muted-foreground">You're invited to join</p>
       <Avatar className="w-16 h-16 mx-auto border border-primary/30 mt-3">
         <AvatarImage src={photo ?? bundle.icon} />
         <AvatarFallback className="bg-foreground/[0.08] text-foreground/80 text-xl font-bold">{bundle.name.slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>
       <p className="text-lg font-bold mt-3">{bundle.name}</p>
-      <p className="text-xs text-muted-foreground/60 mt-1 flex items-center justify-center gap-1.5">
+      <p className="text-xs text-muted-foreground mt-1 flex items-center justify-center gap-1.5">
         {/* Armada-style bundles ship channels: [] (the list lives in the encrypted
             governance stream and appears after joining) — "0 channels" read broken. */}
         <Lock className="w-3 h-3 text-muted-foreground/50" aria-hidden="true" /> {bundle.channels?.length
@@ -253,7 +253,7 @@ export default function ConcordInviteAccept({ naddr }: { naddr: string }) {
       ) : expired ? (
         <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-left" data-testid="invite-expired">
           <p className="text-sm font-medium flex items-center gap-1.5"><Clock className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" /> This invite expired</p>
-          <p className="text-xs text-muted-foreground/70 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             It stopped letting people join on {new Date(bundle.expires_at!).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}. Ask whoever sent it for a new one.
           </p>
         </div>
@@ -262,7 +262,7 @@ export default function ConcordInviteAccept({ naddr }: { naddr: string }) {
           <Button onClick={createAccount} className="w-full mt-5" data-testid="button-invite-create-account">
             <UserPlus className="w-4 h-4 mr-1.5" /> Create account to join
           </Button>
-          <p className="text-[11px] text-muted-foreground/45 mt-2">Free, takes a few seconds. You'll land right in the chat.</p>
+          <p className="text-xs text-muted-foreground mt-2">Free, takes a few seconds. You'll land right in the chat.</p>
         </>
       ) : (
         <Button onClick={join} disabled={joining} className="w-full mt-5" data-testid="button-accept-invite">
@@ -285,8 +285,8 @@ function Dead({ icon: Icon, title, body, action, testId }: {
     <Wrap>
       <div data-testid={testId}>
         <Icon className="w-10 h-10 text-muted-foreground/30 mx-auto" />
-        <p className="text-sm font-medium text-foreground/90 mt-3">{title}</p>
-        <p className="text-xs text-muted-foreground/60 mt-1">{body}</p>
+        <p className="text-sm font-medium text-foreground mt-3">{title}</p>
+        <p className="text-xs text-muted-foreground mt-1">{body}</p>
         {action && (
           <Button variant="outline" onClick={action} className="mt-4 gap-1.5" data-testid="button-invite-retry">
             <RotateCw className="w-3.5 h-3.5" /> Try again

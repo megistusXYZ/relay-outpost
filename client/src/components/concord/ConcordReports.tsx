@@ -60,12 +60,12 @@ function ReportRow({ report, room, onDone }: { report: GroupReport; room?: strin
     <div className="rounded-lg border border-border/30 p-2.5 space-y-1.5" data-testid={`report-${report.id.slice(0, 8)}`}>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
         <Flag className="w-3 h-3 text-amber-500 shrink-0" aria-hidden="true" />
-        <span className="font-medium text-foreground/85 shrink-0">{REASON_LABEL[report.reason]}</span>
+        <span className="font-medium text-foreground shrink-0">{REASON_LABEL[report.reason]}</span>
         {room && <span className="truncate">· #{room}</span>}
         <span className="ml-auto shrink-0 tabular-nums">{formatCompactTime(report.at)}</span>
       </div>
       {report.snippet && (
-        <blockquote className="text-xs text-foreground/85 border-l-2 border-border/50 pl-2 break-words [overflow-wrap:anywhere] line-clamp-3" title="As the reporter saw it">
+        <blockquote className="text-xs text-foreground border-l-2 border-border/50 pl-2 break-words [overflow-wrap:anywhere] line-clamp-3" title="As the reporter saw it">
           <span className="font-medium">{author}:</span> {report.snippet}
         </blockquote>
       )}

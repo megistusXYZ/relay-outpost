@@ -90,11 +90,11 @@ function RequestRow({ request, community }: { request: JoinRequest; community: S
     <div className="rounded-lg border border-border/30 p-2.5 space-y-1.5" data-testid={`join-request-${request.id.slice(0, 8)}`}>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
         {npub
-          ? <Link href={`/profile/${npub}`} className="font-medium text-foreground/85 truncate hover:underline">{name}</Link>
-          : <span className="font-medium text-foreground/85 truncate">{name}</span>}
+          ? <Link href={`/profile/${npub}`} className="font-medium text-foreground truncate hover:underline">{name}</Link>
+          : <span className="font-medium text-foreground truncate">{name}</span>}
         <span className="ml-auto shrink-0 tabular-nums">{formatCompactTime(request.at)}</span>
       </div>
-      {request.note && <p className="text-xs text-foreground/80 break-words [overflow-wrap:anywhere]">“{request.note}”</p>}
+      {request.note && <p className="text-xs text-foreground break-words [overflow-wrap:anywhere]">“{request.note}”</p>}
       <div className="flex items-center gap-2">
         <button
           onClick={letIn}
