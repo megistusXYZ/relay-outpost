@@ -266,11 +266,11 @@ export function RelayHealthMonitor({ relays }: RelayHealthMonitorProps = {}) {
               <span className="text-xs text-muted-foreground font-medium">Relay health</span>
             </div>
             <div className="flex items-center gap-2 flex-wrap" data-testid="text-relay-health-summary">
-              <Badge variant="outline" className="text-xs border-green-400/20 text-success dark:text-green-400/60">
+              <Badge variant="outline" className="text-xs border-green-400/20 text-success dark:text-green-400">
                 {healthyCount} Healthy
               </Badge>
               {coolingCount > 0 && (
-                <Badge variant="outline" className="text-xs border-red-400/20 text-danger dark:text-red-400/60">
+                <Badge variant="outline" className="text-xs border-red-400/20 text-danger dark:text-red-400">
                   {coolingCount} Cooldown
                 </Badge>
               )}
@@ -345,17 +345,17 @@ export function RelayHealthMonitor({ relays }: RelayHealthMonitorProps = {}) {
                     </td>
                     <td className="py-2 px-3">
                       {relay.testing ? (
-                        <Badge variant="outline" className="text-xs border-yellow-400/20 text-yellow-800/60 dark:text-yellow-400/60" data-testid={`badge-status-${idx}`}>
+                        <Badge variant="outline" className="text-xs border-yellow-400/20 text-yellow-800 dark:text-yellow-400" data-testid={`badge-status-${idx}`}>
                           <RefreshCw className="w-2.5 h-2.5 mr-0.5 animate-spin" />
                           Testing
                         </Badge>
                       ) : relay.connected ? (
-                        <Badge variant="outline" className="text-xs border-green-400/20 text-success dark:text-green-400/60" data-testid={`badge-status-${idx}`}>
+                        <Badge variant="outline" className="text-xs border-green-400/20 text-success dark:text-green-400" data-testid={`badge-status-${idx}`}>
                           <Wifi className="w-2.5 h-2.5 mr-0.5" />
                           Online
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-xs border-red-400/20 text-danger dark:text-red-400/60" data-testid={`badge-status-${idx}`}>
+                        <Badge variant="outline" className="text-xs border-red-400/20 text-danger dark:text-red-400" data-testid={`badge-status-${idx}`}>
                           <WifiOff className="w-2.5 h-2.5 mr-0.5" />
                           Offline
                         </Badge>
@@ -363,7 +363,7 @@ export function RelayHealthMonitor({ relays }: RelayHealthMonitorProps = {}) {
                     </td>
                     <td className="py-2 px-3" data-testid={`badge-health-${idx}`}>
                       {healthStatus === "healthy" ? (
-                        <Badge variant="outline" className="text-xs border-green-400/20 text-success dark:text-green-400/60">
+                        <Badge variant="outline" className="text-xs border-green-400/20 text-success dark:text-green-400">
                           <Shield className="w-2.5 h-2.5 mr-0.5" />
                           Healthy
                         </Badge>
@@ -373,7 +373,7 @@ export function RelayHealthMonitor({ relays }: RelayHealthMonitorProps = {}) {
                           Degraded{hd ? ` (${hd.failures})` : ""}
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-xs border-red-400/20 text-danger dark:text-red-400/60">
+                        <Badge variant="outline" className="text-xs border-red-400/20 text-danger dark:text-red-400">
                           <Timer className="w-2.5 h-2.5 mr-0.5" />
                           Cooldown
                         </Badge>

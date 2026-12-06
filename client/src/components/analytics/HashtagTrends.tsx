@@ -243,7 +243,7 @@ export function HashtagTrends({ relays: propRelays }: { relays?: string[] }) {
                   <p className="text-sm font-mono text-amber-800 dark:text-amber-400 truncate" data-testid="text-most-popular">
                     #{summary.mostPopular.tag}
                   </p>
-                  <p className="text-[10px] text-muted-foreground/50">
+                  <p className="text-xs text-muted-foreground">
                     {summary.mostPopular.currentCount.toLocaleString()} uses
                   </p>
                 </div>
@@ -260,12 +260,12 @@ export function HashtagTrends({ relays: propRelays }: { relays?: string[] }) {
                       <p className="text-sm font-mono text-orange-800 dark:text-orange-400 truncate" data-testid="text-fastest-growing">
                         #{summary.fastestGrowing.tag}
                       </p>
-                      <p className="text-[10px] text-muted-foreground/50">
+                      <p className="text-xs text-muted-foreground">
                         score {summary.fastestGrowing.trendScore.toFixed(1)}
                       </p>
                     </>
                   ) : (
-                    <p className="text-sm font-mono text-muted-foreground/50" data-testid="text-fastest-growing">
+                    <p className="text-sm font-mono text-muted-foreground" data-testid="text-fastest-growing">
                       N/A
                     </p>
                   )}
@@ -337,7 +337,7 @@ export function HashtagTrends({ relays: propRelays }: { relays?: string[] }) {
                     const TrendIcon = isUp ? ArrowUpRight : isDown ? ArrowDownRight : Minus;
                     return (
                       <tr key={d.tag} className="border-b border-brand/5" data-testid={`row-hashtag-${i}`}>
-                        <td className="py-1.5 px-2 text-muted-foreground/40 font-mono">{i + 1}</td>
+                        <td className="py-1.5 px-2 text-muted-foreground font-mono">{i + 1}</td>
                         <td className="py-1.5 px-2 font-mono text-foreground" data-testid={`text-hashtag-${i}`}>#{d.tag}</td>
                         <td className="py-1.5 px-2 text-right font-mono text-brand" data-testid={`text-count-${i}`}>
                           {d.currentCount.toLocaleString()}
@@ -350,7 +350,7 @@ export function HashtagTrends({ relays: propRelays }: { relays?: string[] }) {
                               : `${Math.abs(d.trendPercent).toFixed(0)}%`}
                           </span>
                         </td>
-                        <td className="py-1.5 px-2 text-right font-mono text-amber-800/70 dark:text-amber-400/70" data-testid={`text-score-${i}`}>
+                        <td className="py-1.5 px-2 text-right font-mono text-amber-800 dark:text-amber-400" data-testid={`text-score-${i}`}>
                           {d.trendScore.toFixed(1)}
                         </td>
                       </tr>

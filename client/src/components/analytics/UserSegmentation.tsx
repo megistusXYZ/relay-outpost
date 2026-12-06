@@ -427,7 +427,7 @@ export function UserSegmentation({ relays: propRelays }: { relays?: string[] }) 
                     <p className="text-sm font-mono text-foreground">
                       {data?.value || 0}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {data?.percent || "0"}%
                     </p>
                   </div>
@@ -495,7 +495,7 @@ export function UserSegmentation({ relays: propRelays }: { relays?: string[] }) 
                                 <div className="flex-1 min-w-0">
                                   <ProfileLink pubkey={user.pubkey} displayName={user.profile.displayName !== shortenNpub(user.pubkey) ? user.profile.displayName : undefined} className="text-xs text-foreground" showAvatar={false} />
                                   {user.profile.nip05 && (
-                                    <p className="text-[10px] text-muted-foreground truncate">
+                                    <p className="text-xs text-muted-foreground truncate">
                                       {user.profile.nip05}
                                     </p>
                                   )}
@@ -504,7 +504,7 @@ export function UserSegmentation({ relays: propRelays }: { relays?: string[] }) 
                                   <p className="text-xs font-mono text-brand">
                                     {user.eventCount}
                                   </p>
-                                  <p className="text-[10px] text-muted-foreground">events</p>
+                                  <p className="text-xs text-muted-foreground">events</p>
                                 </div>
                               </button>
                             ))}
@@ -546,11 +546,11 @@ export function UserSegmentation({ relays: propRelays }: { relays?: string[] }) 
               <div className="flex-1 min-w-0 space-y-0.5">
                 <ProfileLink pubkey={selectedUser.pubkey} displayName={selectedUser.profile.displayName !== shortenNpub(selectedUser.pubkey) ? selectedUser.profile.displayName : undefined} className="text-sm font-medium text-foreground" showAvatar={false} />
                 {selectedUser.profile.nip05 && (
-                  <p className="text-xs text-brand/70 font-mono truncate" data-testid="detail-nip05">
+                  <p className="text-xs text-brand font-mono truncate" data-testid="detail-nip05">
                     {selectedUser.profile.nip05}
                   </p>
                 )}
-                <p className="text-[10px] text-muted-foreground/50 font-mono truncate" data-testid="detail-npub">
+                <p className="text-xs text-muted-foreground font-mono truncate" data-testid="detail-npub">
                   {shortenNpub(selectedUser.pubkey)}
                 </p>
               </div>

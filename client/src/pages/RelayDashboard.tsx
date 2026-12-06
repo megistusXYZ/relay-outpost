@@ -1423,7 +1423,7 @@ export default function RelayDashboard() {
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => toggleRelay(relay.url)}
-                                className={isDisabled ? "text-success dark:text-green-400/60" : "text-muted-foreground/40"}
+                                className={isDisabled ? "text-success dark:text-green-400" : "text-muted-foreground"}
                                 title={isDisabled ? "Enable relay" : "Disable relay"}
                                 data-testid={`button-toggle-outpost-${idx}`}
                               >
@@ -1433,7 +1433,7 @@ export default function RelayDashboard() {
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => setConfirmAction({ type: "remove-outpost", label: relay.label, url: relay.url, idx })}
-                                className="text-muted-foreground hover:text-red-700/80 dark:hover:text-red-400/80"
+                                className="text-muted-foreground hover:text-red-700 dark:hover:text-red-400"
                                 title="Remove relay"
                                 data-testid={`button-remove-outpost-${idx}`}
                               >
@@ -1545,7 +1545,7 @@ export default function RelayDashboard() {
                       variant="ghost"
                       size="icon"
                       onClick={() => toggleRelay(url)}
-                      className={isDisabled ? "text-success dark:text-green-400/60" : "text-muted-foreground/40"}
+                      className={isDisabled ? "text-success dark:text-green-400" : "text-muted-foreground"}
                       title={isDisabled ? "Enable relay" : "Disable relay"}
                       data-testid={`button-toggle-relay-${url}`}
                     >
@@ -1566,7 +1566,7 @@ export default function RelayDashboard() {
                         variant="ghost"
                         size="icon"
                         onClick={() => setConfirmAction({ type: "remove-relay", label: url, url })}
-                        className="text-muted-foreground hover:text-red-700/80 dark:hover:text-red-400/80"
+                        className="text-muted-foreground hover:text-red-700 dark:hover:text-red-400"
                         title="Remove relay"
                         data-testid={`button-remove-relay-${url}`}
                       >

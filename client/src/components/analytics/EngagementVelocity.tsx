@@ -563,7 +563,7 @@ export function EngagementVelocity({ pubkey: propPubkey, relays: propRelays }: E
                 <p className="text-[13px] text-muted-foreground font-medium">
                   Velocity analysis
                 </p>
-                <p className="text-xs text-foreground/80 leading-relaxed" data-testid="text-velocity-narrative">
+                <p className="text-xs text-foreground leading-relaxed" data-testid="text-velocity-narrative">
                   {generateVelocityAnalysis(result.milestones, result.rating)}
                 </p>
               </div>
@@ -574,7 +574,7 @@ export function EngagementVelocity({ pubkey: propPubkey, relays: propRelays }: E
                 <p className="text-[13px] text-muted-foreground font-medium">
                   Batch analysis
                 </p>
-                <p className="text-xs text-foreground/80 leading-relaxed" data-testid="text-batch-narrative">
+                <p className="text-xs text-foreground leading-relaxed" data-testid="text-batch-narrative">
                   {(() => {
                     const achievedAll = batchAverages.filter((m) => m.achieved);
                     const avgDays = achievedAll.length > 0
@@ -650,7 +650,7 @@ export function EngagementVelocity({ pubkey: propPubkey, relays: propRelays }: E
                     </span>
                   </div>
                   <p
-                    className={`text-lg font-mono ${m.achieved ? "text-brand" : "text-muted-foreground/40"}`}
+                    className={`text-lg font-mono ${m.achieved ? "text-brand" : "text-muted-foreground"}`}
                     data-testid={`milestone-days-${i}`}
                   >
                     {m.achieved ? (
@@ -663,7 +663,7 @@ export function EngagementVelocity({ pubkey: propPubkey, relays: propRelays }: E
                     )}
                   </p>
                   {mode === "batch" && m.achieved && (
-                    <p className="text-[10px] text-muted-foreground/50 mt-0.5" data-testid={`milestone-ratio-${i}`}>
+                    <p className="text-xs text-muted-foreground mt-0.5" data-testid={`milestone-ratio-${i}`}>
                       {(m as any).count}/{(m as any).total} users achieved
                     </p>
                   )}
@@ -676,7 +676,7 @@ export function EngagementVelocity({ pubkey: propPubkey, relays: propRelays }: E
         {!loading && chartData.length === 0 && !error && (
           <div className="flex flex-col items-center justify-center py-8 gap-2" data-testid="empty-state">
             <Gauge className="w-8 h-8 text-brand/20" />
-            <p className="text-xs text-muted-foreground/50">
+            <p className="text-xs text-muted-foreground">
               {mode === "individual"
                 ? "Enter a pubkey or npub to analyze engagement velocity"
                 : "Click Run Batch to sample and analyze recent profiles"}
