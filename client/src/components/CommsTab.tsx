@@ -639,7 +639,7 @@ function ChatMessageBubble({
       {isMod && onPin && (
         <button
           onClick={(e) => { e.stopPropagation(); onPin(isPinnedMsg ? null : msg.id); }}
-          className={`p-1.5 sm:p-1 rounded-md hover:bg-brand/10 ${isPinnedMsg ? "text-brand" : "text-muted-foreground/50"}`}
+          className={`p-1.5 sm:p-1 rounded-md hover:bg-brand/10 ${isPinnedMsg ? "text-brand" : "text-muted-foreground"}`}
           title={isPinnedMsg ? "Unpin message" : "Pin message"}
         >
           <Pin className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${isPinnedMsg ? "fill-current" : ""}`} />
@@ -743,7 +743,7 @@ function ChatMessageBubble({
             <PersonBadges pubkey={msg.pubkey} nip05={content?.nip05} claimedName={content?.display_name || content?.name} showCollision={!!profile} />
             <WotDot pubkey={msg.pubkey} />
             {isRemovedUser && (
-              <span className="text-xs text-danger dark:text-red-400/50 flex items-center gap-0.5">
+              <span className="text-xs text-danger dark:text-red-400 flex items-center gap-0.5">
                 <UserMinus className="w-2 h-2" />
                 removed
               </span>
@@ -794,7 +794,7 @@ function ChatMessageBubble({
                   <button
                     key={emoji}
                     onClick={(e) => { e.stopPropagation(); onReact?.(msg.id, emoji); }}
-                    className={`inline-flex items-center gap-1 px-2 py-1 sm:py-0.5 min-h-7 sm:min-h-0 rounded-full text-sm sm:text-[11px] border transition-colors ${myPubkey && pubkeys?.includes(myPubkey) ? REACTION_ON : REACTION_OFF}`}
+                    className={`inline-flex items-center gap-1 px-2 py-1 sm:py-0.5 min-h-7 sm:min-h-0 rounded-full text-sm sm:text-xs border transition-colors ${myPubkey && pubkeys?.includes(myPubkey) ? REACTION_ON : REACTION_OFF}`}
                   >
                     <span className="inline-flex items-center">{display}</span>
                     <span className="tabular-nums opacity-80">{count}</span>
@@ -951,7 +951,7 @@ function GroupCard({
           <div className="flex-1 min-w-0 flex flex-col h-full">
             <div className="flex items-center gap-1.5">
               {unread && <span className="w-2 h-2 rounded-full bg-brand shrink-0" aria-label="Unread messages" data-testid={`channel-unread-${group.id}`} />}
-              <span className={`text-sm truncate ${unread ? "font-semibold text-foreground" : "font-medium text-foreground/90"}`}>
+              <span className={`text-sm truncate ${unread ? "font-semibold text-foreground" : "font-medium text-foreground"}`}>
                 {group.name || group.id}
               </span>
               {group.isPrivate && <Lock className="w-3 h-3 text-amber-600/60 dark:text-amber-400/60 shrink-0" />}
@@ -1000,7 +1000,7 @@ function GroupCard({
           {onTogglePin && (
             <button
               onClick={(e) => { e.stopPropagation(); onTogglePin(); }}
-              className={`w-11 h-11 flex items-center justify-center rounded md:w-auto md:h-auto md:p-1.5 transition-colors ${(isPinned || isQuickAccessPinned) ? "text-brand hover:text-brand/80" : "text-muted-foreground/40 hover:text-muted-foreground/70"}`}
+              className={`w-11 h-11 flex items-center justify-center rounded md:w-auto md:h-auto md:p-1.5 transition-colors ${(isPinned || isQuickAccessPinned) ? "text-brand hover:text-brand" : "text-muted-foreground hover:text-muted-foreground/70"}`}
               title={(isPinned || isQuickAccessPinned) ? "Unpin (top of list + sidebar)" : "Pin (top of list + sidebar)"}
             >
               <Pin className={`w-3.5 h-3.5 ${(isPinned || isQuickAccessPinned) ? "fill-current" : ""}`} />
@@ -1013,7 +1013,7 @@ function GroupCard({
                   size="sm"
                   variant="ghost"
                   onClick={(e) => { e.stopPropagation(); onLeave(); }}
-                  className="h-11 md:h-7 text-xs text-red-700/80 dark:text-red-400/80 hover:text-red-500 gap-1 px-2"
+                  className="h-11 md:h-7 text-xs text-red-700 dark:text-red-400 hover:text-red-500 gap-1 px-2"
                 >
                   <LogOut className="w-3 h-3" />
                   Leave
@@ -2157,7 +2157,7 @@ function ChatRoomView({
           {onToggleRooms && !isMobile && (
             <button
               onClick={onToggleRooms}
-              className={`p-2 rounded-md transition-colors ${roomsHidden ? "text-muted-foreground/60 hover:text-foreground hover:bg-muted/60" : "text-brand hover:bg-brand/10"}`}
+              className={`p-2 rounded-md transition-colors ${roomsHidden ? "text-muted-foreground hover:text-foreground hover:bg-muted/60" : "text-brand hover:bg-brand/10"}`}
               title={roomsHidden ? "Show rooms" : "Hide rooms"}
               aria-label={roomsHidden ? "Show rooms" : "Hide rooms"}
               aria-pressed={!roomsHidden}
@@ -2169,7 +2169,7 @@ function ChatRoomView({
           {onTogglePin && (
             <button
               onClick={onTogglePin}
-              className={`p-2 rounded-md transition-colors ${(isPinned || isQuickAccessPinned) ? "text-brand hover:bg-brand/10" : "text-muted-foreground/60 hover:text-foreground hover:bg-muted/60"}`}
+              className={`p-2 rounded-md transition-colors ${(isPinned || isQuickAccessPinned) ? "text-brand hover:bg-brand/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"}`}
               title={(isPinned || isQuickAccessPinned) ? "Unpin (top of list + sidebar)" : "Pin (top of list + sidebar)"}
               aria-label={(isPinned || isQuickAccessPinned) ? "Unpin" : "Pin"}
             >
@@ -2247,7 +2247,7 @@ function ChatRoomView({
             isOwner={false}
           />
           {isJoined ? (
-            <Button size="sm" variant="ghost" onClick={handleLeave} className="h-8 px-2.5 text-xs text-red-600/70 dark:text-red-400/70 hover:text-red-500 hover:bg-red-500/10 gap-1.5">
+            <Button size="sm" variant="ghost" onClick={handleLeave} className="h-8 px-2.5 text-xs text-red-600 dark:text-red-400 hover:text-red-500 hover:bg-red-500/10 gap-1.5">
               <LogOut className="w-3.5 h-3.5" />
               Leave
             </Button>
@@ -2829,7 +2829,7 @@ function ChatRoomView({
         description="Edit this room or delete it."
         footer={
           <div className="flex items-center justify-between gap-2 w-full">
-            <Button variant="ghost" onClick={() => setConfirmDelete(true)} className="h-8 text-xs text-red-600/70 dark:text-red-400/70 hover:text-red-500 gap-1.5" data-testid="button-delete-channel">
+            <Button variant="ghost" onClick={() => setConfirmDelete(true)} className="h-8 text-xs text-red-600 dark:text-red-400 hover:text-red-500 gap-1.5" data-testid="button-delete-channel">
               <Trash2 className="w-3.5 h-3.5" /> Delete
             </Button>
             <Button onClick={handleSaveSettings} disabled={!editName.trim() || savingSettings} className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 disabled:opacity-50" data-testid="button-save-channel-settings">

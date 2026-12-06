@@ -906,7 +906,7 @@ export function ChatList({
                             data-testid={`chat-room-${row.groupId.slice(0, 32)}`}
                           >
                             <Icon className="w-3 h-3 shrink-0 text-foreground/60" />
-                            <span className={`truncate text-sm ${row.unread ? "font-semibold text-foreground" : "text-foreground/90"}`}>{row.name}</span>
+                            <span className={`truncate text-sm ${row.unread ? "font-semibold text-foreground" : "text-foreground"}`}>{row.name}</span>
                             {row.unread && (
                               <span className="w-2 h-2 shrink-0 rounded-full bg-brand" data-testid={`chat-room-unread-${row.groupId.slice(0, 32)}`} />
                             )}
@@ -938,7 +938,7 @@ export function ChatList({
                             <button
                               type="button"
                               onClick={() => unpinRoomEverywhere(pin.relayUrl, pin.channelId!, pin.id)}
-                              className="reveal-on-hover touch-target p-2 mr-1 shrink-0 text-muted-foreground/50 hover:text-foreground"
+                              className="reveal-on-hover touch-target p-2 mr-1 shrink-0 text-muted-foreground hover:text-foreground"
                               aria-label={`Unpin ${row.name}`}
                               title="Unpin"
                               data-testid={`chat-room-unpin-${pin.id.slice(0, 32)}`}
@@ -1206,7 +1206,7 @@ export function ChatList({
               setSearchFocused(false);
               searchInputRef.current?.blur();
             }}
-            className="shrink-0 min-h-[44px] md:min-h-0 px-2 text-sm font-medium text-brand hover:text-brand/80 transition-colors"
+            className="shrink-0 min-h-[44px] md:min-h-0 px-2 text-sm font-medium text-brand hover:text-brand transition-colors"
             data-testid="button-search-cancel"
           >
             Cancel
@@ -1338,7 +1338,7 @@ export function ChatList({
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium truncate">{result.displayName || result.name || "Unknown"}</div>
                 {result.nip05 ? (
-                  <Nip05Badge nip05={result.nip05} pubkey={result.pubkey} className="truncate" textClassName="text-[11px] text-primary/60" iconClassName="w-3 h-3" />
+                  <Nip05Badge nip05={result.nip05} pubkey={result.pubkey} className="truncate" textClassName="text-xs text-primary/60" iconClassName="w-3 h-3" />
                 ) : (
                   <div className="text-[12px] text-muted-foreground font-mono truncate">
                     {nip19.npubEncode(result.pubkey).slice(0, 20)}...
@@ -1348,7 +1348,7 @@ export function ChatList({
             </button>
           ))}
           {userSearching && (
-            <div className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground/60">
+            <div className="flex items-center gap-2 px-3 py-2.5 text-xs text-muted-foreground">
               <RelayOutpostInlineLoader className="w-3 h-3" />
               Searching the network...
             </div>
@@ -1374,7 +1374,7 @@ export function ChatList({
                 <span className="text-[12px] text-muted-foreground shrink-0">{formatMessageTime(hit.timestamp)}</span>
               </span>
               <span className="block text-[12px] text-muted-foreground line-clamp-2 break-words">
-                <span className="text-muted-foreground/70">{hit.author}: </span>
+                <span className="text-muted-foreground">{hit.author}: </span>
                 {hit.before}<mark className="rounded-sm bg-brand/25 text-foreground px-0.5">{hit.match}</mark>{hit.after}
               </span>
             </button>
@@ -1420,7 +1420,7 @@ export function ChatList({
               >
                 {opt.label}
                 {opt.unread > 0 && opt.key === "unread" && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold tabular-nums">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold tabular-nums">
                     {opt.unread}
                   </span>
                 )}
@@ -1444,7 +1444,7 @@ export function ChatList({
           >
             <ArrowLeft className="w-4 h-4" />
             Deleted
-            <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-[10px] leading-none tabular-nums">{deletedCount}</span>
+            <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-xs leading-none tabular-nums">{deletedCount}</span>
           </button>
         </div>
       )}
@@ -1474,7 +1474,7 @@ export function ChatList({
                 ? "animate-spin text-foreground"
                 : pullArmed(pullPx)
                   ? "rotate-180 text-foreground"
-                  : "text-muted-foreground/70"
+                  : "text-muted-foreground"
             }`}
           />
         </div>
@@ -1703,7 +1703,7 @@ export function ChatList({
                     <p className="text-sm text-muted-foreground mb-1">
                       {searchFilter ? "No matches" : "No message requests"}
                     </p>
-                    <p className="text-xs text-muted-foreground/80">
+                    <p className="text-xs text-muted-foreground">
                       {searchFilter ? "Try a different search" : "Messages from people outside your network will appear here"}
                     </p>
                   </>

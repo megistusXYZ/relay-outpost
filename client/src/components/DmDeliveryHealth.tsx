@@ -57,7 +57,7 @@ function RelayHostList({ urls, testId }: { urls: string[]; testId: string }) {
       {urls.map((u) => (
         <li
           key={u}
-          className="text-xs text-foreground/85 font-mono truncate leading-relaxed"
+          className="text-xs text-foreground font-mono truncate leading-relaxed"
         >
           {formatRelayHost(u)}
         </li>
@@ -68,7 +68,7 @@ function RelayHostList({ urls, testId }: { urls: string[]; testId: string }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[12px] font-medium text-muted-foreground/60 mb-1.5">
+    <p className="text-[12px] font-medium text-muted-foreground mb-1.5">
       {children}
     </p>
   );
@@ -220,7 +220,7 @@ export function DmDeliveryHealth({
                     Not published yet — others may not know where to reach you.
                   </p>
                   {myWatch.length > 0 && (
-                    <p className="text-[11px] text-muted-foreground/70">
+                    <p className="text-xs text-muted-foreground">
                       This app still checks{" "}
                       {myWatch.map(formatRelayHost).join(", ")} for incoming
                       messages in the meantime.
@@ -246,7 +246,7 @@ export function DmDeliveryHealth({
               {outgoing.length > 0 ? (
                 <>
                   <RelayHostList urls={outgoing} testId="list-outgoing" />
-                  <p className="text-[11px] text-muted-foreground/70 mt-1.5">
+                  <p className="text-xs text-muted-foreground mt-1.5">
                     {theirInbox.length > 0
                       ? "Delivered to their inbox relays first."
                       : "Best guess — without a published inbox, messages go to relays they're known to use, plus a few common ones. They may not check any of them."}
@@ -272,7 +272,7 @@ export function DmDeliveryHealth({
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="text-[11px] text-muted-foreground/50 hover:text-muted-foreground transition-colors cursor-pointer"
+            className="text-xs text-muted-foreground hover:text-muted-foreground transition-colors cursor-pointer"
             data-testid="button-dm-delivery-info"
           >
             Delivery info
@@ -308,7 +308,7 @@ export function DmDeliveryHealth({
               : "Their app hasn't said where to deliver private messages — this chat may not reach them until they use a messenger that supports private inboxes."}
           </p>
           <div className="flex items-center gap-3 mt-1">
-            <span className="text-[10px] text-amber-700/70 dark:text-amber-300/60">
+            <span className="text-xs text-amber-700 dark:text-amber-300">
               Tap for details
             </span>
             {isSelf && onPublishInbox && (
@@ -316,7 +316,7 @@ export function DmDeliveryHealth({
                 type="button"
                 onClick={handlePublish}
                 disabled={publishing}
-                className="text-[10px] font-medium px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors disabled:opacity-60"
+                className="text-xs font-medium px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors disabled:opacity-60"
                 data-testid="button-publish-inbox"
               >
                 {publishing ? "Publishing…" : "Publish inbox"}
@@ -328,7 +328,7 @@ export function DmDeliveryHealth({
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss delivery warning"
-          className="shrink-0 p-1 -m-1 text-amber-700/60 dark:text-amber-300/50 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
+          className="shrink-0 p-1 -m-1 text-amber-700 dark:text-amber-300 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
           data-testid="button-dismiss-delivery-warning"
         >
           <X className="w-3.5 h-3.5" />

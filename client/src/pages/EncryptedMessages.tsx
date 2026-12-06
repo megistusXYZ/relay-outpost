@@ -37,7 +37,7 @@ export default function EncryptedMessages() {
 
       <div className="mb-8">
         <div className="rounded-[20px] border border-border/60 bg-card p-5">
-          <p className="text-[15px] text-foreground/75 leading-relaxed">
+          <p className="text-[15px] text-foreground leading-relaxed">
             Direct messages here aren't like DMs on other platforms. They're end-to-end encrypted with your own keys — no company can read them, and no server stores them in the clear. Relay Outpost uses NIP-17, the Nostr protocol's strongest DM standard — end-to-end encrypted so only you and the person you're talking to can read a conversation. This guide explains how it works.
           </p>
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-border/20">
@@ -55,7 +55,7 @@ export default function EncryptedMessages() {
           description={
             <>
               <p>Your account has two keys — a <strong>public key</strong> (your identity) and <strong>your key</strong> itself (the half only you hold). Messages use them like this:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Your message is encrypted with the recipient's public key</li>
                 <li>Only the recipient's key can open it</li>
                 <li>Relays only store the scrambled message — they can't read it</li>
@@ -78,19 +78,19 @@ export default function EncryptedMessages() {
                   <div className="flex items-center gap-2">
                     <span className="text-foreground font-semibold text-[14px]">Hidden metadata</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">The envelope is sent under a random throwaway key, so relay operators can't see who sent it. An observer can see that someone received an encrypted message — but not who sent it or what it says.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">The envelope is sent under a random throwaway key, so relay operators can't see who sent it. An observer can see that someone received an encrypted message — but not who sent it or what it says.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <div className="flex items-center gap-2">
                     <span className="text-foreground font-semibold text-[14px]">Encrypted content</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">The actual message is encrypted inside the envelope using strong, modern encryption.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">The actual message is encrypted inside the envelope using strong, modern encryption.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <div className="flex items-center gap-2">
                     <span className="text-foreground font-semibold text-[14px]">Self-Copy</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Relay Outpost sends a sealed copy back to you so you can see your sent messages across devices — without exposing them to anyone else.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Relay Outpost sends a sealed copy back to you so you can see your sent messages across devices — without exposing them to anyone else.</p>
                 </div>
               </div>
             </>
@@ -104,7 +104,7 @@ export default function EncryptedMessages() {
           description={
             <>
               <p>Sending a private message in Relay Outpost is straightforward:</p>
-              <ol className="list-decimal list-inside space-y-1 text-[14px] text-foreground/70">
+              <ol className="list-decimal list-inside space-y-1 text-[14px] text-foreground">
                 <li>Navigate to <strong>Chats</strong> in the sidebar</li>
                 <li>Start a new conversation by searching for a user</li>
                 <li>Type your message and send — it's encrypted automatically</li>
@@ -113,7 +113,7 @@ export default function EncryptedMessages() {
               <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2 mt-2">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-3.5 h-3.5 text-foreground/70 shrink-0" />
-                  <p className="text-[12px] text-foreground/60">Your signer app needs to support modern encryption. Apps like Alby and nos2x do — if yours doesn't, you'll see a helpful message.</p>
+                  <p className="text-[12px] text-foreground">Your signer app needs to support modern encryption. Apps like Alby and nos2x do — if yours doesn't, you'll see a helpful message.</p>
                 </div>
               </div>
             </>
@@ -127,7 +127,7 @@ export default function EncryptedMessages() {
           description={
             <>
               <p>The <strong>Chats</strong> list holds every conversation — private messages alongside your group rooms and communities:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>Sections for <strong>People</strong>, <strong>Groups</strong>, and <strong>Communities</strong>, with filter chips to jump between them</li>
                 <li>Messages from people outside your circle wait in <strong>Requests</strong> at the top of People — nothing from a stranger lands in your main list unasked</li>
                 <li>Messages are decrypted locally using your key — they never leave your device in plaintext</li>
@@ -152,14 +152,14 @@ export default function EncryptedMessages() {
                     <EyeOff className="w-3 h-3 text-success" />
                     <span className="text-success font-semibold text-[13px]">Hidden from relays</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">Message content, sender identity, conversation thread, and timestamps of the inner message.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">Message content, sender identity, conversation thread, and timestamps of the inner message.</p>
                 </div>
                 <div className="rounded-[16px] bg-foreground/[0.03] border border-border/60 px-3 py-2">
                   <div className="flex items-center gap-2">
                     <Eye className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                     <span className="text-amber-700 dark:text-amber-400 font-semibold text-[13px]">Visible to relays</span>
                   </div>
-                  <p className="text-[12px] text-foreground/60 mt-0.5">That an encrypted message exists, and who received it (but not its content or who sent it). The throwaway key used for the envelope (not the sender's real identity). The relay it was published to.</p>
+                  <p className="text-[12px] text-foreground mt-0.5">That an encrypted message exists, and who received it (but not its content or who sent it). The throwaway key used for the envelope (not the sender's real identity). The relay it was published to.</p>
                 </div>
               </div>
               <p className="text-[12px] text-muted-foreground mt-2">In practice, an observer can see that encrypted traffic exists, but can't determine who is talking to whom or what they're saying.</p>
@@ -174,7 +174,7 @@ export default function EncryptedMessages() {
           description={
             <>
               <p>Sealed messages are published to relays so the recipient can pick them up:</p>
-              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground/70">
+              <ul className="list-disc list-inside space-y-1 text-[14px] text-foreground">
                 <li>DMs are sent to the recipient's preferred relays (from their relay list)</li>
                 <li>A self-copy goes to your own relays so you can access sent messages</li>
                 <li>Some dedicated DM relays exist that specialize in private message storage</li>

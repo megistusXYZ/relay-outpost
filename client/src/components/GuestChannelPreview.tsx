@@ -62,7 +62,7 @@ export function GuestChannelPreview({ relayUrl, channelId }: { relayUrl: string;
         </Avatar>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold truncate">{title}</p>
-          <p className="text-[11px] text-muted-foreground truncate">Chat room</p>
+          <p className="text-xs text-muted-foreground truncate">Chat room</p>
         </div>
       </div>
 
