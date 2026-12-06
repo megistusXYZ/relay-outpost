@@ -731,7 +731,7 @@ function ChatMessageBubble({
             <Link
               href={`/profile/${npub}`}
               onClick={(e) => e.stopPropagation()}
-              className={`block min-w-0 truncate -my-1 py-1 rounded no-underline text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${profile ? "hover:opacity-80" : "text-muted-foreground hover:text-foreground/70"}`}
+              className={`block min-w-0 truncate -my-1 py-1 rounded no-underline text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${profile ? "hover:opacity-80" : "text-muted-foreground hover:text-foreground"}`}
               // Slack-style deterministic sender hue (curated AA palette, see
               // lib/sender-color.ts) — resolved names only; a raw-npub fallback
               // stays muted/neutral, never colored.
@@ -1000,7 +1000,7 @@ function GroupCard({
           {onTogglePin && (
             <button
               onClick={(e) => { e.stopPropagation(); onTogglePin(); }}
-              className={`w-11 h-11 flex items-center justify-center rounded md:w-auto md:h-auto md:p-1.5 transition-colors ${(isPinned || isQuickAccessPinned) ? "text-brand hover:text-brand" : "text-muted-foreground hover:text-muted-foreground/70"}`}
+              className={`w-11 h-11 flex items-center justify-center rounded md:w-auto md:h-auto md:p-1.5 transition-colors ${(isPinned || isQuickAccessPinned) ? "text-brand hover:text-brand" : "text-muted-foreground hover:text-foreground"}`}
               title={(isPinned || isQuickAccessPinned) ? "Unpin (top of list + sidebar)" : "Pin (top of list + sidebar)"}
             >
               <Pin className={`w-3.5 h-3.5 ${(isPinned || isQuickAccessPinned) ? "fill-current" : ""}`} />
@@ -2315,7 +2315,7 @@ function ChatRoomView({
                   aria-label={`${n} ${n === 1 ? "message" : "messages"} hidden by your trust filter — tap to show`}
                 >
                   <div className="flex-1 h-px bg-border" />
-                  <span className="text-xs font-medium text-muted-foreground whitespace-nowrap group-hover/trust:text-foreground/70">
+                  <span className="text-xs font-medium text-muted-foreground whitespace-nowrap group-hover/trust:text-foreground">
                     {n} {n === 1 ? "message" : "messages"} hidden by your trust filter — tap to show
                   </span>
                   <div className="flex-1 h-px bg-border" />
