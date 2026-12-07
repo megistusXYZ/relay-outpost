@@ -1966,6 +1966,26 @@ export function InlineThreadReplyBar({
   );
 }
 
+
+/**
+ * Replies kept out of view, and the one tap that brings them in. Its own row
+ * under the thread's heading: as words inside the heading it wrapped over the
+ * count on a phone.
+ */
+function HeldBackRow({ children, onShow, testId }: { children: ReactNode; onShow: () => void; testId: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onShow}
+      className="flex w-full items-center justify-between gap-3 min-h-11 px-4 py-2 text-left border-b border-border/60 hover:bg-foreground/[0.03] transition-colors"
+      data-testid={testId}
+    >
+      <span className="min-w-0 text-[13px] leading-snug text-muted-foreground">{children}</span>
+      <span className="shrink-0 text-[13px] font-medium text-brand">Show</span>
+    </button>
+  );
+}
+
 export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse = true, bare = false, replyBox }: {
   rootId: string; rootEvent?: Event; onClose: () => void; showFloatingCollapse?: boolean; bare?: boolean;
   /** The page's reply box (bare only): after the replies, or before them when newest is first. */
@@ -2344,39 +2364,19 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
         onClick={bare ? undefined : () => setCollapsed((c) => !c)}
         data-testid={`button-toggle-thread-${rootId}`}
       >
-        <div className="flex items-center gap-2">
-          <MessageSquare className="w-3.5 h-3.5 text-muted-foreground" />
-          <span className="text-xs font-medium text-foreground">
-            {threadTree.length} {threadTree.length === 1 ? "reply" : "replies"}
+        <div className="flex items-center gap-2 min-w-0">
+          <MessageSquare className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
+          <span className="flex flex-wrap items-baseline gap-x-1.5 min-w-0 text-[13px] font-medium text-foreground">
+            <span className="whitespace-nowrap">{threadTree.length} {threadTree.length === 1 ? "reply" : "replies"}</span>
             {allReplies.length > threadTree.length && (
-              <span className="text-muted-foreground ml-1">
-                ({allReplies.length} total)
+              <span className="whitespace-nowrap font-normal text-muted-foreground" data-testid="thread-count-all">
+                {allReplies.length} in all
               </span>
             )}
             {excludedTiers.size > 0 && filteredNodeCount !== allReplies.length && (
-              <span className="text-muted-foreground ml-1">
-                (showing {filteredNodeCount})
+              <span className="whitespace-nowrap font-normal text-muted-foreground">
+                showing {filteredNodeCount}
               </span>
-            )}
-            {outsideCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowOutside(true)}
-                className="ml-2 text-muted-foreground underline decoration-dotted underline-offset-2 min-h-[44px] -my-3"
-                data-testid="button-show-outside-replies"
-              >
-                {outsideCount} from outside your space
-              </button>
-            )}
-            {unknownCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowUnknown(true)}
-                className="ml-2 text-muted-foreground underline decoration-dotted underline-offset-2 min-h-[44px] -my-3"
-                data-testid="button-show-unknown-replies"
-              >
-                {unknownCount} from people your network doesn't know
-              </button>
             )}
           </span>
         </div>
@@ -2428,6 +2428,16 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
           )}
         </div>
       </div>
+      {!collapsed && outsideCount > 0 && (
+        <HeldBackRow testId="button-show-outside-replies" onShow={() => setShowOutside(true)}>
+          {outsideCount} from outside your space
+        </HeldBackRow>
+      )}
+      {!collapsed && unknownCount > 0 && (
+        <HeldBackRow testId="button-show-unknown-replies" onShow={() => setShowUnknown(true)}>
+          {unknownCount} from people your network doesn't know
+        </HeldBackRow>
+      )}
       {!collapsed && (
         <>
           {commentTrustVisible && <ThreadTrustBar replies={allReplies} excludedTiers={excludedTiers} onFilterChange={setExcludedTiers} />}
