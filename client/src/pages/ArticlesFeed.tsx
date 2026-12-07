@@ -19,6 +19,7 @@ import { RelayOutpostLoader, RelayOutpostInlineLoader } from "@/components/Relay
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { MediaRow, MediaHero, type MediaItemModel } from "@/components/media/MediaCard";
+import { ArticleReadTime } from "@/components/articles/ArticleReadParts";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -45,7 +46,6 @@ import { KIND_METADATA, getProfileContent } from "@/lib/nostr-helpers";
 import { fetchProfilesCached } from "@/lib/nostr";
 import {
   X,
-  Clock,
   Zap,
   MessageCircle,
   Heart,
@@ -294,9 +294,7 @@ const ArticleCard = memo(function ArticleCard({ article, asHero, heroBadge, onSh
 
   const meta = (
     <>
-      <span className="text-[12px] text-muted-foreground flex items-center gap-0.5">
-        <Clock className="w-2.5 h-2.5" /> {readTime} min
-      </span>
+      <ArticleReadTime minutes={readTime} />
       <ArticleStats eventId={article.event.id} />
     </>
   );

@@ -3322,13 +3322,14 @@ html[data-perf="lite"] .space-bg-nebula {
   animation: musicBar3 0.7s ease-in-out infinite;
 }
 
+/* The article editor writes straight onto the page: no side padding, so the
+   words line up with the title above them. */
 .tiptap {
-  padding: 1rem 1.25rem;
+  padding: 0.75rem 0;
   min-height: 200px;
 }
 @media (min-width: 640px) {
   .tiptap {
-    padding: 1.25rem 1.5rem;
     min-height: 300px;
   }
 }

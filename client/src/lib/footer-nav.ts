@@ -18,6 +18,15 @@ export function isChatOverlayRoute(location: string): boolean {
 }
 
 /**
+ * Writing an article: the page is the writing surface, and its own format bar
+ * sits where the footer would be. The footer steps aside for the whole route,
+ * the same way it does for an open chat.
+ */
+export function isWritingRoute(location: string): boolean {
+  return location === "/articles/write";
+}
+
+/**
  * Chats tab: active on the conversation list, a DM thread, or a Concord group
  * chat (group chats live under /outposts/c/ but belong to Chats now).
  * Intentionally the same route set as the chat-overlay whitelist.

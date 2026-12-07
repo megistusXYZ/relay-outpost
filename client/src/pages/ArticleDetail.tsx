@@ -11,7 +11,6 @@ import { createShareMention } from "@/lib/share-mention";
 import { RelayOutpostLoader, RelayOutpostInlineLoader } from "@/components/RelayOutpostLoader";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Link, useParams, useLocation } from "wouter";
 import { useGoBack } from "@/hooks/use-go-back";
 import { nip19 } from "nostr-tools";
@@ -25,9 +24,6 @@ import { ErrorScreen } from "@/components/ErrorScreen";
 import { LinkNotOpenable } from "@/pages/not-found";
 import {
   ArrowLeft,
-  Clock,
-  Calendar,
-  Hash,
   Share2,
   Copy,
   AudioLines,
@@ -65,6 +61,7 @@ import type { Event } from "nostr-tools";
 import type { ArticleData } from "@/lib/nip23";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { DeleteArticleButton } from "@/components/articles/DeleteArticleButton";
+import { ArticleBanner, ArticleTitleBlock, ArticleByline, ArticleHashtags, ArticlePhoneTitle } from "@/components/articles/ArticleReadParts";
 
 const KIND_TEXT_NOTE = 1;
 
@@ -577,45 +574,11 @@ export default function ArticleDetail() {
 
   const articleContent = (
     <>
-      {article.image && (
-        <div className="aspect-[21/9] rounded-lg overflow-hidden mb-6 bg-muted/20 border border-border/20">
-          <img
-            src={article.image}
-            alt={article.title}
-            className="w-full h-full object-cover"
-            data-testid="img-article-banner"
-          />
-        </div>
-      )}
+      <ArticleBanner src={article.image} alt={article.title} />
 
-      <h1 className="hidden sm:block text-2xl sm:text-3xl font-semibold mb-3 leading-tight tracking-tight text-foreground" data-testid="heading-article-title">
-        {article.title}
-      </h1>
+      <ArticleTitleBlock title={article.title} summary={article.summary} />
 
-      {article.summary && (
-        <p className="hidden sm:block text-sm sm:text-base text-muted-foreground mb-5 leading-relaxed" data-testid="text-article-summary">
-          {article.summary}
-        </p>
-      )}
-
-      <div className="hidden sm:flex flex-col sm:flex-row sm:items-center gap-3 mb-6 pb-6 border-b border-border/20">
-        <Link href={profileUrl} className="flex items-center gap-2.5 shrink-0">
-          <Avatar className="w-9 h-9 ring-1 ring-border border border-background">
-            <AvatarImage src={avatarUrl} alt={displayName} />
-            <AvatarFallback className="bg-foreground/[0.08] text-foreground/80 text-xs">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-foreground" data-testid="text-author-name">{displayName}</span>
-            <span className="text-[12px] text-muted-foreground">{timeAgo}</span>
-          </div>
-        </Link>
-        <div className="flex items-center gap-2 sm:gap-3 sm:ml-auto flex-wrap">
-          <span className="text-[12px] text-muted-foreground flex items-center gap-1">
-            <Calendar className="w-3 h-3" /> {publishDate}
-          </span>
-          <span className="text-[12px] text-muted-foreground flex items-center gap-1">
-            <Clock className="w-3 h-3" /> {readTime} min read
-          </span>
+      <ArticleByline profileUrl={profileUrl} avatarUrl={avatarUrl} displayName={displayName} timeAgo={timeAgo} publishDate={publishDate} readTime={readTime}>
           <Button
             variant="ghost"
             size="icon"
@@ -675,20 +638,9 @@ export default function ArticleDetail() {
               <BtcZapIcon className="w-4 h-4" />
             </Button>
           )}
-        </div>
-      </div>
+      </ArticleByline>
 
-      {article.hashtags.length > 0 && (
-        <div className="hidden sm:flex items-center gap-1.5 flex-wrap mb-6">
-          {article.hashtags.map((tag) => (
-            <Link key={tag} href={`/articles?tag=${encodeURIComponent(tag)}`} data-testid={`link-hashtag-${tag}`}>
-              <Badge variant="secondary" className="text-[12px] cursor-pointer">
-                <Hash className="w-2.5 h-2.5 mr-0.5" />{tag}
-              </Badge>
-            </Link>
-          ))}
-        </div>
-      )}
+      <ArticleHashtags hashtags={article.hashtags} />
 
       <article className="article-prose mb-8" data-testid="container-article-content">
         <ArticleBody versionId={article.event.id} content={article.event.content} />
@@ -781,13 +733,7 @@ export default function ArticleDetail() {
             >
               <X className="w-4 h-4" />
             </Button>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-sm font-semibold truncate">{article.title}</h2>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[12px] text-muted-foreground truncate max-w-[150px]">{displayName}</span>
-                <span className="text-[12px] text-muted-foreground">{timeAgo}</span>
-              </div>
-            </div>
+            <ArticlePhoneTitle title={article.title} displayName={displayName} timeAgo={timeAgo} />
             <div className="flex items-center gap-1 shrink-0">
               <Button variant="ghost" size="icon" onClick={startTTS} data-testid="button-listen-article-mobile">
                 <AudioLines className={`w-4 h-4 ${tts.isReading ? "text-brand" : ""}`} />
