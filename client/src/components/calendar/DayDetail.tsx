@@ -225,7 +225,7 @@ export function DayDetail({
                   if (item.type !== "pinned-event") return null;
                   const ce = item.calendarEvent;
                   return (
-                    <EventCard
+                    <EventCard framed
                       key={item.id}
                       ce={ce}
                       actions={

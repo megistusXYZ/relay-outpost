@@ -2626,7 +2626,7 @@ function EventSection({ id, title, events, onShare }: {
   return (
     <div data-testid={`events-section-${id}`}>
       <h3 className="text-[13px] font-medium text-muted-foreground mb-1.5">{title}</h3>
-      <div className="space-y-2">
+      <div>
         {list.slice(0, visible).map((ce) => <EventCardRow key={ce.id} ce={ce} isPast={false} onShare={onShare} />)}
       </div>
       {visible < list.length ? (
@@ -2881,7 +2881,7 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
     return (
       <section data-testid="top-events">
         <TopHead title="Events" onSeeAll={top.onSeeAll} testId="top-events-all" />
-        <div className="space-y-2">
+        <div>
           {upcomingEvents.slice(0, top.limit).map(ce => <EventCardRow key={ce.id} ce={ce} isPast={false} onShare={setShareEvent} />)}
         </div>
       </section>
@@ -3066,7 +3066,7 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
                 <span className="text-xs text-muted-foreground">({past.length})</span>
               </button>
               {showPast && (
-                <div className="space-y-2 mt-1.5 pl-1">
+                <div>
                   {past.slice(0, pastVisible).map(ce => (
                     <EventCardRow key={ce.id} ce={ce} isPast={true} onShare={setShareEvent} />
                   ))}

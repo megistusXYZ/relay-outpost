@@ -140,7 +140,7 @@ export function AgendaList({
       case "published":
         return <PublishedPostCard key={key} item={item} />;
       case "pinned-event":
-        return <EventCard key={key} ce={item.calendarEvent} actions={renderEventActions(item.calendarEvent)} />;
+        return <EventCard framed key={key} ce={item.calendarEvent} actions={renderEventActions(item.calendarEvent)} />;
       case "subscribed":
         return <FeedEventCard key={key} item={item} />;
       case "creator-stream":
