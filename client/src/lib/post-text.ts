@@ -9,23 +9,20 @@
  */
 import { textNoteTransformers, hashtags as libraryHashtags } from "applesauce-content/text";
 import { findAndReplace } from "applesauce-content/nast";
+import { hashtagPattern, isHashtagName } from "./hashtag-text";
 
 type Transformer = (typeof textNoteTransformers)[number];
 
-// "#" then letters, digits, marks or underscores, not glued to a word, another
-// "#" or a path before it. What follows is not checked, so "#nostr," links
-// "nostr". Web addresses are already their own parts by the time this runs.
-const HASHTAG = /(?<=^|[^\p{L}\p{N}_#\/])#([\p{L}\p{N}\p{M}_]+)/gu;
-const ONLY_DIGITS = /^[\p{N}_]+$/u;
+// The rule itself is lib/hashtag-text.ts, shared with posting and typing. Web
+// addresses are already their own parts by the time this runs.
 
 const hashtagsAsWritten: Transformer = () => (tree) => {
   const tags = tree.event?.tags ?? [];
   findAndReplace(tree, [
     [
-      HASHTAG,
+      hashtagPattern(),
       (_: string, name: string) => {
-        // "#1", "issue #42": a number, not a topic.
-        if (ONLY_DIGITS.test(name)) return false;
+        if (!isHashtagName(name)) return false;
         const lower = name.toLowerCase();
         const tag = tags.find((t) => t[0] === "t" && t[1]?.toLowerCase() === lower) as ["t", ...string[]] | undefined;
         return { type: "hashtag", tag, name, hashtag: lower };

@@ -57,3 +57,26 @@ describe("every surface that renders post text reads it the same way", () => {
     expect(calls.filter((c) => !c.includes("transformers: postTextTransformers"))).toEqual([]);
   });
 });
+
+describe("what the app tags when you post is what it links when you read", () => {
+  const SAMPLES = [
+    "GM #Nostr #nostr #Bitcoin see https://x.com/p#notatag",
+    "おはよう #ビットコイン と #café",
+    "Loving #nostr, and #bitcoin. Also (#zaps)!",
+    "#grow_nostr today, we are #1 and issue #42 is fixed",
+    "mid#word is not a tag, ## heading, old style #[0] mention",
+  ];
+
+  it.each(SAMPLES)("%s", async (text) => {
+    const { extractHashtags } = await import("./nostr-helpers");
+    const linked = [...new Set(hashtagsOf(text).map((n) => n.toLowerCase()))];
+    expect(extractHashtags(text).map((t) => t[1])).toEqual(linked);
+  });
+
+  it("writes tags for other scripts, punctuation and underscores", async () => {
+    const { extractHashtags } = await import("./nostr-helpers");
+    expect(extractHashtags("おはよう #ビットコイン と #café")).toEqual([["t", "ビットコイン"], ["t", "café"]]);
+    expect(extractHashtags("Loving #nostr, and (#zaps)! #grow_nostr")).toEqual([["t", "nostr"], ["t", "zaps"], ["t", "grow_nostr"]]);
+    expect(extractHashtags("We are #1, issue #42")).toEqual([]);
+  });
+});
