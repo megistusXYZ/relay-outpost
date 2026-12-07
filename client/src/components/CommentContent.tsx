@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useRenderedContent } from "applesauce-react/hooks";
+import { postTextTransformers } from "@/lib/post-text";
 import type { Event } from "nostr-tools";
 import { contentComponents } from "@/components/NostrPost";
 import { MediaRenderer } from "@/components/MediaRenderer";
@@ -30,7 +31,8 @@ export function CommentContent({ event }: { event: Event }) {
     return derived;
   }, [event, expanded]);
   const cut = normalized.content !== normalizeNostrClientLinks(event.content);
-  const rendered = useRenderedContent(normalized, contentComponents, { cacheKey: cut ? COMMENT_CUT_CACHE_KEY : COMMENT_CACHE_KEY });
+  const rendered = useRenderedContent(normalized, contentComponents, { transformers: postTextTransformers,
+    cacheKey: cut ? COMMENT_CUT_CACHE_KEY : COMMENT_CACHE_KEY });
   return (
     <div className="text-sm text-foreground break-words leading-relaxed" data-testid={`comment-content-${event.id.slice(0, 8)}`}>
       {/* Long comments are cut at six lines with Show more (owner, 2026-09-30). */}
