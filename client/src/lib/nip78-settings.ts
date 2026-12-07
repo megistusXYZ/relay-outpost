@@ -767,7 +767,11 @@ export async function loadSettingsFromRelay(pubkey: string, signer: ISigner): Pr
       // Only an answer settles a waiting private-mode shield: relays we
       // reached said there are none. Reaching nobody leaves it up.
       if (reached) markSettingsKnown(pubkey);
-      if (hasAnyPortableKeys(pubkey)) {
+      // "Nobody answered" is not "there are none". A device that has never
+      // heard this account's settings holds only defaults (the wider network
+      // reads as on, no communities): published, they would carry a newer
+      // date than the real copy and replace it on every other device.
+      if (hasAnyPortableKeys(pubkey) && hasKnownSettings(pubkey)) {
         console.log("[NIP-78] Local settings exist, publishing to relay");
         scheduleInitialPublish();
       }
@@ -820,6 +824,13 @@ export function scheduleSyncToRelay(): void {
   syncTimer = setTimeout(async () => {
     syncTimer = null;
     if (syncInFlight || !currentSigner || !currentPubkey) return;
+    // Still never heard this account's settings (no relay was reached at
+    // sign-in): ask again before saying anything. The answer either brings
+    // the real copy, or says there is none and lets this one go out.
+    if (!hasKnownSettings(currentPubkey)) {
+      void loadSettingsFromRelay(currentPubkey, currentSigner);
+      return;
+    }
     syncInFlight = true;
 
     try {
