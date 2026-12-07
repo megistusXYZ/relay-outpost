@@ -65,12 +65,8 @@ import {
   Image as ImageIcon,
   Video,
 } from "lucide-react";
-import {
-  searchCalendarEvents,
-  getCalendarEventDate,
-  safeString,
-  type CalendarEventData,
-} from "@/lib/calendar-events";
+import { safeString, type CalendarEventData } from "@/lib/calendar-events";
+import { searchEvents, bandEvents, eventSections, leadPerHost, type SearchedEvent, type EventSearchResult } from "@/lib/event-search";
 import { EventCard } from "@/components/EventCard";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ShareEventDialog } from "@/components/ShareEventDialog";
@@ -376,6 +372,7 @@ export default function Search() {
                 kind of result is the wider network and stands behind its door
                 while that is off (owner, 2026-10-10; lib/network-mode.ts). */}
             {view === "people" && <PeopleTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
+            {!searchWiderNetworkOn && view === "events" && <EventsTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
             {view !== "top" && view !== "people" && !searchWiderNetworkOn && door}
             {searchWiderNetworkOn && view === "hashtags" && <HashtagsTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
             {searchWiderNetworkOn && view === "live" && <LiveTab embedded urlQuery={urlQuery} updateUrl={updateUrl} />}
@@ -2605,15 +2602,75 @@ function EventCardRow({ ce, isPast, onShare }: {
   );
 }
 
+const EVENT_SECTIONS: { key: "happening" | "today" | "week" | "later"; title: string }[] = [
+  { key: "happening", title: "Happening now" },
+  { key: "today", title: "Today" },
+  { key: "week", title: "This week" },
+  { key: "later", title: "Later" },
+];
+
+const EVENTS_PAGE = 20;
+
+/** One date heading's events: each host's first two lead, twenty at a time;
+ *  the rest of a busy host's programme opens in date order when asked for. */
+function EventSection({ id, title, events, onShare }: {
+  id: string;
+  title: string;
+  events: SearchedEvent[];
+  onShare: (ce: CalendarEventData) => void;
+}) {
+  const [all, setAll] = useState(false);
+  const [visible, setVisible] = useState(EVENTS_PAGE);
+  const { lead, held } = useMemo(() => leadPerHost(events, 2), [events]);
+  const list = all ? events : lead;
+  return (
+    <div data-testid={`events-section-${id}`}>
+      <h3 className="text-[13px] font-medium text-muted-foreground mb-1.5">{title}</h3>
+      <div className="space-y-2">
+        {list.slice(0, visible).map((ce) => <EventCardRow key={ce.id} ce={ce} isPast={false} onShare={onShare} />)}
+      </div>
+      {visible < list.length ? (
+        <button type="button" onClick={() => setVisible((v) => v + EVENTS_PAGE)} className="min-h-11 text-[13px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid={`events-more-${id}`}>
+          Show more ({list.length - visible} left)
+        </button>
+      ) : !all && held.length > 0 ? (
+        <button type="button" onClick={() => setAll(true)} className="min-h-11 text-[13px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid={`events-held-${id}`}>
+          Show {held.length} more from the same hosts
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** One band's upcoming events under their date headings, soonest first. */
+function EventSectionList({ sections, onShare }: {
+  sections: Record<"happening" | "today" | "week" | "later", SearchedEvent[]>;
+  onShare: (ce: CalendarEventData) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      {EVENT_SECTIONS.filter(({ key }) => sections[key].length > 0).map(({ key, title }) => (
+        <EventSection key={key} id={key} title={title} events={sections[key]} onShare={onShare} />
+      ))}
+    </div>
+  );
+}
+
 function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
-  useNostrAuth();
+  const { pubkey, follows } = useNostrAuth();
+  const widerOn = useWiderNetwork(pubkey);
+  const { scores, wotEnabled, requestScoresBulk, isSharedOnly, flaggedPubkeys } = useGrapeRankScores();
+  const followList = useMemo(() => follows ?? [], [follows]);
+  const followSet = useMemo(() => new Set(followList), [followList]);
+  const { fofSet } = useFollowsOfFollows(followList);
   const [query, setQuery] = useState(urlQuery);
-  const [results, setResults] = useState<CalendarEventData[]>([]);
+  const [found, setFound] = useState<EventSearchResult | null>(null);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [autoLoaded, setAutoLoaded] = useState(false);
   const [showPast, setShowPast] = useState(false);
-  const [expandWindow, setExpandWindow] = useState(false);
+  const [showOthers, setShowOthers] = useState(false);
+  const [pastVisible, setPastVisible] = useState(EVENTS_PAGE);
   const [authorFilter, setAuthorFilter] = useState<{ pubkey: string; name: string; picture?: string } | null>(null);
   const [shareEvent, setShareEvent] = useState<CalendarEventData | null>(null);
   const [suggestions, setSuggestions] = useState<Event[]>([]);
@@ -2623,6 +2680,8 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   const suggestSeq = useRef(0);
   const suggestDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevUrlQueryRef = useRef("");
+  const followsRef = useRef(followList);
+  followsRef.current = followList;
 
   const authorFromQuery = useMemo(() => tryDecodeEventAuthor(query), [query]);
 
@@ -2632,6 +2691,8 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
     setLoading(true);
     setSearched(true);
     setShowPast(false);
+    setShowOthers(false);
+    setPastVisible(EVENTS_PAGE);
     if (!fromUrl && q) updateUrl({ q });
     try {
       let authors: string[] | undefined;
@@ -2643,23 +2704,15 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
         authors = [authorFromQuery];
         textQuery = "";
       }
-      const data = await searchCalendarEvents(textQuery, authors);
+      const data = await searchEvents({ query: textQuery, authors, viewer: pubkey ?? null, follows: followsRef.current, widerNetworkOn: widerOn });
       if (seq !== lastFetchSeq.current) return;
-      data.sort((a, b) => {
-        const ad = getCalendarEventDate(a);
-        const bd = getCalendarEventDate(b);
-        if (!ad && !bd) return 0;
-        if (!ad) return 1;
-        if (!bd) return -1;
-        return ad.getTime() - bd.getTime();
-      });
-      setResults(data);
+      setFound(data);
     } catch (err) {
       console.error("[EventsTab] search failed:", err);
     } finally {
       if (seq === lastFetchSeq.current) setLoading(false);
     }
-  }, [query, authorFilter, authorFromQuery, updateUrl]);
+  }, [query, authorFilter, authorFromQuery, updateUrl, pubkey, widerOn]);
 
   // Auto-discover upcoming events on first mount so the tab feels alive.
   useEffect(() => {
@@ -2777,61 +2830,47 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
     else void runSearch("", true);
   }, [authorFilter, runSearch, updateUrl]);
 
-  const isDiscoveryMode = !authorFilter && !query.trim();
-
-  const { pastEvents, upcomingEvents, hiddenByWindow } = useMemo(() => {
-    const now = Date.now();
-    const past: CalendarEventData[] = [];
-    const upcoming: CalendarEventData[] = [];
-    for (const ce of results) {
-      const d = getCalendarEventDate(ce);
-      if (d && d.getTime() < now) past.push(ce);
-      else upcoming.push(ce);
-    }
-    if (!isDiscoveryMode) {
-      return { pastEvents: past, upcomingEvents: upcoming, hiddenByWindow: 0, windowLabel: "" };
-    }
-    const days = expandWindow ? 30 : 10;
-    const cutoff = now + days * 24 * 60 * 60 * 1000;
-    const within: CalendarEventData[] = [];
-    let hidden = 0;
-    for (const ce of upcoming) {
-      const d = getCalendarEventDate(ce);
-      if (d && d.getTime() <= cutoff) within.push(ce);
-      else hidden += 1;
-    }
-    // Round-robin by author so a single account can't dominate the feed.
-    const byAuthor = new Map<string, CalendarEventData[]>();
-    for (const ce of within) {
-      const list = byAuthor.get(ce.pubkey);
-      if (list) list.push(ce);
-      else byAuthor.set(ce.pubkey, [ce]);
-    }
-    const queues = Array.from(byAuthor.values());
-    const mixed: CalendarEventData[] = [];
-    let added = true;
-    while (added) {
-      added = false;
-      for (const q of queues) {
-        const next = q.shift();
-        if (next) {
-          mixed.push(next);
-          added = true;
-        }
-      }
-    }
-    return {
-      pastEvents: past,
-      upcomingEvents: mixed,
-      hiddenByWindow: hidden,
-      windowLabel: `Next ${days} days`,
-    };
-  }, [results, isDiscoveryMode, expandWindow]);
-
-  // When the user starts searching or picks an author, drop the window cap.
+  // The follow list and the wider-network switch arrive after first paint:
+  // ask again once they are known, so your people's events are asked for.
+  const askedWith = `${followList.length > 0}|${widerOn}`;
+  const askedWithRef = useRef(askedWith);
   useEffect(() => {
-    if (!isDiscoveryMode) setExpandWindow(false);
-  }, [isDiscoveryMode]);
+    if (askedWithRef.current === askedWith) return;
+    askedWithRef.current = askedWith;
+    if (autoLoaded) void runSearch(undefined, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askedWith]);
+
+  // A trust word is a claim about the reader's own network: ask it about the
+  // hosts found, and do not count a score that is only the shared list's.
+  useEffect(() => {
+    if (!wotEnabled || !scores || !found) return;
+    const pks = Array.from(new Set(found.events.map((e) => e.pubkey))).filter((pk) => !scores.has(pk));
+    if (pks.length > 0) requestScoresBulk(pks);
+  }, [wotEnabled, scores, found, requestScoresBulk]);
+
+  // Bands (lib/event-search.ts): your people's events, then your network's
+  // and your communities', the rest folded away. Each runs by date.
+  const { yours, network, others, past, visibleCount } = useMemo(() => {
+    const banded = bandEvents<SearchedEvent>(found?.events ?? [], {
+      me: pubkey,
+      isFollowed: (p) => followSet.has(p),
+      isVouched: (p) => fofSet.has(p) || (!isSharedOnly(p) && ["strong", "moderate", "low"].includes(getSignalTier(scores?.get(p) ?? null))),
+      isFlagged: (p) => !!flaggedPubkeys?.has(p),
+      inCommunity: (id) => !!found?.communityIds.has(id),
+      widerNetworkOn: widerOn,
+    });
+    const now = Date.now();
+    const y = eventSections(banded.yours, now);
+    const n = eventSections(banded.shown, now);
+    const o = eventSections(banded.folded, now);
+    const count = (x: typeof y) => x.happening.length + x.today.length + x.week.length + x.later.length;
+    const gone = [...y.past, ...n.past];
+    return { yours: y, network: n, others: o, past: gone, visibleCount: count(y) + count(n) };
+  }, [found, pubkey, followSet, fofSet, isSharedOnly, scores, flaggedPubkeys, widerOn]);
+  const flat = (x: typeof yours) => [...x.happening, ...x.today, ...x.week, ...x.later];
+  const othersCount = flat(others).length;
+  const upcomingEvents = useMemo(() => [...flat(yours), ...flat(network)], [yours, network]);
 
   // As a section of Top: upcoming events that match, the soonest few.
   const topCount: GroupCount = loading || !searched ? null : upcomingEvents.length;
@@ -2947,71 +2986,101 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
         </div>
       )}
 
-      {loading && results.length === 0 ? (
+      {loading && !found ? (
         <LoadingState message="Loading events..." />
-      ) : !loading && searched && results.length === 0 ? (
-        <EmptyState
-          icon={CalendarIcon}
-          message="No events found"
-          hint={authorFilter
-            ? `${authorFilter.name} hasn't posted any calendar events yet.`
-            : "Try a different keyword or look up a creator by name."}
-        />
-      ) : results.length > 0 ? (
-        <div className="space-y-3" data-testid="container-events-results">
-          <p className="text-xs text-muted-foreground">
-            {results.length} event{results.length !== 1 ? "s" : ""}
-            {upcomingEvents.length > 0 && ` · ${upcomingEvents.length} upcoming`}
-            {pastEvents.length > 0 && ` · ${pastEvents.length} past`}
-          </p>
-
-          {upcomingEvents.length > 0 && (
-            <div className="space-y-2">
-              {upcomingEvents.map(ce => (
-                <EventCardRow key={ce.id} ce={ce} isPast={false} onShare={setShareEvent} />
-              ))}
-            </div>
+      ) : !found ? null : !found.reached ? (
+        <p className="py-10 text-center text-[14px] text-muted-foreground" data-testid="events-unreached">
+          We couldn't reach your relays just now, so nothing is known about events. Try again in a moment.
+        </p>
+      ) : (
+        <div className="space-y-4" data-testid="container-events-results">
+          {widerOn && !found.searched && (
+            <p className="text-[13px] text-muted-foreground" data-testid="events-search-unreached">
+              Event search didn't answer, so this is only what your own relays hold. Some events may be missing.
+            </p>
           )}
 
-          {isDiscoveryMode && (hiddenByWindow > 0 || expandWindow) && (
-            <div className="flex items-center justify-center pt-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setExpandWindow(v => !v)}
-                className="text-xs text-muted-foreground hover:text-brand gap-1.5"
-                data-testid="button-toggle-event-window"
-              >
-                {expandWindow
-                  ? "Show next 10 days only"
-                  : `Show next 30 days${hiddenByWindow > 0 ? ` (+${hiddenByWindow} more)` : ""}`}
-              </Button>
-            </div>
+          {visibleCount > 0 && (
+            <p className="text-[13px] text-muted-foreground" data-testid="events-count">
+              {visibleCount} upcoming{past.length > 0 && ` · ${past.length} past`}
+            </p>
           )}
 
-          {pastEvents.length > 0 && (
+          {flat(yours).length > 0 && (
+            <section data-testid="events-band-yours">
+              <h2 className="text-[15px] font-semibold text-foreground mb-2">From your people</h2>
+              <EventSectionList sections={yours} onShare={setShareEvent} />
+            </section>
+          )}
+
+          {flat(network).length > 0 && (
+            <section data-testid="events-band-network">
+              {flat(yours).length > 0 && (
+                <h2 className="text-[15px] font-semibold text-foreground mb-2">{widerOn ? "From your network" : "In your communities"}</h2>
+              )}
+              <EventSectionList sections={network} onShare={setShareEvent} />
+            </section>
+          )}
+
+          {visibleCount === 0 && !loading && (
+            othersCount > 0 ? (
+              <p className="text-[14px] text-muted-foreground" data-testid="events-only-others">
+                {authorFilter || query.trim() ? "Nothing from people you know matches." : "Nothing coming up from people you know."}
+              </p>
+            ) : past.length > 0 ? (
+              <p className="text-[14px] text-muted-foreground" data-testid="events-none-upcoming">Nothing coming up.</p>
+            ) : (
+              <EmptyState
+                icon={CalendarIcon}
+                message={widerOn ? "No events found" : "No events from your people yet"}
+                hint={authorFilter
+                  ? `${authorFilter.name} hasn't posted any calendar events yet.`
+                  : widerOn
+                    ? "Try a different word, a place, or a host's name."
+                    : "This shows events by people you follow and events in your communities."}
+              />
+            )
+          )}
+
+          {othersCount > 0 && !showOthers && (
+            <button type="button" onClick={() => setShowOthers(true)} className="min-h-11 text-[14px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid="button-show-other-events">
+              Show {othersCount} {othersCount === 1 ? "other" : "others"} from people with no ties to you
+            </button>
+          )}
+          {showOthers && othersCount > 0 && (
+            <section className="border-t border-border pt-3" data-testid="events-others">
+              <EventSectionList sections={others} onShare={setShareEvent} />
+            </section>
+          )}
+
+          {past.length > 0 && (
             <div>
               <button
                 type="button"
                 onClick={() => setShowPast(s => !s)}
-                className="flex items-center gap-1.5 w-full text-left py-2 px-2 rounded-md hover:bg-muted/30 transition-colors"
+                className="flex items-center gap-1.5 w-full min-h-11 text-left px-2 rounded-md hover:bg-muted/30 transition-colors"
                 data-testid="button-toggle-past-events"
               >
                 <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground/60 transition-transform ${showPast ? "rotate-90" : ""}`} />
                 <span className="text-[13px] font-medium text-muted-foreground">Past</span>
-                <span className="text-xs text-muted-foreground">({pastEvents.length})</span>
+                <span className="text-xs text-muted-foreground">({past.length})</span>
               </button>
               {showPast && (
                 <div className="space-y-2 mt-1.5 pl-1">
-                  {pastEvents.map(ce => (
+                  {past.slice(0, pastVisible).map(ce => (
                     <EventCardRow key={ce.id} ce={ce} isPast={true} onShare={setShareEvent} />
                   ))}
+                  {pastVisible < past.length && (
+                    <button type="button" onClick={() => setPastVisible((v) => v + EVENTS_PAGE)} className="min-h-11 text-[13px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid="events-more-past">
+                      Show more ({past.length - pastVisible} left)
+                    </button>
+                  )}
                 </div>
               )}
             </div>
           )}
         </div>
-      ) : null}
+      )}
 
       {shareEvent && <ShareEventDialog ce={shareEvent} onClose={() => setShareEvent(null)} />}
     </div>

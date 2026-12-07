@@ -512,7 +512,7 @@ export function aggregateRsvps(events: Event[], viewerPubkey?: string | null): R
   };
 }
 
-function getCalendarRelays(): string[] {
+export function getCalendarRelays(): string[] {
   const outpost = getOutpostRelays().map((r) => r.url);
   const active = getActiveDefaultRelays();
   const combined = [...new Set([...outpost, ...active, ...FAST_RELAYS])];
