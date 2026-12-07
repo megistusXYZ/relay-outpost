@@ -43,7 +43,8 @@ import { indicatorHeight, pullArmed } from "@/lib/pull-to-refresh";
 import { ChatListRow } from "./ChatListRow";
 import { buildCreateActions } from "./create-actions";
 import { getDMDisplayName, formatMessageTime, sectionChatEntries, communitiesForTab, chatFilterOptions, applyChatFilter, resolveChatFilter, firstUnreadChat, chatHomeMenu, type ChatFilter, type ChatEntry, type ConversationPreview, type DmTab, type OutpostPreview, type ProfileInfo } from "./helpers";
-import { refreshOutcome, emptyChatsWords, type RefreshOutcome } from "./refresh-outcome";
+import { refreshOutcome, emptyChatsWords, olderCanExist, type RefreshOutcome } from "./refresh-outcome";
+import { isNewAccount } from "@/lib/local-account";
 import { getOutpostRelays, getOutpostMeta, saveOutpostMeta, type OutpostRelay } from "@/lib/outpost-relays";
 import { getPinnedFeeds, groupPinsByRelay, pinUrl, normalizeUrl, type PinnedFeed } from "@/lib/pinned-feeds";
 import { unpinRoomEverywhere } from "@/lib/room-pins";
@@ -1767,7 +1768,7 @@ export function ChatList({
         {/* The way back to older messages: the list above is the newest only.
             Never while masked or in the deleted view. Three honest endings:
             more to load, relays that didn't answer, and the real beginning. */}
-        {olderMessages && !privateMasked && !showDeleted && (
+        {olderMessages && !privateMasked && !showDeleted && olderCanExist({ createdHere: isNewAccount(pubkey), nothingToShow, reach: chatsReach }) && (
           <div className="px-3 py-4 flex flex-col items-center gap-1 text-center" data-testid="chats-older">
             {olderMessages.status === "done" ? (
               <p className="text-[12px] text-muted-foreground" data-testid="chats-older-done">That's all your messages.</p>

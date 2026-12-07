@@ -362,10 +362,10 @@ export function AppSidebar() {
         <div className="space-y-1">
           {pubkey ? (
             <>
-                // All breakpoints: the account switcher routes to the dedicated
-                // /account/menu page (grouped iOS-Settings-style rows) instead of
-                // opening a cramped floating dropdown. Same trigger (avatar + name
-                // + chevron) — it just navigates now.
+                {/* All breakpoints: the account switcher routes to the dedicated
+                    /account/menu page (grouped iOS-Settings-style rows) instead of
+                    opening a cramped floating dropdown. Same trigger (avatar + name
+                    + chevron) — it just navigates now. */}
                 <button
                   className="w-full flex items-center gap-2 rounded-lg px-1.5 py-2 text-left transition-colors hover:bg-primary/[0.06] dark:hover:bg-white/[0.04] cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   onClick={() => { closeMobileNav(); setLocation("/account/menu"); }}
