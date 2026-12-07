@@ -3,7 +3,7 @@ import { OttoEmpty } from "@/components/OttoEmpty";
 import { useState, useRef, useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ImageIcon, Film, Music, Upload, ArrowUpRight, Radio, Play, Pause, Square, Calendar, Mic, ChevronDown, BookOpen, ListPlus, Disc3 } from "lucide-react";
+import { ImageIcon, Film, Music, Upload, ArrowUpRight, Radio, Play, Pause, Square, Calendar, Mic, ChevronDown, BookOpen, Disc3 } from "lucide-react";
 import { ImageLightbox } from "@/components/ImageLightbox";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
@@ -18,6 +18,7 @@ import { clientTags, getOptimizedImageUrl } from "@/lib/nostr-helpers";
 import { isVideoUrl } from "@/lib/media-frame";
 import { signWithTimeout } from "@/lib/signer-timeout";
 import { UploadTrackDialog } from "@/components/UploadTrackDialog";
+import { TrackRow } from "@/components/media/TrackRow";
 import { UploadVideoDialog } from "@/components/UploadVideoDialog";
 import { RelayOutpostLoader, RelayOutpostInlineLoader } from "@/components/RelayOutpostLoader";
 import type { MusicTrack } from "@/lib/music";
@@ -928,63 +929,19 @@ function AudioSubTab({ tracks, loaded, isOwnProfile, onRefresh, liveStreams, con
     );
   };
 
-  // Compact Winamp-style playlist row — dense, feeds the RelayAmp deck. Cover
-  // doubles as play/pause (with a now-playing equalizer), + adds to queue.
-  const renderMusicRow = (track: MusicTrack) => {
-    const isCurrent = currentTrack?.id === track.id;
-    const isSharing = sharingTrackId === track.id;
-    const dur = track.duration > 0 ? `${Math.floor(track.duration / 60)}:${String(Math.floor(track.duration % 60)).padStart(2, "0")}` : "";
-    return (
-      <div
-        key={track.id}
-        onClick={() => isCurrent ? togglePlay() : play(track, musicTracks)}
-        className={`group/mrow flex items-center gap-2.5 px-2.5 py-1.5 cursor-pointer transition-colors ${isCurrent ? "bg-foreground/[0.06]" : "hover:bg-muted/40"}`}
-        data-testid={`audio-track-${track.id}`}
-      >
-        <div className="relative w-8 h-8 rounded overflow-hidden shrink-0 bg-muted/30 ring-1 ring-border/20 dark:ring-primary/10">
-          {track.coverUrl ? (
-            <img src={getOptimizedImageUrl(track.coverUrl, 64) || track.coverUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-foreground/[0.05]"><Music className="w-3.5 h-3.5 text-muted-foreground" /></div>
-          )}
-          <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 group-hover/mrow:opacity-100 transition-opacity">
-            {isCurrent && isPlaying ? <Pause className="w-3.5 h-3.5 text-white" /> : <Play className="w-3.5 h-3.5 text-white ml-0.5" />}
-          </div>
-          {isCurrent && isPlaying && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/35 group-hover/mrow:opacity-0 transition-opacity">
-              <div className="flex items-end gap-[2px] h-3">
-                <span className="w-[2px] bg-brand rounded-full animate-[equalizer_0.8s_ease-in-out_infinite]" style={{ height: "60%" }} />
-                <span className="w-[2px] bg-brand rounded-full animate-[equalizer_0.8s_ease-in-out_infinite_0.2s]" style={{ height: "100%" }} />
-                <span className="w-[2px] bg-brand rounded-full animate-[equalizer_0.8s_ease-in-out_infinite_0.4s]" style={{ height: "40%" }} />
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className={`text-[13px] font-medium truncate ${isCurrent ? "text-foreground font-semibold" : ""}`}>{track.title}</p>
-          <p className="text-xs text-muted-foreground truncate">{track.artist}</p>
-        </div>
-        {dur && <span className="text-xs tabular-nums font-mono text-muted-foreground shrink-0">{dur}</span>}
-        <button
-          onClick={(e) => { e.stopPropagation(); addToQueue(track); toast({ title: "Added to queue", description: track.title }); }}
-          className="shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06] opacity-0 group-hover/mrow:opacity-100 transition-all"
-          aria-label="Add to queue" title="Add to queue" data-testid={`button-queue-${track.id}`}
-        >
-          <ListPlus className="w-3.5 h-3.5" />
-        </button>
-        {isOwnProfile && (
-          <button
-            onClick={(e) => { e.stopPropagation(); handleShare(track); }}
-            disabled={isSharing}
-            className="shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-brand opacity-0 group-hover/mrow:opacity-100 transition-all"
-            aria-label="Share as post" title="Share as post" data-testid={`button-share-track-row-${track.id}`}
-          >
-            {isSharing ? <RelayOutpostInlineLoader className="w-3 h-3" /> : <ArrowUpRight className="w-3 h-3" />}
-          </button>
-        )}
-      </div>
-    );
-  };
+  // Compact playlist row — dense, feeds the RelayAmp deck.
+  const renderMusicRow = (track: MusicTrack) => (
+    <TrackRow
+      key={track.id}
+      track={track}
+      current={currentTrack?.id === track.id}
+      playing={isPlaying}
+      onPlay={() => currentTrack?.id === track.id ? togglePlay() : play(track, musicTracks)}
+      onQueue={() => { addToQueue(track); toast({ title: "Added to queue", description: track.title }); }}
+      onShare={isOwnProfile ? () => handleShare(track) : undefined}
+      sharing={sharingTrackId === track.id}
+    />
+  );
 
   return (
     <div className="space-y-3" data-testid="container-audio-tracks">

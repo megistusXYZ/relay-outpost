@@ -1,16 +1,20 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Music, ImagePlus, ShieldCheck, Send, AlertTriangle } from "lucide-react";
+import { Upload, Music, ImagePlus, ShieldCheck, Send, AlertTriangle, ArrowLeft, Play, Pause } from "lucide-react";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { uploadToNostrBuild, UploadError, validateFile, canStripAudioMetadata } from "@/lib/media-upload";
 import { publishEvent, DEFAULT_RELAYS } from "@/lib/nostr";
 import { getPublishTarget } from "@/lib/outpost-relays";
-import { KIND_MUSIC_TRACK, MUSIC_RELAYS } from "@/lib/music";
+import { MUSIC_RELAYS, parseMusicEvent } from "@/lib/music";
+import { trackPost } from "@/lib/track-post";
+import { TrackRow } from "@/components/media/TrackRow";
+import { DeviceFrame, DeviceSwitch, type PreviewDevice } from "@/components/preview/DeviceFrame";
+import { useBackClosable } from "@/hooks/use-back-closable";
 import { clientTags } from "@/lib/nostr-helpers";
 import { signWithTimeout } from "@/lib/signer-timeout";
 import { RelayOutpostInlineLoader } from "@/components/RelayOutpostLoader";
@@ -53,7 +57,7 @@ interface UploadTrackDialogProps {
 }
 
 export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTrackDialogProps) {
-  const { signer, profile } = useNostrAuth();
+  const { signer, profile, pubkey } = useNostrAuth();
   const { toast } = useToast();
 
   const [title, setTitle] = useState("");
@@ -73,11 +77,24 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
 
   const [isPublishing, setIsPublishing] = useState(false);
   const [audioMetadataStripped, setAudioMetadataStripped] = useState(false);
+  // The last look before Publish: the track as it will sit in a library.
+  const [reviewing, setReviewing] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<PreviewDevice>("phone");
+  const [listening, setListening] = useState(false);
+  const listenRef = useRef<HTMLAudioElement | null>(null);
+  useBackClosable(open && reviewing, () => setReviewing(false));
+  // Leaving the preview, by any door, stops the sound.
+  useEffect(() => {
+    if (open && reviewing) return;
+    listenRef.current?.pause();
+    setListening(false);
+  }, [open, reviewing]);
 
   const audioInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
   const resetForm = useCallback(() => {
+    setReviewing(false);
     setTitle("");
     setArtist("");
     setGenre("");
@@ -160,6 +177,9 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
     }
   }, [signer, toast]);
 
+  const fallbackArtist = profile?.display_name || profile?.name || "";
+  const draftAt = (postedAt: number) => trackPost({ title, artist, fallbackArtist, genre, description, audioUrl, coverUrl, duration: audioDuration, postedAt, extraTags: clientTags() });
+
   const handlePublish = async () => {
     if (!signer) {
       toast({ title: "Not signed in", description: "Sign in with a browser extension to publish.", variant: "destructive" });
@@ -176,41 +196,7 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
 
     setIsPublishing(true);
     try {
-      const artistName = artist.trim() || profile?.display_name || profile?.name || "Unknown Artist";
-      const dTag = `${title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${Math.floor(Date.now() / 1000)}`;
-
-      const tags: string[][] = [
-        ["d", dTag],
-        ["title", title.trim()],
-        ["subject", title.trim()],
-        ["artist", artistName],
-        ["media", audioUrl],
-        ["url", audioUrl],
-      ];
-
-      if (coverUrl) {
-        tags.push(["cover", coverUrl]);
-        tags.push(["image", coverUrl]);
-      }
-      if (genre) {
-        tags.push(["t", genre.toLowerCase()]);
-      }
-      if (audioDuration > 0) {
-        tags.push(["duration", String(audioDuration)]);
-      }
-      tags.push(["t", "music"]);
-      tags.push(...clientTags());
-      if (description.trim()) {
-        tags.push(["summary", description.trim()]);
-      }
-
-      const eventTemplate = {
-        kind: KIND_MUSIC_TRACK,
-        created_at: Math.floor(Date.now() / 1000),
-        tags,
-        content: description.trim() };
-
-      const signedEvent = await signWithTimeout(signer, eventTemplate);
+      const signedEvent = await signWithTimeout(signer, { ...draftAt(Math.floor(Date.now() / 1000)), created_at: Math.floor(Date.now() / 1000) });
       const { relays: userRelays, userSelected: isUserSelected } = getPublishTarget();
       const trackRelays = isUserSelected
         ? Array.from(new Set([...userRelays, ...MUSIC_RELAYS]))
@@ -230,10 +216,29 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
   };
 
   const isUploading = audioUploading || coverUploading;
+  const showReview = reviewing && !!audioUrl && !!title.trim() && !!pubkey;
+  // The preview reads the track back the way a library does.
+  const previewTrack = useMemo(() => {
+    if (!showReview || !pubkey) return null;
+    const postedAt = Math.floor(Date.now() / 1000);
+    const post = trackPost({ title, artist, fallbackArtist, genre, description, audioUrl, coverUrl, duration: audioDuration, postedAt, extraTags: [] });
+    return parseMusicEvent({ ...post, id: "0".repeat(64), sig: "", pubkey, created_at: postedAt });
+  }, [showReview, pubkey, title, artist, fallbackArtist, genre, description, audioUrl, coverUrl, audioDuration]);
+  // Continue sits at the foot of a long form; the last step starts at its top.
+  const reviewRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showReview) reviewRef.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 });
+  }, [showReview]);
+  const toggleListen = () => {
+    const el = listenRef.current;
+    if (!el) return;
+    if (listening) { el.pause(); setListening(false); return; }
+    el.play().then(() => setListening(true)).catch(() => setListening(false));
+  };
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!isUploading && !isPublishing) onOpenChange(v); }}>
-      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-lg glass-dialog-card border-brand/15 max-h-[85vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 rounded-2xl sm:rounded-2xl" data-testid="dialog-upload-track">
+      <DialogContent className={`w-[calc(100vw-2rem)] ${showReview ? "sm:max-w-3xl" : "sm:max-w-lg"} glass-dialog-card border-brand/15 max-h-[85vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 rounded-2xl sm:rounded-2xl`} data-testid="dialog-upload-track">
         {/* Same subtle space backdrop as the Create studio (photo/video) so the
             audio flow shares one visual language. Negative z keeps it behind the
             content and the close button; static gradients only — no
@@ -254,11 +259,45 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
             <div className="w-7 h-7 rounded-lg bg-foreground/[0.06] flex items-center justify-center">
               <Upload className="w-3.5 h-3.5 text-foreground/70" />
             </div>
-            Upload track
+            {showReview ? "Ready to publish" : "Upload track"}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 mt-1 min-w-0 w-full">
+        {showReview && previewTrack && (
+          <div ref={reviewRef} className="space-y-3 mt-1 min-w-0 w-full" data-testid="track-review">
+            <p className="text-xs text-muted-foreground">How it will look in a music library.</p>
+            <div className="flex items-center justify-between gap-2">
+              <Button variant="ghost" size="sm" className="h-9 px-2 text-muted-foreground hover:text-foreground" onClick={() => setReviewing(false)} disabled={isPublishing} data-testid="button-keep-editing-track">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                Keep editing
+              </Button>
+              <Button variant="outline" onClick={toggleListen} className="gap-1.5 h-9" aria-pressed={listening} data-testid="button-listen-track">
+                {listening ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                {listening ? "Pause" : "Listen"}
+              </Button>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <DeviceSwitch device={previewDevice} onChange={setPreviewDevice} />
+              <Button onClick={handlePublish} disabled={isPublishing} className="gap-2 h-9" data-testid="button-publish-track">
+                {isPublishing ? <RelayOutpostInlineLoader className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+                {isPublishing ? "Publishing..." : "Publish"}
+              </Button>
+            </div>
+            <audio ref={listenRef} src={audioUrl} preload="none" onEnded={() => setListening(false)} onPause={() => setListening(false)} className="hidden" data-testid="audio-track-preview" />
+            <DeviceFrame device={previewDevice} testId="track-preview-frame">
+              <div className="min-h-screen bg-background">
+                <div className={previewDevice === "phone" ? "p-3" : "max-w-2xl mx-auto px-4 py-6"} data-testid="track-preview">
+                  <div className="rounded-xl border border-border/40 dark:border-primary/10 bg-card/40 dark:bg-card/20 overflow-hidden shadow-sm">
+                    <TrackRow track={previewTrack} current={listening} playing={listening} onPlay={() => {}} />
+                  </div>
+                  {description.trim() && <p className="text-sm text-muted-foreground mt-3 px-1 whitespace-pre-wrap break-words">{description.trim()}</p>}
+                </div>
+              </div>
+            </DeviceFrame>
+          </div>
+        )}
+
+        <div className={showReview ? "hidden" : "space-y-4 mt-1 min-w-0 w-full"}>
           <div className="rounded-xl bg-brand/[0.04]/[0.06] border border-brand/15 dark:border-brand/20 p-3 sm:p-4 shadow-sm shadow-brand/5 dark:shadow-brand/10 transition-all duration-300">
             <p className="text-[13px] text-brand mb-2.5 font-medium">Audio file</p>
             {audioUrl ? (
@@ -415,17 +454,12 @@ export function UploadTrackDialog({ open, onOpenChange, onPublished }: UploadTra
           </div>
 
           <Button
-            onClick={handlePublish}
+            onClick={() => setReviewing(true)}
             disabled={!audioUrl || !title.trim() || isPublishing || isUploading}
             className="w-full gap-2 h-11 rounded-lg shadow-md shadow-primary/10 dark:shadow-primary/20"
-            data-testid="button-publish-track"
+            data-testid="button-continue-track"
           >
-            {isPublishing ? (
-              <RelayOutpostInlineLoader className="w-4 h-4" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
-            {isPublishing ? "Publishing..." : "Publish Track"}
+            Continue
           </Button>
 
           <p className="text-xs text-muted-foreground text-center">
