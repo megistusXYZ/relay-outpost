@@ -646,6 +646,10 @@ export default function Home() {
   const liveSubRef = useRef<{ close: () => void } | null>(null);
   const repostMapRef = useRef<Map<string, { pubkey: string; timestamp: number }>>(new Map());
   const [, setRepostVersion] = useState(0);
+  // Counts reposts of posts that were already in memory: storing such a post
+  // again changes nothing, so the feed list would not otherwise notice that a
+  // follow reposted it.
+  const [knownRepostTick, setKnownRepostTick] = useState(0);
 
   const [cutoffTimestamp, setCutoffTimestampState] = useState(() => {
     const saved = _savedCutoffTimestamp;
@@ -781,6 +785,8 @@ export default function Home() {
   }, []);
 
   const addRepostToMap = useCallback((originalEvent: Event, repostEvent: Event) => {
+    const held = eventStore.getByFilters({ ids: [originalEvent.id] });
+    const alreadyHeld = !!held && [...held].some((e) => e.id === originalEvent.id);
     eventStore.add(originalEvent);
     const existing = repostMapRef.current.get(originalEvent.id);
     if (!existing || repostEvent.created_at > existing.timestamp) {
@@ -789,6 +795,7 @@ export default function Home() {
         timestamp: repostEvent.created_at,
       });
       setRepostVersion((v) => v + 1);
+      if (alreadyHeld) setKnownRepostTick((v) => v + 1);
     }
   }, []);
 
@@ -1877,7 +1884,7 @@ export default function Home() {
     // don't force a full recompute on every follower-count update.
     // profileVersion IS included: the profile floor hides unknown authors, so
     // kind-0 arrivals must re-run the filter to surface them (see above).
-  }, [feedMode, follows, allTextNotes, mediaNotes, supplementNotes, spamFilter, followSet, followingGate, activeCustomFeed, profileGetter, pubkey, contentFilter, hasMediaUrl, grapeRankScores, wotEnabled, isCustomMode, feedStyle, discoverV2, preferredLangs, flaggedPubkeys, fofSet, profileVersion, activePreset, serverRanks, usesDefaultLens, holdForTrust]);
+  }, [feedMode, follows, allTextNotes, mediaNotes, supplementNotes, spamFilter, followSet, followingGate, activeCustomFeed, profileGetter, pubkey, contentFilter, hasMediaUrl, grapeRankScores, wotEnabled, isCustomMode, feedStyle, discoverV2, preferredLangs, flaggedPubkeys, fofSet, profileVersion, activePreset, serverRanks, usesDefaultLens, holdForTrust, knownRepostTick]);
   useEffect(() => {
     if (!postsShown && baseFilteredEvents.length > 0) { setPostsShown(true); markFirstPostsShown(); }
   }, [postsShown, baseFilteredEvents]);

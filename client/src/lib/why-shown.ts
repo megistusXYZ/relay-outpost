@@ -1,15 +1,15 @@
 /**
- * "Why this is shown": what ties a reply's author to the reader, in one
- * sentence. The reader asked for the post's thread, so a stranger's reply can
- * be there; this says whether anything of the reader's own brought it closer,
- * and so whether there is a follow they could cut.
+ * "Why this is shown": what ties a post's or a reply's author to the reader,
+ * in one sentence. A thread or a wider feed can hold a stranger's words; this
+ * says whether anything of the reader's own brought them closer, and so
+ * whether there is a follow they could cut.
  *
  * "Still checking" is its own answer: until the reader's follow lists and
  * network have loaded, having found no tie is not the same as there being none.
  */
 import type { FollowerStanding } from "./follower-standing";
 
-export type WhyShownTie = "you-follow" | "shared" | "network" | "none" | "checking";
+export type WhyShownTie = "you-follow" | "reposted" | "shared" | "network" | "none" | "checking";
 
 export function whyShown(o: {
   /** The reader follows the author. */
@@ -19,8 +19,11 @@ export function whyShown(o: {
   sharedCount: number;
   /** The reader's follow lists and network have loaded. */
   ready: boolean;
+  /** Someone the reader follows reposted it into the feed being read. */
+  repostedByFollow?: boolean;
 }): { tie: WhyShownTie; line: string } {
   if (o.followed) return { tie: "you-follow", line: "You follow this account." };
+  if (o.repostedByFollow) return { tie: "reposted", line: "Someone you follow reposted this." };
   if (o.sharedCount > 0) {
     return { tie: "shared", line: o.sharedCount === 1 ? "1 person you follow follows this account." : `${o.sharedCount} people you follow follow this account.` };
   }

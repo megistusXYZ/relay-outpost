@@ -147,7 +147,8 @@ import { useCustomEmojis, isCustomEmoji, getCustomEmojiShortcode } from "@/hooks
 import { useInteraction } from "@/contexts/InteractionIndexContext";
 import { useGrapeRankScores } from "@/contexts/GrapeRankScoresContext";
 import type { CustomEmoji } from "@/hooks/use-custom-emojis";
-import { SmilePlus, Lock, Globe } from "lucide-react";
+import { SmilePlus, Lock, Globe, CircleHelp } from "lucide-react";
+import { WhyShownSheet } from "@/components/WhyShownSheet";
 import { TrustTierDot, AuthorHoverCard, BtcZapIcon, HoverCardTrustBadge, VouchedBySection, TrustedBySection } from "./nostr-post/author-hover";
 import { ZapReceiptsPopover, TopZapperAvatars, ReactionDetailsPopover, formatCount } from "./nostr-post/zap-reactions";
 import { ParentPostPreview, getReplyTargetId, useReplyDock } from "./nostr-post/thread-lite";
@@ -1842,6 +1843,13 @@ interface PostBodyProps {
  */
 export const ParentUnresolvedContext = createContext<((eventId: string) => void) | null>(null);
 
+/**
+ * Who reposted a post into the feed, for the post's own menu ("Why this is
+ * shown"). It names the post it is about, so a post quoted inside does not
+ * take the outer post's reposter for its own.
+ */
+const RepostedIntoFeedContext = createContext<{ eventId: string; by: string } | null>(null);
+
 function PostBody({ event, compact = false, onToggleThread, threadExpanded, onModeratorRemove, onModeratorBanAuthor, priority = false, focused = false }: PostBodyProps) {
   usePetnamesVersion(); // repaint author names/avatars when a petname changes
   const { toast } = useToast();
@@ -1879,6 +1887,8 @@ function PostBody({ event, compact = false, onToggleThread, threadExpanded, onMo
   const [showRawData, setShowRawData] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showMuteConfirm, setShowMuteConfirm] = useState(false);
+  const [showWhyShown, setShowWhyShown] = useState(false);
+  const repostedInto = useContext(RepostedIntoFeedContext);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const deletedEvents = useDeletedEvents();
   // Everyone's deletions are honoured: ask this author's once (batched).
@@ -2654,6 +2664,12 @@ function PostBody({ event, compact = false, onToggleThread, threadExpanded, onMo
               <Terminal className="w-3.5 h-3.5 text-muted-foreground" />
               Inspect raw event
             </DropdownMenuItem>
+            {!isOwnPost && pubkey && (
+              <DropdownMenuItem className="gap-2.5 cursor-pointer" onSelect={() => setTimeout(() => setShowWhyShown(true), 0)} data-testid={`menu-why-shown-${event.id}`}>
+                <CircleHelp className="w-3.5 h-3.5 text-muted-foreground" />
+                Why this is shown
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             {isOwnPost && signer && (
               <DropdownMenuItem className="gap-2.5 cursor-pointer text-destructive" onSelect={() => setTimeout(() => setShowDeleteConfirm(true), 0)} data-testid={`menu-delete-${event.id}`}>
@@ -2710,6 +2726,9 @@ function PostBody({ event, compact = false, onToggleThread, threadExpanded, onMo
         }}
       />
       {isOwnPost && <DeletePostConfirm event={event} open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm} />}
+      {showWhyShown && (
+        <WhyShownSheet open onOpenChange={setShowWhyShown} pubkey={event.pubkey} displayName={displayName} onMute={() => setShowMuteConfirm(true)} where="feed" repostedBy={repostedInto?.eventId === event.id ? repostedInto.by : undefined} />
+      )}
 
       {/* With the spine on, this whole row goes: the thread-line and the parent's
           own byline already say who is being answered, so "Replying to @x" plus
@@ -3194,10 +3213,13 @@ export const NostrPost = memo(function NostrPost({ event, showReplies = false, r
   }, [event.id]);
   const isBlurred = cwGated && !cwRevealed;
 
+  const repostedInto = useMemo(() => repostedBy ? { eventId: event.id, by: repostedBy.pubkey } : null, [event.id, repostedBy?.pubkey]);
+
   // The wrapper, repost line, sensitive gate and card surface now live in
   // PostFrame — identical markup, one owner. Articles, polls, audio and live
   // move onto the same shell rather than each re-inventing these edges.
   return (
+    <RepostedIntoFeedContext.Provider value={repostedInto}>
     <PostFrame
       eventId={event.id}
       isReply={isReplyPost}
@@ -3234,6 +3256,7 @@ export const NostrPost = memo(function NostrPost({ event, showReplies = false, r
         focused={focused}
       />
     </PostFrame>
+    </RepostedIntoFeedContext.Provider>
   );
 }, (prev, next) => {
   return prev.event.id === next.event.id

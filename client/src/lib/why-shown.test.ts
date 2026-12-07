@@ -25,6 +25,12 @@ describe("whyShown", () => {
   it("flagged with no ties: names the concern", () => {
     expect(whyShown({ ...base, standing: "concerns" })).toEqual({ tie: "none", line: "No ties to you, and your network has concerns about this account." });
   });
+  it("a repost by someone you follow is the reason, ahead of looser ties", () => {
+    expect(whyShown({ ...base, repostedByFollow: true, sharedCount: 2, standing: "known" })).toEqual({ tie: "reposted", line: "Someone you follow reposted this." });
+  });
+  it("you follow the author and a follow reposted it: following the author is the reason", () => {
+    expect(whyShown({ ...base, followed: true, repostedByFollow: true })).toEqual({ tie: "you-follow", line: "You follow this account." });
+  });
   it("before the network has answered it does not claim there are no ties", () => {
     expect(whyShown({ ...base, standing: "unknown", ready: false })).toEqual({ tie: "checking", line: "Still checking who in your network knows this account." });
   });
