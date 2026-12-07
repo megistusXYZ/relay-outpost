@@ -36,14 +36,18 @@ function PersonRow({ pubkey, action, onOpen }: { pubkey: string; action: React.R
   );
 }
 
-export function WhyShownSheet({ open, onOpenChange, pubkey, displayName, onMute }: {
+export function WhyShownSheet({ open, onOpenChange, pubkey, displayName, onMute, where = "thread", repostedBy }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The reply's author. */
+  /** The author of the post or reply. */
   pubkey: string;
   displayName: string;
   /** Opens the caller's own mute confirmation. */
   onMute: () => void;
+  /** A reply in a thread, or a post in a feed: the wording differs. */
+  where?: "thread" | "feed";
+  /** Who reposted it into the feed, when someone did. */
+  repostedBy?: string;
 }) {
   const { follows } = useNostrAuth();
   const { standingOf, sharedOf, ready } = useFollowerStanding();
@@ -51,8 +55,11 @@ export function WhyShownSheet({ open, onOpenChange, pubkey, displayName, onMute 
   // Only the ones still followed: a follow cut here drops off the list.
   const shared = sharedOf(pubkey).filter((pk) => (follows ?? []).includes(pk));
   const followed = isFollowing(pubkey);
-  const why = whyShown({ followed, standing: standingOf(pubkey), sharedCount: shared.length, ready });
+  const repostedByFollow = !!repostedBy && isFollowing(repostedBy);
+  const why = whyShown({ followed, standing: standingOf(pubkey), sharedCount: shared.length, ready, repostedByFollow });
+  const thing = where === "feed" ? "post" : "reply";
 
+  useEffect(() => { if (open && repostedBy) fetchProfilesCached([repostedBy]); }, [open, repostedBy]);
   useEffect(() => { if (open && shared.length > 0) fetchProfilesCached(shared); }, [open, shared.join(",")]); // the list itself is new on every render
 
   const unfollowButton = (pk: string) => canFollow ? (
@@ -73,9 +80,16 @@ export function WhyShownSheet({ open, onOpenChange, pubkey, displayName, onMute 
           <ul><PersonRow pubkey={pubkey} action={unfollowButton(pubkey)} onOpen={() => onOpenChange(false)} /></ul>
         )}
 
+        {why.tie === "reposted" && repostedBy && (
+          <div>
+            <p className="text-[13px] text-muted-foreground mb-1">Unfollowing them stops their reposts reaching you.</p>
+            <ul data-testid="list-why-shown-reposter"><PersonRow pubkey={repostedBy} action={unfollowButton(repostedBy)} onOpen={() => onOpenChange(false)} /></ul>
+          </div>
+        )}
+
         {why.tie === "shared" && (
           <div>
-            <p className="text-[13px] text-muted-foreground mb-1">Unfollowing them loosens the tie. It does not remove this reply.</p>
+            <p className="text-[13px] text-muted-foreground mb-1">Unfollowing them loosens the tie. It does not remove this {thing}.</p>
             <ul className="divide-y divide-border/60" data-testid="list-why-shown-shared">
               {shared.map((pk) => <PersonRow key={pk} pubkey={pk} action={unfollowButton(pk)} onOpen={() => onOpenChange(false)} />)}
             </ul>
@@ -84,7 +98,9 @@ export function WhyShownSheet({ open, onOpenChange, pubkey, displayName, onMute 
 
         {(why.tie === "none" || why.tie === "checking" || why.tie === "network") && (
           <p className="text-[13px] text-muted-foreground">
-            A thread shows replies from anyone unless they look like spam or your trust level holds them back. There is no follow of yours to remove here.
+            {where === "feed"
+              ? "A feed wider than Following can show posts from anyone unless they look like spam or your trust level holds them back. There is no follow of yours to remove here."
+              : "A thread shows replies from anyone unless they look like spam or your trust level holds them back. There is no follow of yours to remove here."}
           </p>
         )}
 
