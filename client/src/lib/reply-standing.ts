@@ -47,7 +47,7 @@ const PITCH_CUES = [/\bclaim/i, /\brewards?\b/i, /\ballocation/i, /\bwallets?\b/
 /** Longer than this and it is writing, not a pitch. */
 const PITCH_MAX_WORDS_LENGTH = 280;
 
-function linksIn(content: string): URL[] {
+export function linksIn(content: string): URL[] {
   const out: URL[] = [];
   for (const raw of content.match(LINK) ?? []) {
     try { out.push(new URL(raw.replace(/[.,;:!?]+$/, ""))); } catch { /* not a link after all */ }
