@@ -3,7 +3,6 @@ import { use$ } from "applesauce-react/hooks";
 import { eventStore, fetchProfilesCached } from "@/lib/nostr";
 import { KIND_METADATA, getProfileContent } from "@/lib/nostr-helpers";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Linkify } from "@/components/Linkify";
 import { CalendarDays, Check, Clock, MapPin, Radio, Video, ExternalLink } from "lucide-react";
 import {
   getCalendarEventDate,
@@ -74,6 +73,35 @@ function useEventHost(pubkey: string): { name: string; avatar?: string } {
 // Fixed-size thumbnail box. The box itself always renders when an image tag is
 // present — a broken URL hides the <img> but keeps the box, so the card never
 // reflows after mount (reserved-box pattern from the feed scroll-stability work).
+/**
+ * What leads a list row: the event's picture, or its day when it has none (or
+ * the picture fails). Every row gets one, the same size, so titles line up
+ * down the list and a missing picture never leaves an empty box.
+ */
+function EventLead({ ce, sizeClass }: { ce: CalendarEventData; sizeClass: string }) {
+  const [broken, setBroken] = useState(false);
+  if (ce.image && !broken) {
+    return (
+      <div className={`${sizeClass} rounded-lg overflow-hidden bg-muted/40 shrink-0`}>
+        <img src={ce.image} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      </div>
+    );
+  }
+  const start = getCalendarEventDate(ce);
+  return (
+    <div className={`${sizeClass} rounded-lg bg-muted/50 shrink-0 flex flex-col items-center justify-center`} aria-hidden="true" data-testid="event-lead-day">
+      {start ? (
+        <>
+          <span className="text-[10px] font-medium uppercase tracking-wide leading-none text-muted-foreground">{start.toLocaleDateString([], { month: "short" })}</span>
+          <span className="mt-1 text-[17px] font-semibold leading-none text-foreground tabular-nums">{start.getDate()}</span>
+        </>
+      ) : (
+        <CalendarDays className="w-4 h-4 text-muted-foreground" />
+      )}
+    </div>
+  );
+}
+
 function EventThumb({ src, sizeClass }: { src: string; sizeClass: string }) {
   return (
     <div className={`${sizeClass} rounded-lg overflow-hidden bg-muted/40 dark:bg-white/[0.04] shrink-0`}>
@@ -165,6 +193,9 @@ export interface EventCardProps {
   /** Share-to-feed handler. When set, a compact Share icon appears in the
    *  bottom action row. When unset, the icon is hidden. */
   onShare?: (ce: CalendarEventData) => void;
+  /** Wider screens: draw the row as a card, for lists whose other items are
+   *  cards (the calendar's agenda). A list of only events stays flat. */
+  framed?: boolean;
   className?: string;
 }
 
@@ -181,7 +212,7 @@ function EventRowAnswer({ ce }: { ce: CalendarEventData }) {
   return null;
 }
 
-export function EventCard({ ce, variant = "list", dimmed = false, actions, onOpen, onShare, className = "" }: EventCardProps) {
+export function EventCard({ ce, variant = "list", dimmed = false, actions, onOpen, onShare, framed = false, className = "" }: EventCardProps) {
   const host = useEventHost(ce.pubkey);
   const isMobile = useIsMobile();
   // Tapping a card opens the whole event (EventDetailDialog) unless the caller
@@ -252,12 +283,12 @@ export function EventCard({ ce, variant = "list", dimmed = false, actions, onOpe
         data-compact="true"
         data-testid={`card-event-${ce.id.slice(0, 8)}`}
       >
-        {ce.image && <EventThumb src={ce.image} sizeClass="w-12 h-12" />}
+        <EventLead ce={ce} sizeClass="w-12 h-12" />
         <div className="flex-1 min-w-0">
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); openDetails(); }}
-            className="block w-full text-left text-sm font-medium text-foreground leading-snug line-clamp-2 focus-visible:outline-none focus-visible:underline"
+            className="block w-full text-left text-sm font-semibold text-foreground leading-snug line-clamp-2 focus-visible:outline-none focus-visible:underline"
             data-testid={`event-card-open-${ce.id.slice(0, 8)}`}
           >
             {ce.title}
@@ -273,54 +304,44 @@ export function EventCard({ ce, variant = "list", dimmed = false, actions, onOpe
     );
   }
 
+  // Wider screens: the same flat row with one line more of everything, and
+  // the answers on its last line. Title, when and where, a line of the
+  // description, then the host; the whole text is on the event, one click away.
+  const said = ce.description ? ce.description.replace(/\s+/g, " ").trim().slice(0, 220) : "";
+  // A description that only repeats the place adds a line and no news.
+  const brief = said && said !== (ce.location ?? "").trim() ? said : "";
   return (
     <div
-      className={`group glass-card rounded-xl border p-3 sm:p-3.5 transition-colors cursor-pointer hover:border-brand/30 ${dimmed ? "opacity-50" : ""} ${className}`}
+      className={`group flex items-start gap-3 py-3 cursor-pointer ${framed ? "glass-card rounded-xl border px-3" : "border-b border-border/40"} ${dimmed ? "opacity-50" : ""} ${className}`}
       onClick={openDetails}
       data-testid={`card-event-${ce.id.slice(0, 8)}`}
     >
-      <div className="flex items-start gap-3">
-        {ce.image && <EventThumb src={ce.image} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />}
-        <div className="flex-1 min-w-0">
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); openDetails(); }}
-            className="block w-full text-left text-sm font-medium text-foreground mb-1 leading-snug line-clamp-2 focus-visible:outline-none focus-visible:underline"
-            data-testid={`event-card-open-${ce.id.slice(0, 8)}`}
-          >
-            {ce.title}
-          </button>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-2 text-xs text-muted-foreground mb-1.5">
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3 shrink-0" />
-              {formatEventWhen(ce)}
-            </span>
-            {ce.location && (
-              <span className="flex items-center gap-1 min-w-0">
-                <MapPin className="w-3 h-3 shrink-0" />
-                <span className="truncate"><Linkify text={ce.location} /></span>
-              </span>
-            )}
-          </div>
-          {ce.description && (
-            <p className="text-xs text-foreground line-clamp-2 mb-2 leading-relaxed">
-              <Linkify text={ce.description.slice(0, 180)} />
-            </p>
-          )}
-          <MeetingLinkChip ce={ce} suppressIfInText={ce.description ? ce.description.slice(0, 180) : ""} />
-          <div className="flex items-center gap-2 flex-wrap mt-1.5">
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Avatar className="w-4 h-4 border border-border/30">
-                {host.avatar && <AvatarImage src={host.avatar} alt={host.name} />}
-                <AvatarFallback className="text-[6px] bg-muted">{host.name.charAt(0).toUpperCase()}</AvatarFallback>
-              </Avatar>
-              <span className="truncate max-w-[140px]">{host.name}</span>
-            </span>
-          </div>
+      <EventLead ce={ce} sizeClass="w-14 h-14" />
+      <div className="flex-1 min-w-0">
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); openDetails(); }}
+          className="block w-full text-left text-[15px] font-semibold text-foreground leading-snug truncate group-hover:text-brand transition-colors focus-visible:outline-none focus-visible:underline"
+          data-testid={`event-card-open-${ce.id.slice(0, 8)}`}
+        >
+          {ce.title}
+        </button>
+        <p className="mt-0.5 text-[13px] text-muted-foreground truncate" data-testid="event-row-meta">
+          {formatEventWhen(ce)}{ce.location ? ` · ${ce.location}` : ""}
+        </p>
+        {brief && <p className="mt-0.5 text-[13px] text-foreground/80 truncate" data-testid="event-row-brief">{brief}</p>}
+        <div className="mt-1.5 flex items-center justify-between gap-3">
+          <span className="flex items-center gap-1.5 min-w-0 text-[13px] text-muted-foreground">
+            <Avatar className="w-4 h-4 shrink-0">
+              {host.avatar && <AvatarImage src={host.avatar} alt={host.name} />}
+              <AvatarFallback className="text-[7px] bg-muted">{host.name.charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <span className="truncate">{host.name}</span>
+          </span>
+          <EventActionBar ce={ce} variant="row" onShare={onShare ? () => onShare(ce) : undefined} />
         </div>
-        {actions && <div className="flex flex-col items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>{actions}</div>}
       </div>
-      <EventActionBar ce={ce} variant="list" onShare={onShare ? () => onShare(ce) : undefined} />
+      {actions && <div className="flex flex-col items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>{actions}</div>}
       {detailDialog}
     </div>
   );
@@ -366,15 +387,13 @@ export function EventCardSkeleton({ variant = "list" }: { variant?: "list" | "em
     );
   }
   return (
-    <div className="glass-card rounded-xl border p-3 sm:p-3.5" data-testid="event-card-skeleton">
-      <div className="flex items-start gap-3 animate-pulse">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-muted/40 shrink-0" />
-        <div className="flex-1 min-w-0 space-y-2 py-0.5">
-          <div className="h-4 w-2/3 rounded bg-muted/40" />
-          <div className="h-3 w-1/2 rounded bg-muted/30" />
-          <div className="h-3 w-3/4 rounded bg-muted/30" />
-          <div className="h-3 w-1/3 rounded bg-muted/30" />
-        </div>
+    <div className="flex items-start gap-3 py-3 border-b border-border/40 animate-pulse" data-testid="event-card-skeleton">
+      <div className="w-14 h-14 rounded-lg bg-muted/40 shrink-0" />
+      <div className="flex-1 min-w-0 space-y-2 py-0.5">
+        <div className="h-4 w-2/3 rounded bg-muted/40" />
+        <div className="h-3 w-1/2 rounded bg-muted/30" />
+        <div className="h-3 w-3/4 rounded bg-muted/30" />
+        <div className="h-3 w-1/4 rounded bg-muted/30" />
       </div>
     </div>
   );

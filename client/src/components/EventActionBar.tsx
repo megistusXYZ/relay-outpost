@@ -50,7 +50,8 @@ export function EventActionBar({
   onShare,
 }: {
   ce: CalendarEventData;
-  variant?: "list" | "embed";
+  /** "row": no rule above, smaller buttons, for the foot of a list row. */
+  variant?: "list" | "embed" | "row";
   onShare?: () => void;
 }) {
   const { pubkey, signer, attemptReconnect } = useNostrAuth();
@@ -138,11 +139,12 @@ export function EventActionBar({
   const onGoing = () => publishRsvp(going ? "declined" : "accepted", going ? null : "accepted", going ? "unpin" : "pin");
   const onMaybe = () => publishRsvp(maybe ? "declined" : "tentative", maybe ? null : "tentative", "none");
 
-  const pill = "inline-flex items-center justify-center gap-1.5 h-9 min-h-[36px] px-3 rounded-full text-xs font-medium transition-colors disabled:opacity-60";
-  const iconBtn = "inline-flex items-center justify-center h-9 w-9 min-h-[36px] rounded-full transition-colors";
+  const row = variant === "row";
+  const pill = `inline-flex items-center justify-center gap-1.5 ${row ? "h-8 px-2.5" : "h-9 min-h-[36px] px-3"} rounded-full text-xs font-medium transition-colors disabled:opacity-60`;
+  const iconBtn = `inline-flex items-center justify-center ${row ? "h-8 w-8" : "h-9 w-9 min-h-[36px]"} rounded-full transition-colors`;
 
   return (
-    <div className="mt-2.5 pt-2.5 border-t border-border/30 flex items-center gap-2 flex-wrap" data-testid={`event-action-bar-${ce.id.slice(0, 8)}`}>
+    <div className={row ? "flex items-center gap-1.5 shrink-0" : "mt-2.5 pt-2.5 border-t border-border/30 flex items-center gap-2 flex-wrap"} data-testid={`event-action-bar-${ce.id.slice(0, 8)}`}>
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); onGoing(); }}
@@ -177,7 +179,7 @@ export function EventActionBar({
         </span>
       )}
 
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className={row ? "flex items-center gap-1.5" : "ml-auto flex items-center gap-1.5"}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button

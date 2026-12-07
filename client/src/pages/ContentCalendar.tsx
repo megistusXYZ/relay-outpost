@@ -1068,7 +1068,7 @@ export default function ContentCalendar() {
           {showPast && (
             <div className="space-y-2 mt-1.5">
               {pastPinnedEvents.map((ce) => (
-                <EventCard
+                <EventCard framed
                   key={ce.id}
                   ce={ce}
                   dimmed
