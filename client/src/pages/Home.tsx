@@ -119,6 +119,7 @@ import { FeedIcon as FeedIconSvg, isValidFeedIconKey, type FeedIconKey } from "@
 
 import { publicNostrEnabled, publicNostrStorageKey } from "@/lib/public-nostr";
 import { FeedMode, type ContentFilter, isReplyEvent, FeedSortMode, TopTimeWindow, TRENDING_SELECTORS, SAVED_POLL_SORTS, type SavedPollSort, SAVED_POLL_SHOW_OPTIONS, type SavedPollShow, FEED_SORT_OPTIONS, TIME_WINDOW_SORT_MODES, TOP_TIME_WINDOWS, PAGE_SIZE, TRENDING_CACHE_TTL, getFeedSortKey, getTopWindowKey, resolveDefaultFeedMode, initialFeedMode, DEFAULT_FEED_MODE, feedBodyFor } from "./home/helpers";
+import { isNewOlderEvent } from "@/lib/older-page";
 
 /**
  * How long the network gets before the cached feed is allowed to paint.
@@ -2563,6 +2564,7 @@ export default function Home() {
     reveal: boolean;
   } | null>(null);
   const tierSearchFloorRef = useRef(0);
+  const olderSeenRef = useRef<Set<string>>(new Set());
   const MAX_TIER_RETRIES = 4;
 
   const doLoadMoreBatch = useCallback(() => {
@@ -2595,7 +2597,11 @@ export default function Home() {
       }
     }
 
+    // "until" includes the cursor's own second, so a relay always hands back
+    // the post the cursor came from. Counting it as progress made the end of a
+    // feed ask again forever; only posts not already held count.
     let receivedCount = 0;
+    let oldestReceived = untilTs;
     let passedTierCount = 0;
     const unresolvedReposts: Event[] = [];
     const moreEventIds: string[] = [];
@@ -2606,6 +2612,11 @@ export default function Home() {
       olderFilter.authors = mine;
     }
     olderFilter.kinds = withDiscoverKinds([KIND_TEXT_NOTE, KIND_REPOST, KIND_POLL]);
+    // A feed of chosen people or topics can go quiet for days. A 12-hour
+    // window would come back empty and read as the end; the page size alone
+    // bounds it.
+    const scoped = !!olderFilter.authors || !!olderFilter["#t"];
+    if (scoped) delete olderFilter.since;
     // Media's own REQ for this page too — same reason as the first page.
     const olderMediaSub = throttledPoolSubscribe(
       withDiscoverRelays(FAST_RELAYS),
@@ -2617,7 +2628,9 @@ export default function Home() {
     );
     const sub = throttledPoolSubscribe(withDiscoverRelays(feedBaseRelays()), olderFilter, {
       onevent(event) {
+        if (event.created_at < oldestReceived) oldestReceived = event.created_at;
         if (event.kind === KIND_REPOST) {
+          if (isNewOlderEvent(olderSeenRef.current, event.id, false)) receivedCount++;
           let parsed = false;
           if (event.content && event.content.trim().startsWith("{")) {
             try {
@@ -2645,7 +2658,7 @@ export default function Home() {
             }
           }
         } else {
-          receivedCount++;
+          if (isNewOlderEvent(olderSeenRef.current, event.id, eventStore.hasEvent(event.id))) receivedCount++;
           eventStore.add(event);
           moreEventIds.push(event.id);
           morePubkeys.push(event.pubkey);
@@ -2693,7 +2706,8 @@ export default function Home() {
             },
           });
         }
-        tierSearchFloorRef.current = untilTs - 12 * 60 * 60;
+        const nextCursor = scoped ? Math.min(oldestReceived, untilTs) : untilTs - 12 * 60 * 60;
+        tierSearchFloorRef.current = nextCursor;
         if (receivedCount === 0) {
           setHasMore(false);
           setIsLoadingMore(false);
@@ -2701,7 +2715,7 @@ export default function Home() {
           loadMoreCtxRef.current = null;
         } else if (passedTierCount === 0 && ctx.excludedTiers.size > 0 && ctx.retries < MAX_TIER_RETRIES) {
           ctx.retries++;
-          ctx.untilTs = untilTs - 12 * 60 * 60;
+          ctx.untilTs = nextCursor;
           if (ctx.reveal) setDisplayLimit((prev) => prev + PAGE_SIZE);
           doLoadMoreBatch();
         } else if (passedTierCount === 0 && ctx.excludedTiers.size > 0) {
