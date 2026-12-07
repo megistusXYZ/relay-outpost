@@ -1,6 +1,7 @@
 import type { Event } from "nostr-tools";
 import { gateStrangerProfile, type ProfileResolution } from "./discover-quality";
 import { threadRootOf } from "./reply-target";
+import { isSiteEntry } from "./site-name";
 
 const DUPLICATE_WINDOW = 60 * 60;
 const DUPLICATE_THRESHOLD = 3;
@@ -82,6 +83,19 @@ export function getMutedKeywords(): string[] {
   return Array.from(mutedKeywords);
 }
 
+// A mute that can still be undone: it hides at once but is not part of the
+// saved list (getMutedKeywords) until it is added for good (lib/mute-site.ts).
+const heldKeywords = new Set<string>();
+
+export function holdMutedKeyword(keyword: string) {
+  heldKeywords.add(keyword.toLowerCase().trim());
+  notifyMuteListeners();
+}
+
+export function releaseMutedKeyword(keyword: string) {
+  if (heldKeywords.delete(keyword.toLowerCase().trim())) notifyMuteListeners();
+}
+
 // Hashtags and threads you muted, in this app or any other (NIP-51 "t" and
 // "e" entries in your mute list). Not stored on the device: the synced list is
 // the source, pushed in whole by the mute-list hook (use-nostr-mute-list.ts).
@@ -109,12 +123,20 @@ function inMutedHashtagOrThread(event: Event): boolean {
   return !!root && mutedThreads.has(root);
 }
 
-function matchesMutedKeyword(content: string): boolean {
-  if (mutedKeywords.size === 0) return false;
+/**
+ * Does this text carry a word the reader muted? A muted word hides from
+ * everyone. A muted site name ("evmnest.cc") spares the people the reader
+ * follows: it is there to stop strangers pushing a site, not a friend
+ * mentioning it.
+ */
+export function isMutedByWord(content: string, followed: boolean): boolean {
+  if (mutedKeywords.size === 0 && heldKeywords.size === 0) return false;
   const lower = content.toLowerCase();
-  const keywords = Array.from(mutedKeywords);
-  for (let i = 0; i < keywords.length; i++) {
-    if (lower.includes(keywords[i])) return true;
+  for (const set of [mutedKeywords, heldKeywords]) {
+    for (const word of set) {
+      if (followed && isSiteEntry(word)) continue;
+      if (lower.includes(word)) return true;
+    }
   }
   return false;
 }
@@ -433,7 +455,7 @@ export function filterSpamEvents(
 
     if (isReportedEvent(event.id) || isReportedPubkey(event.pubkey)) return false;
 
-    if (matchesMutedKeyword(event.content)) return false;
+    if (isMutedByWord(event.content, follows?.has(event.pubkey) ?? false)) return false;
 
     // Hashtags and threads you muted in any app apply to everyone, as muted
     // words do: a mute is your choice about what you see.

@@ -41,6 +41,7 @@ import {
   ChevronUp,
   User,
   VolumeX,
+  Link2Off,
   CornerUpLeft,
   FileJson,
   Orbit,
@@ -83,7 +84,10 @@ import { extractMediaFromContent, getEventMediaInfo } from "@/lib/media-utils";
 import { primalStatsCache, fetchThreadRepliesStreaming, getCachedThread, setCachedThread } from "@/lib/primal-cache";
 import { computeEngagementScore } from "@/lib/engagement";
 import { useToast } from "@/hooks/use-toast";
-import { mutePubkey, isMutedPubkey } from "@/lib/spam-filter";
+import { mutePubkey, isMutedPubkey, isMutedByWord } from "@/lib/spam-filter";
+import { siteToMute, muteSiteWithUndo, UNDO_MS } from "@/lib/mute-site";
+import { useMuteVersion } from "@/hooks/use-mute-version";
+import { ToastAction } from "@/components/ui/toast";
 import { useWiderNetwork } from "@/lib/network-mode";
 import { inYourSpace } from "@/lib/your-space";
 import { foldsUnknownReply, useExcludedTiers } from "@/lib/trust-filter";
@@ -1026,6 +1030,22 @@ export function ThreadReplyItem({ event, childCount = 0, opPubkey, showParentCue
   const [reactionPopping, setReactionPopping] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showMuteConfirm, setShowMuteConfirm] = useState(false);
+  // The one site this reply links, if it links exactly one: what "Mute <site>" offers.
+  const siteInReply = useMemo(() => siteToMute(event.content), [event.content]);
+  const muteSite = () => {
+    if (!siteInReply) return;
+    const held = muteSiteWithUndo(siteInReply);
+    toast({
+      title: `Muted ${siteInReply}`,
+      description: "Posts and replies that link it are hidden, except from people you follow.",
+      duration: UNDO_MS,
+      action: (
+        <ToastAction altText="Undo" className="h-11 px-4" data-testid="button-undo-mute-site" onClick={() => held.undo()}>
+          Undo
+        </ToastAction>
+      ),
+    });
+  };
   const [showWhyShown, setShowWhyShown] = useState(false);
   const [showRawData, setShowRawData] = useState(false);
 
@@ -1473,6 +1493,12 @@ export function ThreadReplyItem({ event, childCount = 0, opPubkey, showParentCue
               <VolumeX className="w-3.5 h-3.5" />
               Mute this person
             </DropdownMenuItem>
+            {!isOwnReply && siteInReply && (
+              <DropdownMenuItem className="gap-2.5 cursor-pointer text-destructive" onSelect={muteSite} data-testid={`menu-thread-mute-site-${event.id}`}>
+                <Link2Off className="w-3.5 h-3.5" />
+                Mute {siteInReply}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem className="gap-2.5 cursor-pointer text-destructive" onSelect={() => setTimeout(() => setShowReportDialog(true), 0)} data-testid={`menu-thread-report-${event.id}`}>
               <Flag className="w-3.5 h-3.5" />
               Report post
@@ -2124,6 +2150,7 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
   }, [allReplies, rootId, sortOrder]);
 
   const deletedEvents = useDeletedEvents();
+  const muteVersion = useMuteVersion();
   const { filteredThreadTree, outsideCount, unknownCount, baitCount } = useMemo(() => {
     let outside = 0;
     let unknown = 0;
@@ -2148,6 +2175,8 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
         }
         // A muted person's reply is gone; their replies' replies stay.
         if (isMutedPubkey(author)) { result.push(...filterNodes(node.children)); continue; }
+        // A muted word or site, the same as in feeds; never the reader's own reply.
+        if (author !== viewerPubkey && isMutedByWord(node.event.content, viewerSpace.follows.has(author))) { result.push(...filterNodes(node.children)); continue; }
         if (!showBait && holdsBackInThread({
           standing: replyStandingOf(author),
           followed: viewerSpace.follows.has(author),
@@ -2177,7 +2206,7 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
       return result;
     }
     return { filteredThreadTree: filterNodes(threadTree), outsideCount: outside, unknownCount: unknown, baitCount: bait };
-  }, [showBait, replyStandingOf, allReplies, threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents, showUnknown, replyTrustOn, replyTrustReady, sharedExcludedTiers, rootEvent?.pubkey]);
+  }, [muteVersion, showBait, replyStandingOf, allReplies, threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents, showUnknown, replyTrustOn, replyTrustReady, sharedExcludedTiers, rootEvent?.pubkey]);
 
   const filteredNodeCount = useMemo(() => {
     function countNodes(nodes: ThreadNode[]): number {

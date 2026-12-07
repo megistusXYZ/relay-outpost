@@ -168,6 +168,28 @@ export interface Muted {
   threads: Set<string>;
 }
 
+/**
+ * The people and words this device should hold after reading the saved list.
+ *
+ * Read in full, the list is the whole truth: a mute removed on another device
+ * goes here too. But a private half that could not be opened (no signer yet,
+ * or it declined) is not an empty one. Then nothing held here is dropped;
+ * only what the open half adds is taken.
+ */
+export function deviceMutesAfter(
+  list: MuteListState | null,
+  device: { pubkeys: readonly string[]; words: readonly string[] },
+): { pubkeys: Set<string>; words: Set<string> } {
+  const synced = list ? mutedFrom(list) : null;
+  const pubkeys = new Set(synced?.pubkeys ?? []);
+  const words = new Set(synced?.words ?? []);
+  if (list && !list.privateReadable) {
+    for (const pk of device.pubkeys) pubkeys.add(pk);
+    for (const w of device.words) words.add(w.toLowerCase());
+  }
+  return { pubkeys, words };
+}
+
 export function mutedFrom(list: MuteListState): Muted {
   const muted: Muted = { pubkeys: new Set(), words: new Set(), hashtags: new Set(), threads: new Set() };
   for (const [kind, value] of [...list.publicTags, ...list.privateTags]) {

@@ -9,7 +9,8 @@ import { watchDeletionsFor } from "@/lib/deletion-watch-live";
 import { KIND_METADATA, KIND_COMMENT, getDisplayName, getAvatarUrl, formatNpub, shortenNpub } from "@/lib/nostr-helpers";
 import { extractExternalAnchor } from "@/lib/external-id";
 import { useNotifications } from "@/contexts/NotificationContext";
-import { isMutedPubkey } from "@/lib/spam-filter";
+import { isMutedPubkey, isMutedByWord } from "@/lib/spam-filter";
+import { useMuteVersion } from "@/hooks/use-mute-version";
 import { useReplyPlace } from "@/hooks/use-reply-place";
 import { showInActivity } from "@/lib/activity-people";
 import { markAcceptedSeen, checkPendingJoins } from "@/lib/join-requests";
@@ -1066,6 +1067,7 @@ export default function Notifications() {
   // collapsed "Filtered" bucket at the bottom — never deleted, always
   // reviewable, and the classification is narrow (see notification-spam.ts).
   const placeOf = useReplyPlace(followerInfo);
+  const muteVersion = useMuteVersion();
   const { grouped, filteredSpam, outsideSpace, outsideFollowers, noTiesReplies } = useMemo(() => {
     const groups = new Map<NotifType, any[]>();
     const outsideFollows: any[] = [];
@@ -1077,6 +1079,8 @@ export default function Notifications() {
 
     for (const notif of notifications) {
       if (notif.fromPubkey && isMutedPubkey(notif.fromPubkey)) continue;
+      // What someone wrote to you with a word or site you muted, the same as in feeds.
+      if ((notif.type === "reply" || notif.type === "mention") && notif.event?.content && isMutedByWord(notif.event.content, !!notif.fromPubkey && followSet.has(notif.fromPubkey))) continue;
       // While the wider network is off, what comes from outside your space
       // folds into one quiet section (lib/your-space.ts) — kept, reviewable,
       // never the first thing a new account sees.
@@ -1107,7 +1111,7 @@ export default function Notifications() {
       outsideFollowers: outsideFollows.sort((a, b) => b.timestamp - a.timestamp),
       noTiesReplies: noTies.sort((a, b) => b.timestamp - a.timestamp),
     };
-  }, [notifications, followSet, widerNetworkOn, followerInfo, placeOf]);
+  }, [muteVersion, notifications, followSet, widerNetworkOn, followerInfo, placeOf]);
 
   // Tabs are derived from the categories that actually have notifications, so
   // they always match the section headers below and never point at nothing.
