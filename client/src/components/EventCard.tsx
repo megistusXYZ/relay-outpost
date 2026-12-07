@@ -6,7 +6,6 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { CalendarDays, Check, Clock, MapPin, Radio, Video, ExternalLink } from "lucide-react";
 import {
   getCalendarEventDate,
-  getCalendarEventEndDate,
   getMeetingLink,
   safeString,
   type CalendarEventData,
@@ -15,7 +14,9 @@ import { EventActionBar } from "@/components/EventActionBar";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { useEventRsvps } from "@/hooks/use-event-rsvps";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { formatEventWhenShort } from "@/lib/event-when-short";
+import { formatEventWhen, formatEventWhenShort } from "@/lib/event-when-short";
+
+export { formatEventWhen };
 import { tidyLinks } from "@/lib/tidy-links";
 import { EventDetails } from "@/components/EventDetails";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -31,26 +32,6 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 //   - "embed": compact fixed-structure card for inside posts. Layout is
 //     reserved (fixed thumbnail box, single-line rows) so resolving the host
 //     profile or loading the image never shifts the feed.
-
-export function formatEventWhen(ce: CalendarEventData): string {
-  const start = getCalendarEventDate(ce);
-  if (!start) return "No date";
-  const end = getCalendarEventEndDate(ce);
-  const dateStr = start.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
-  if (ce.startTime) {
-    const timeStr = start.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    if (end && ce.endTime) {
-      const endTimeStr = end.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      return `${dateStr} · ${timeStr} – ${endTimeStr}`;
-    }
-    return `${dateStr} · ${timeStr}`;
-  }
-  if (end && ce.endDate && ce.endDate !== ce.startDate) {
-    const endDateStr = end.toLocaleDateString([], { month: "short", day: "numeric" });
-    return `${dateStr} – ${endDateStr}`;
-  }
-  return dateStr;
-}
 
 function useEventHost(pubkey: string): { name: string; avatar?: string } {
   const profile = use$(() => eventStore.replaceable(KIND_METADATA, pubkey), [pubkey]);
