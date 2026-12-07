@@ -54,6 +54,7 @@ import { acceptDiscoverSyncOffer, dismissDiscoverSyncOffer, useDiscoverSync } fr
 import { getOutpostRelays, getOutpostMeta, type OutpostRelay } from "@/lib/outpost-relays";
 import { fetchCommunityPulse } from "@/lib/community-activity";
 import { editionEnding } from "@/lib/edition-ending";
+import { fetchCommunityUnread, type RelayUnread } from "@/lib/community-unread";
 import { communityLine, communityState, rankCommunityRows, type CommunityState } from "@/lib/community-line";
 import { normalizeUrl } from "@/lib/pinned-feeds";
 import { useGroupChats, useGroupIdentities } from "@/pages/messages/useGroupChats";
@@ -69,6 +70,8 @@ import { getDisplayName, getAvatarUrl } from "@/lib/nostr-helpers";
 import { useDeletedEvents, deletedByAuthor } from "@/lib/deleted-events";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long the communities card waits to learn of unread rooms before settling without the word. */
+const UNREAD_BUDGET_MS = 4500;
 const ACTION = `text-brand hover:text-brand-strong font-medium ${FOCUS_RING}`;
 const ROW = "flex gap-3 py-3 first:pt-0 last:pb-0 min-h-[44px] text-left w-full";
 
@@ -422,14 +425,23 @@ function useCommunityRows(pubkey: string | null) {
   // null = still asking. A community missing from the answer was not reached
   // (lib/community-activity.ts leaves it out rather than calling it silent).
   const [activity, setActivity] = useState<Map<string, number | null> | null>(null);
+  // Unread chat in your rooms there (lib/community-unread.ts). Asked beside the
+  // pulse and given a short budget, so the rows settle once and a slow room
+  // list costs the unread word, never the card.
+  const [roomUnread, setRoomUnread] = useState<Map<string, RelayUnread>>(new Map());
   const seq = useRef(0);
   const load = useCallback(() => {
     const id = ++seq.current;
     setActivity(null);
     const urls = urlsKey ? urlsKey.split(",") : [];
-    if (urls.length === 0) { setActivity(new Map()); return; }
-    fetchCommunityPulse(urls).then((m) => { if (seq.current === id) setActivity(m); }).catch(() => { if (seq.current === id) setActivity(new Map()); });
-  }, [urlsKey]);
+    if (urls.length === 0) { setActivity(new Map()); setRoomUnread(new Map()); return; }
+    const none = new Map<string, RelayUnread>();
+    const unread = pubkey
+      ? Promise.race([fetchCommunityUnread(pubkey, urls), new Promise<Map<string, RelayUnread>>((res) => setTimeout(() => res(none), UNREAD_BUDGET_MS))]).catch(() => none)
+      : Promise.resolve(none);
+    Promise.all([fetchCommunityPulse(urls).catch(() => new Map<string, number | null>()), unread])
+      .then(([m, u]) => { if (seq.current === id) { setRoomUnread(u); setActivity(m); } });
+  }, [urlsKey, pubkey]);
   useEffect(() => { load(); return () => { seq.current++; }; }, [load]);
 
   const { groups } = useGroupChats(pubkey);
@@ -452,7 +464,10 @@ function useCommunityRows(pubkey: string | null) {
     }
     for (const r of joined) {
       const meta = getOutpostMeta(r.url);
-      const at = activity?.get(normalizeUrl(r.url));
+      const pulse = activity?.get(normalizeUrl(r.url));
+      const unread = roomUnread.get(normalizeUrl(r.url));
+      // An unread room is a time too: the row carries the newer of the two.
+      const at = unread?.unread && unread.at ? Math.max(unread.at, pulse ?? 0) : pulse;
       let name = meta.name || r.label;
       if (!name) { try { name = new URL(r.url.replace(/^ws/, "http")).hostname; } catch { name = r.url; } }
       out.push({
@@ -460,12 +475,12 @@ function useCommunityRows(pubkey: string | null) {
         name,
         icon: meta.icon,
         href: `/outposts/${encodeURIComponent(r.url)}`,
-        state: communityState({ unread: false, pulse: at, now }),
+        state: communityState({ unread: !!unread?.unread, pulse: at, now }),
         at: at ?? undefined,
       });
     }
     return rankCommunityRows(out);
-  }, [groups, identities, unreadGroups, groupActivity, joined, activity]);
+  }, [groups, identities, unreadGroups, groupActivity, joined, activity, roomUnread]);
 
   return { rows, settled: activity !== null, retry: load, total: groups.length + joined.length };
 }

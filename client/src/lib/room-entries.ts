@@ -23,6 +23,8 @@
  * buried in ChatList's render.
  */
 
+import { isRoomUnread } from "./room-unread";
+
 export interface RoomRow {
   groupId: string;
   name: string;
@@ -64,10 +66,7 @@ export function buildRoomRows(input: BuildRoomRowsInput): RoomRowsResult {
     const t = activity[groupId];
     return typeof t === "number" && t > 0 ? t : undefined;
   };
-  const unreadOf = (groupId: string): boolean => {
-    const t = clockOf(groupId);
-    return typeof t === "number" && t > lastReadOf(groupId);
-  };
+  const unreadOf = (groupId: string): boolean => isRoomUnread(clockOf(groupId), lastReadOf(groupId));
 
   const toRow = (groupId: string, name: string, pinned: boolean, pinId?: string): RoomRow => ({
     groupId,
