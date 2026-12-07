@@ -7,7 +7,9 @@
  * sat exactly where a dormant one did.
  *
  * WHAT IS ASKED, AND WHY IT IS THE CHEAP QUESTION. One filter per relay:
- * "the single newest group message here". Not per-room activity — that needs
+ * "the single newest chat message, post or topic here". Chat alone was the
+ * first version, and it ranked a community that is all posts as if it were
+ * silent. Not per-room activity — that needs
  * your room memberships first, which the Chats screen does not have, turning one
  * round trip into two for every community on the app's landing screen. And for
  * ORDERING a place, activity-of-the-place is the honest signal anyway: the row
@@ -56,10 +58,8 @@ async function newestOf(relayUrl: string, kinds: number[]): Promise<number | nul
   return newest > 0 ? newest * 1000 : null;
 }
 
-/** Chat only, for ordering the Chats list; "holds no chat" stays absent there. */
-async function newestActivity(relayUrl: string): Promise<number | undefined> {
-  return (await newestOf(relayUrl, [KIND_GROUP_CHAT])) ?? undefined;
-}
+/** What counts as something happening in a community: chat, posts and topics. */
+const COMMUNITY_KINDS = [KIND_GROUP_CHAT, 1, KIND_TOPIC];
 
 /**
  * "What is the newest thing in this community?" for a line that describes the
@@ -74,7 +74,7 @@ export async function fetchCommunityPulse(relayUrls: string[]): Promise<Map<stri
   const out = new Map<string, number | null>();
   await Promise.all(relayUrls.map(async (url) => {
     try {
-      const at = await newestOf(url, [KIND_GROUP_CHAT, 1, KIND_TOPIC]);
+      const at = await newestOf(url, COMMUNITY_KINDS);
       if (at !== undefined) out.set(normalizeUrl(url), at);
     } catch { /* absence, never a zero */ }
   }));
@@ -119,7 +119,7 @@ export async function fetchCommunityActivity(relayUrls: string[]): Promise<Map<s
   await Promise.all(
     relayUrls.map(async (url) => {
       try {
-        const at = await newestActivity(url);
+        const at = await newestOf(url, COMMUNITY_KINDS);
         if (typeof at === "number") out.set(normalizeUrl(url), at);
       } catch {
         // Deliberately swallowed into ABSENCE, not into a zero.
