@@ -25,6 +25,7 @@ import { uploadToNostrBuild, startAutoMirror, UploadError, validateFile, isVideo
 import { buildImetaTag } from "@/lib/blossom-media";
 import { buildPictureEvent, canPostAsPicture } from "@/lib/picture-post";
 import { KIND_PICTURE } from "@/lib/media-frame";
+import { noteContent, pollTags } from "@/lib/post-draft";
 import { parseImetaTags } from "@/lib/media-utils";
 import { KIND_MUSIC_TRACK } from "@/lib/music";
 import { useOutpostCompose } from "@/contexts/OutpostComposeContext";
@@ -37,7 +38,10 @@ import type { CustomEmoji } from "@/hooks/use-custom-emojis";
 import { getDrafts, saveDraft, updateDraft, deleteDraft, getDraftCount, formatDraftAge, getDraftPreview, type Draft } from "@/lib/drafts";
 import { createScheduledPost, updateScheduledPost, type ScheduledPostWithDecrypted } from "@/lib/schedule";
 import { getScheduleBackend, setScheduleBackend, createLocalScheduledPost, updateLocalScheduledPost, type ScheduleBackend } from "@/lib/local-schedule";
-import { Calendar, Clock } from "lucide-react";
+import { Calendar, Clock, Eye, ArrowLeft } from "lucide-react";
+import { PostPreview, type PostDraftView } from "@/components/preview/PostPreview";
+import { DeviceSwitch, type PreviewDevice } from "@/components/preview/DeviceFrame";
+import { useBackClosable } from "@/hooks/use-back-closable";
 
 function getRelayModeStyle(preset: string): { text: string; icon: string; dot: string } {
   switch (preset) {
@@ -158,6 +162,8 @@ export function CreatePostFAB() {
   const [postAsPicture, setPostAsPicture] = useState(false);
   const [pictureTitle, setPictureTitle] = useState("");
   const [showSchedule, setShowSchedule] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<PreviewDevice>("phone");
   const [scheduleDateTime, setScheduleDateTime] = useState("");
   const [scheduleBackend, setScheduleBackendState] = useState<ScheduleBackend>(() => getScheduleBackend());
   const chooseBackend = (b: ScheduleBackend) => { setScheduleBackendState(b); setScheduleBackend(b); };
@@ -589,21 +595,7 @@ export function CreatePostFAB() {
     setIsPublishing(true);
     try {
       if (isPollMode) {
-        const validOptions = pollOptions.filter(o => o.trim());
-        const tags: string[][] = validOptions.map((label, i) => ["option", String(i), label.trim()]);
-
-        if (pollExpiration) {
-          const durations: Record<string, number> = {
-            "1h": 3600,
-            "6h": 21600,
-            "1d": 86400,
-            "3d": 259200,
-            "7d": 604800 };
-          const seconds = durations[pollExpiration];
-          if (seconds) {
-            tags.push(["expiration", String(Math.floor(Date.now() / 1000) + seconds)]);
-          }
-        }
+        const tags: string[][] = pollTags(pollOptions, pollExpiration, Math.floor(Date.now() / 1000));
 
         tags.push(...extractHashtags(content));
         tags.push(...clientTags());
@@ -732,21 +724,11 @@ export function CreatePostFAB() {
       const tags: string[][] = [...getMentionTags(content), ...getEmojiTags(content), ...extractHashtags(content), ...clientTags()];
       tags.push(...buildMediaImetaTags(mediaAttachments, audioAttachment));
       if (willBeProtected) tags.push(["-"]);
-      let publishContent = resolveContent(content);
-      if (audioAttachment) {
-        const separator = publishContent.trim() ? "\n" : "";
-        publishContent = publishContent + separator + audioAttachment.url;
-      }
-
-      for (const media of mediaAttachments) {
-        const separator = publishContent.trim() ? "\n" : "";
-        publishContent = publishContent + separator + media.url;
-      }
-
-      if (gifUrl) {
-        const separator = publishContent.trim() ? "\n" : "";
-        publishContent = publishContent + separator + gifUrl;
-      }
+      const publishContent = noteContent(resolveContent(content), {
+        audioUrl: audioAttachment?.url,
+        mediaUrls: mediaAttachments.map(m => m.url),
+        gifUrl,
+      });
 
       let send: (() => void) | null = null;
       if (publishContent.trim()) {
@@ -943,12 +925,7 @@ export function CreatePostFAB() {
       if (isPollMode) {
         const validOptions = pollOptions.filter(o => o.trim());
         if (!content.trim() || validOptions.length < 2) return;
-        const tags: string[][] = validOptions.map((label, i) => ["option", String(i), label.trim()]);
-        if (pollExpiration) {
-          const durations: Record<string, number> = { "1h": 3600, "6h": 21600, "1d": 86400, "3d": 259200, "7d": 604800 };
-          const seconds = durations[pollExpiration];
-          if (seconds) tags.push(["expiration", String(scheduledCreatedAt + seconds)]);
-        }
+        const tags: string[][] = pollTags(pollOptions, pollExpiration, scheduledCreatedAt);
         tags.push(...extractHashtags(content));
         tags.push(...clientTags());
         if (willBeProtected) tags.push(["-"]);
@@ -971,10 +948,11 @@ export function CreatePostFAB() {
         const tags: string[][] = [...getMentionTags(content), ...getEmojiTags(content), ...extractHashtags(content), ...clientTags()];
         tags.push(...buildMediaImetaTags(mediaAttachments, audioAttachment));
         if (willBeProtected) tags.push(["-"]);
-        let publishContent = resolveContent(content);
-        if (audioAttachment) publishContent = publishContent + (publishContent.trim() ? "\n" : "") + audioAttachment.url;
-        for (const media of mediaAttachments) publishContent = publishContent + (publishContent.trim() ? "\n" : "") + media.url;
-        if (gifUrl) publishContent = publishContent + (publishContent.trim() ? "\n" : "") + gifUrl;
+        const publishContent = noteContent(resolveContent(content), {
+          audioUrl: audioAttachment?.url,
+          mediaUrls: mediaAttachments.map(m => m.url),
+          gifUrl,
+        });
         if (!publishContent.trim()) return;
 
         if (audioAttachment) {
@@ -1076,9 +1054,38 @@ export function CreatePostFAB() {
   }, []);
 
   // The ✕ and Escape close the same way. Neither clears what you typed.
-  const closeComposer = () => { setIsOpen(false); setShowDrafts(false); setIsPollMode(false); setPollOptions(["", ""]); setPollExpiration("1d"); setPostAsPicture(false); setPictureTitle(""); setEditingPost(null); };
+  const closeComposer = () => { setIsOpen(false); setShowPreview(false); setShowDrafts(false); setIsPollMode(false); setPollOptions(["", ""]); setPollExpiration("1d"); setPostAsPicture(false); setPictureTitle(""); setEditingPost(null); };
   const closeComposerRef = useRef(closeComposer);
   closeComposerRef.current = closeComposer;
+
+  // The preview is a view of the composer, not a second window: Back and
+  // Escape return to the writing, and it never outlives the composer.
+  const previewing = isOpen && showPreview;
+  useBackClosable(previewing, () => setShowPreview(false));
+  const previewingRef = useRef(previewing);
+  previewingRef.current = previewing;
+  useEffect(() => { if (!isOpen) setShowPreview(false); }, [isOpen]);
+  const hasSomethingToPost = isPollMode
+    ? !!content.trim() && pollOptions.filter(o => o.trim()).length >= 2
+    : !!content.trim() || !!audioAttachment || mediaAttachments.length > 0 || !!gifUrl;
+  // The same post Publish would sign, minus the signature.
+  const previewDraft = useMemo((): PostDraftView | null => {
+    if (!previewing) return null;
+    const now = Math.floor(Date.now() / 1000);
+    if (isPollMode) {
+      return { kind: 1068, tags: [...pollTags(pollOptions, pollExpiration, now), ...extractHashtags(content)], content: content.trim() };
+    }
+    const extras: string[][] = [...getMentionTags(content), ...getEmojiTags(content), ...extractHashtags(content)];
+    if (isPictureMode) {
+      const picture = buildPictureEvent({ caption: resolveContent(content), title: pictureTitle, attachments: mediaAttachments, extraTags: extras, createdAt: now });
+      if (picture) return { kind: picture.kind, tags: picture.tags, content: picture.content };
+    }
+    return {
+      kind: KIND_TEXT_NOTE,
+      tags: [...extras, ...buildMediaImetaTags(mediaAttachments, audioAttachment)],
+      content: noteContent(resolveContent(content), { audioUrl: audioAttachment?.url, mediaUrls: mediaAttachments.map(m => m.url), gifUrl }),
+    };
+  }, [previewing, isPollMode, isPictureMode, content, pollOptions, pollExpiration, pictureTitle, mediaAttachments, audioAttachment, gifUrl]); // the mention and emoji readers are new functions on every render; what they read follows the content
   const mentionRef = useRef({ mentionActive, closeMention });
   mentionRef.current = { mentionActive, closeMention };
   // Escape, while open. Bubble phase on purpose: anything on top of the
@@ -1087,6 +1094,7 @@ export function CreatePostFAB() {
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
+      if (previewingRef.current && e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); setShowPreview(false); return; }
       const action = composerEscapeAction(e, { mentionActive: mentionRef.current.mentionActive });
       if (action === "close-mention") { e.preventDefault(); mentionRef.current.closeMention(); }
       else if (action === "close") { e.preventDefault(); closeComposerRef.current(); }
@@ -1094,6 +1102,24 @@ export function CreatePostFAB() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
+
+  // Beside Post on a wide screen. A phone's top row has no room for it next to
+  // "where this posts", so there it sits with the tools under the writing.
+  const previewButton = (
+    <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`shrink-0 h-9 w-9 p-0 ${showPreview ? "text-brand" : "text-muted-foreground hover:text-foreground"}`}
+                  onClick={() => setShowPreview(!showPreview)}
+                  disabled={!hasSomethingToPost || isUploading}
+                  title="Preview"
+                  aria-label="Preview"
+                  aria-pressed={showPreview}
+                  data-testid="button-preview-post"
+                >
+                  <Eye className="w-4 h-4" />
+                </Button>
+  );
 
   if (!pubkey) return null;
   // Chats has its own composer, so no floating button there. The note
@@ -1109,7 +1135,7 @@ export function CreatePostFAB() {
             onClick={() => { setIsOpen(false); setEditingPost(null); }}
           />
           <div
-            className={`z-10 w-full glass-dialog flex flex-col overflow-x-hidden overflow-y-hidden ${isMobile ? "fixed inset-x-0 max-w-[100vw]" : "relative max-w-lg mx-2 rounded-xl max-h-[85vh]"}`}
+            className={`z-10 w-full glass-dialog flex flex-col overflow-x-hidden overflow-y-hidden ${isMobile ? "fixed inset-x-0 max-w-[100vw]" : `relative ${showPreview ? "max-w-4xl" : "max-w-lg"} mx-2 rounded-xl max-h-[85vh]`}`}
             style={vpRect ? { top: `${vpRect.top}px`, height: `${vpRect.height}px` } : isMobile ? { top: 0, bottom: 0, height: "100%" } : undefined}
             onClick={(e) => e.stopPropagation()}
             data-testid="container-create-post"
@@ -1151,7 +1177,7 @@ export function CreatePostFAB() {
             />
 
             <div className={`relative z-10 glass-header shrink-0 ${isMobile ? "" : "rounded-t-xl"}`} style={{ paddingTop: isMobile ? "env(safe-area-inset-top, 0px)" : undefined }}>
-              <div className="flex items-center gap-2 px-3 py-2 max-w-full">
+              <div className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 max-w-full">
                 <Button
                   size="icon"
                   variant="ghost"
@@ -1166,7 +1192,7 @@ export function CreatePostFAB() {
 
                 {outpostCount === 0 ? (
                   <button
-                    className="flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
+                    className="min-w-0 flex items-center gap-1 px-1 sm:px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
                     onClick={() => setShowRelayPicker(true)}
                     data-testid="button-relay-manage-link"
                     title="Choose where this posts"
@@ -1174,13 +1200,13 @@ export function CreatePostFAB() {
                     <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40 shrink-0" />
                     <span className="truncate">Posting to defaults</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-brand">Manage</span>
+                    <span className="text-brand shrink-0">Manage</span>
                   </button>
                 ) : (() => {
                   const ms = getRelayModeStyle(relayPref.preset);
                   return (
                     <button
-                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors ${ms.text}`}
+                      className={`min-w-0 flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors ${ms.text}`}
                       onClick={() => setShowRelayPicker(true)}
                       data-testid="button-relay-selector"
                     >
@@ -1204,6 +1230,8 @@ export function CreatePostFAB() {
 
                 <div className="flex-1" />
 
+                {!isMobile && previewButton}
+
                 <Button
                   variant="ghost"
                   size="sm"
@@ -1223,7 +1251,7 @@ export function CreatePostFAB() {
                       : ((!content.trim() && !audioAttachment && mediaAttachments.length === 0 && !gifUrl) || isPublishing || isUploading || !scheduleDateTime)
                     }
                     size="sm"
-                    className="shrink-0 h-9 px-4"
+                    className="shrink-0 h-9 px-3 sm:px-4"
                     data-testid="button-schedule"
                   >
                     {isPublishing ? (
@@ -1241,7 +1269,7 @@ export function CreatePostFAB() {
                       : ((!content.trim() && !audioAttachment && mediaAttachments.length === 0 && !gifUrl) || isPublishing || isUploading)
                     }
                     size="sm"
-                    className="shrink-0 h-9 px-4"
+                    className="shrink-0 h-9 px-3 sm:px-4"
                     data-testid="button-publish"
                   >
                     {isPublishing ? (
@@ -1552,7 +1580,20 @@ export function CreatePostFAB() {
               </div>
             )}
 
-            <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 pt-3 sm:px-3 sm:pt-3 pb-3 flex flex-col">
+            {previewDraft && pubkey && (
+              <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pt-3 pb-4" data-testid="container-post-preview">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <Button variant="ghost" size="sm" className="h-9 px-2 text-muted-foreground hover:text-foreground" onClick={() => setShowPreview(false)} data-testid="button-keep-writing-post">
+                    <ArrowLeft className="w-4 h-4 mr-1" />
+                    Keep writing
+                  </Button>
+                  <DeviceSwitch device={previewDevice} onChange={setPreviewDevice} />
+                </div>
+                <PostPreview draft={previewDraft} pubkey={pubkey} device={previewDevice} />
+              </div>
+            )}
+
+            <div className={`relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 pt-3 sm:px-3 sm:pt-3 pb-3 flex-col ${showPreview ? "hidden" : "flex"}`}>
               <div className="flex gap-3 items-start flex-1 min-h-0">
                 <div
                   className="shrink-0 rounded-full mt-0.5"
@@ -1758,7 +1799,7 @@ export function CreatePostFAB() {
               </div>
             </div>
 
-            <div className={`relative z-10 shrink-0 border-t border-border/30 ${isMobile ? "" : "rounded-b-xl"}`} style={{ paddingBottom: isMobile ? "env(safe-area-inset-bottom, 0px)" : undefined }}>
+            <div className={`relative z-10 shrink-0 border-t border-border/30 ${showPreview ? "hidden" : ""} ${isMobile ? "" : "rounded-b-xl"}`} style={{ paddingBottom: isMobile ? "env(safe-area-inset-bottom, 0px)" : undefined }}>
               <div className="flex items-center gap-0.5 px-3 py-1.5 overflow-x-auto scrollbar-hide">
                 <ComposeEmojiPicker
                   onInsert={handleEmojiInsert}
@@ -1839,6 +1880,7 @@ export function CreatePostFAB() {
 
                 <div className="flex-1" />
 
+                {isMobile && previewButton}
                 <Button
                   variant="ghost"
                   size="icon"
