@@ -188,3 +188,18 @@ describe("a genuinely new account's first follow", () => {
     expect(r.blocked).toBe(true);
   });
 });
+
+describe("withoutFollow", () => {
+  const A = "a".repeat(64), B = "b".repeat(64), C = "c".repeat(64);
+  it("takes out that one person and keeps every other tag, in order", async () => {
+    const { withoutFollow } = await import("./follow-list");
+    expect(withoutFollow([["p", A, "wss://r.example", "al"], ["t", "walks"], ["p", B], ["p", C]], B)).toEqual([
+      ["p", A, "wss://r.example", "al"], ["t", "walks"], ["p", C],
+    ]);
+  });
+  it("says so when the person is not on the list, so nothing is published", async () => {
+    const { withoutFollow } = await import("./follow-list");
+    expect(withoutFollow([["p", A], ["p", C]], B)).toBeNull();
+    expect(withoutFollow([], B)).toBeNull();
+  });
+});

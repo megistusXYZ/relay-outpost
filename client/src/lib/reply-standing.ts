@@ -60,3 +60,20 @@ export function replyPlace(o: {
 export function replyRaisesBadge(place: ReplyPlace): boolean {
   return place === "activity";
 }
+
+/**
+ * In a thread, under anyone's post: bait from someone with no strong tie to
+ * the reader is held back behind a "Show" row. An ordinary reply from a
+ * stranger is left to the reader's trust level; this only reads the wording.
+ */
+export function holdsBackInThread(o: {
+  standing: FollowerStanding;
+  followed: boolean;
+  /** The reader wrote it. */
+  mine: boolean;
+  content: string;
+}): boolean {
+  if (o.mine || o.followed) return false;
+  if (o.standing === "trusted" || o.standing === "known") return false;
+  return isReplyBait(o.content);
+}

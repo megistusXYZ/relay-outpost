@@ -16,6 +16,8 @@ const SUGGESTION_CARDS = [
   "components/InviteAcceptCard.tsx",
   // Activity's "followed you" rows: Follow back for trusted followers; the row opens their profile.
   "pages/Notifications.tsx",
+  // "Why this is shown": the people you follow who follow a reply's author, each with Unfollow; the name opens their profile.
+  "components/WhyShownSheet.tsx",
 ];
 
 describe("follow suggestions open the person's profile", () => {

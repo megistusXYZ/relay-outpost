@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { replyPlace, replyRaisesBadge, isReplyBait } from "./reply-standing";
+import { replyPlace, replyRaisesBadge, isReplyBait, holdsBackInThread } from "./reply-standing";
 
 const base = { standing: "outside" as const, followed: false, addressed: false, shown: false, content: "loved your post about relays" };
 
@@ -57,4 +57,26 @@ describe("isReplyBait: the words reply spam uses", () => {
     "we gave away the old couch last week",
     "what's the bond between those two characters?",
   ])("leaves %s alone", (text) => { expect(isReplyBait(text)).toBe(false); });
+});
+
+describe("holdsBackInThread", () => {
+  const BAIT = "💎 Free ETH Drop is LIVE.\nVerify your on-chain activity to claim your allocation.\n\nVerify here:\nhttps://ai.evmnest.cc/?ref=etvegk";
+  const base = { standing: "outside" as const, followed: false, mine: false, content: BAIT };
+
+  it("holds back the bait a stranger leaves under anyone's post", () => {
+    expect(holdsBackInThread(base)).toBe(true);
+    expect(holdsBackInThread({ ...base, standing: "unknown" })).toBe(true);
+    expect(holdsBackInThread({ ...base, standing: "new" })).toBe(true);
+  });
+
+  it("leaves a stranger's ordinary reply to the trust level", () => {
+    expect(holdsBackInThread({ ...base, content: "Emphasis on the \"most\" of the stack?" })).toBe(false);
+  });
+
+  it("never holds back you, someone you follow, or someone your network knows", () => {
+    expect(holdsBackInThread({ ...base, mine: true })).toBe(false);
+    expect(holdsBackInThread({ ...base, followed: true })).toBe(false);
+    expect(holdsBackInThread({ ...base, standing: "known" })).toBe(false);
+    expect(holdsBackInThread({ ...base, standing: "trusted" })).toBe(false);
+  });
 });

@@ -130,3 +130,13 @@ export async function loadFollowBase(myPubkey: string, knownFollowCount = 0): Pr
   // with existing remote follows where the relay fetch came back empty/slow.
   return { base: null, blocked: hasKnownFollows(myPubkey) || knownFollowCount > 0 };
 }
+
+/**
+ * A follow list's tags with one person taken out; every other tag is kept as
+ * it was. Null when that person is not on the list: there is nothing to
+ * publish then, and the caller must not publish.
+ */
+export function withoutFollow(tags: string[][], target: string): string[][] | null {
+  if (!tags.some((t) => t[0] === "p" && t[1] === target)) return null;
+  return tags.filter((t) => !(t[0] === "p" && t[1] === target));
+}
