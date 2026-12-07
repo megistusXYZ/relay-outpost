@@ -17,6 +17,7 @@
 import { memo, useMemo, createContext, useContext } from "react";
 import { Link } from "wouter";
 import { useRenderedContent, type ComponentMap } from "applesauce-react/hooks";
+import { postTextTransformers } from "@/lib/post-text";
 import {
   contentComponents,
   getEventEmojiMap,
@@ -175,7 +176,8 @@ export const ConcordMessageBody = memo(function ConcordMessageBody({ id, pubkey,
   id: string; pubkey: string; content: string;
 }) {
   const pseudoEvent = useMemo(() => rumorRenderEvent({ id, pubkey, content }), [id, pubkey, content]);
-  const raw = useRenderedContent(pseudoEvent, concordChatComponents, { cacheKey: concordContentCacheKey });
+  const raw = useRenderedContent(pseudoEvent, concordChatComponents, { transformers: postTextTransformers,
+    cacheKey: concordContentCacheKey });
   const emojiMap = useMemo(() => getEventEmojiMap(pseudoEvent), [pseudoEvent]);
   const rendered = useMemo(() => (raw && emojiMap ? emojifyChildren(raw, emojiMap) : raw), [raw, emojiMap]);
   return <>{rendered}</>;

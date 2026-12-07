@@ -10,6 +10,7 @@
 import { useMemo } from "react";
 import { nip19, type Event } from "nostr-tools";
 import { useRenderedContent } from "applesauce-react/hooks";
+import { postTextTransformers } from "@/lib/post-text";
 import { contentComponents, getEventEmojiMap, emojifyChildren, extractNoteRefs, EmbeddedNote, EmbeddedAddressCard } from "@/components/NostrPost";
 import { MediaRenderer } from "@/components/MediaRenderer";
 import { normalizeNostrClientLinks } from "@/lib/nostr-client-links";
@@ -17,7 +18,8 @@ import { normalizeNostrClientLinks } from "@/lib/nostr-client-links";
 const GUEST_CONTENT_CACHE_KEY = Symbol.for("guest-content-v1");
 
 export function GuestPostBody({ event, compact = false }: { event: Event; compact?: boolean }) {
-  const raw = useRenderedContent(event, contentComponents, { cacheKey: GUEST_CONTENT_CACHE_KEY });
+  const raw = useRenderedContent(event, contentComponents, { transformers: postTextTransformers,
+    cacheKey: GUEST_CONTENT_CACHE_KEY });
   const emojiMap = useMemo(() => getEventEmojiMap(event), [event]);
   const rendered = useMemo(() => (raw && emojiMap ? emojifyChildren(raw, emojiMap) : raw), [raw, emojiMap]);
 

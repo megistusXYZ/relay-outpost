@@ -8,6 +8,7 @@ import type { Event } from "nostr-tools";
 import { nip19 } from "nostr-tools";
 import { Link, useLocation } from "wouter";
 import { use$ } from "applesauce-react/hooks";
+import { postTextTransformers } from "@/lib/post-text";
 import { useRenderedContent, type ComponentMap } from "applesauce-react/hooks";
 import { eventStore, publishEvent, fetchProfiles, fetchProfilesCached, DEFAULT_RELAYS, getEventRelays, throttledPoolSubscribe } from "@/lib/nostr";
 import { createIdBatcher } from "@/lib/lookup-by-id";
@@ -2193,6 +2194,7 @@ function PostBody({ event, compact = false, onToggleThread, threadExpanded, onMo
   }, [event, displayText, tr.showing]);
 
   const rawRenderedContent = useRenderedContent(truncatedEvent, contentComponents, {
+    transformers: postTextTransformers,
     cacheKey: contentCacheKey,
     content: displayText });
 

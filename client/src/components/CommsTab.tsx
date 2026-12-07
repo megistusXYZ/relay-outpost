@@ -81,6 +81,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { uploadMedia } from "@/lib/media-upload";
 import { use$, useRenderedContent, type ComponentMap } from "applesauce-react/hooks";
+import { postTextTransformers } from "@/lib/post-text";
 import { PersonBadges } from "@/components/PersonBadges";
 import {
   getAvatarUrl,
@@ -234,6 +235,7 @@ function ChatContentRenderer({ content, tags, eventId, pubkey }: { content: stri
     sig: "" }), [content, tags, eventId, pubkey]);
 
   const rawRenderedContent = useRenderedContent(pseudoEvent, chatContentComponents, {
+    transformers: postTextTransformers,
     cacheKey: chatContentCacheKey });
 
   const eventEmojiMap = useMemo(() => getEventEmojiMap(pseudoEvent), [pseudoEvent]);

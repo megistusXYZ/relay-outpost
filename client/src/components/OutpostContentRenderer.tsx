@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { Event } from "nostr-tools";
 import { useRenderedContent, type ComponentMap } from "applesauce-react/hooks";
+import { postTextTransformers } from "@/lib/post-text";
 import { contentComponents, getEventEmojiMap, emojifyChildren } from "@/components/NostrPost";
 import { MediaRenderer } from "@/components/MediaRenderer";
 import { classifyUrl, getEventMediaInfo, parseImetaTags } from "@/lib/media-utils";
@@ -40,6 +41,7 @@ export function OutpostContentRenderer({ event, compact = false }: OutpostConten
   const hasAnyMedia = mediaInfo.hasImage || mediaInfo.hasVideo || mediaInfo.hasAudio;
 
   const rawRenderedContent = useRenderedContent(event, outpostContentComponents, {
+    transformers: postTextTransformers,
     cacheKey: outpostContentCacheKey,
   });
 

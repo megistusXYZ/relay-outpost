@@ -11,6 +11,7 @@ import type { Event } from "nostr-tools";
 import { nip19 } from "nostr-tools";
 import { Link, useLocation } from "wouter";
 import { use$ } from "applesauce-react/hooks";
+import { postTextTransformers } from "@/lib/post-text";
 import { useRenderedContent } from "applesauce-react/hooks";
 import { eventStore, publishEvent, fetchProfiles, FAST_RELAYS, getEventRelays } from "@/lib/nostr";
 import { KIND_NIP22_COMMENT } from "@/lib/reply-target";
@@ -1111,6 +1112,7 @@ export function ThreadReplyItem({ event, childCount = 0, opPubkey, showParentCue
   const replyCacheKey = replyDisplayText === replyProse ? Symbol.for("reply-content-expanded-v2") : Symbol.for("reply-content-truncated-v2");
 
   const rawRenderedContent = useRenderedContent(replyTruncatedEvent, contentComponents, {
+    transformers: postTextTransformers,
     cacheKey: replyCacheKey,
     content: replyDisplayText,
   });
