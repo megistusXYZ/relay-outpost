@@ -1155,6 +1155,14 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   }, [setPeopleLocation]);
 
   useEffect(() => {
+    // Wider network off: who is busiest out there is not asked for at all, and
+    // a list kept from before the switch is dropped. Suggestions then come
+    // from the person's own network only.
+    if (!peopleWiderNetworkOn) {
+      setTrendingProfiles([]);
+      setTrendingLoading(false);
+      return;
+    }
     if (trendingLoadedRef.current) return;
     trendingLoadedRef.current = true;
 
@@ -1194,7 +1202,7 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
         setTrendingLoading(false);
       }
     })();
-  }, []);
+  }, [peopleWiderNetworkOn]);
 
   useEffect(() => {
     if (wotEnabled && scores && trendingProfiles.length > 0) {

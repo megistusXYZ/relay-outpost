@@ -19,6 +19,14 @@ describe("someone with nobody yet, wider network off", () => {
     expect(src).toMatch(/<MakeItYours widerNetworkOn=\{false\} idPrefix="start" \/>/);
   });
 
+  it("People search does not ask who is trending before it has checked the wider network", () => {
+    const src = read("pages", "Search.tsx");
+    const gate = src.indexOf("if (!peopleWiderNetworkOn) {\n      setTrendingProfiles([]);");
+    const ask = src.indexOf('fetchTrendingFeed("trending_4h", undefined, 100)');
+    expect(gate).toBeGreaterThan(0);
+    expect(ask).toBeGreaterThan(gate);
+  });
+
   it("the welcome and the People search show one list, not two copies", () => {
     expect(read("pages", "Welcome.tsx")).toMatch(/<MakeItYours widerNetworkOn=\{widerNetworkOn\} idPrefix="welcome" \/>/);
   });
