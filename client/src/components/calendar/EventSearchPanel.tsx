@@ -14,14 +14,11 @@ import { Button } from "@/components/ui/button";
 import { SearchPill } from "@/components/SearchPill";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Search, Pin, PinOff, MapPin, Clock, Calendar, Users, ChevronRight, X, User as UserIcon, Video, Radio, ExternalLink } from "lucide-react";
+import { Search, Pin, PinOff, MapPin, Clock, Calendar, Users, X, User as UserIcon, Video, Radio, ExternalLink } from "lucide-react";
 import { RelayOutpostInlineLoader } from "@/components/RelayOutpostLoader";
 import { cn } from "@/lib/utils";
 import { Linkify } from "@/components/Linkify";
 import {
-  searchCalendarEvents,
-  getCalendarEventDate,
-  getCalendarEventEndDate,
   isEventPinned,
   pinEvent,
   unpinEvent,
@@ -29,6 +26,11 @@ import {
   type CalendarEventData,
 } from "@/lib/calendar-events";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
+import { useGrapeRankScores } from "@/contexts/GrapeRankScoresContext";
+import { useWiderNetwork } from "@/lib/network-mode";
+import { searchEvents, bandEvents, eventSections, type SearchedEvent } from "@/lib/event-search";
+import { formatEventWhen } from "@/components/EventCard";
+import { ShowRow } from "@/components/ShowRow";
 import { getCachedProfile } from "@/lib/nostr";
 
 interface EventSearchPanelProps {
@@ -52,29 +54,7 @@ function getProfileInfo(pubkey: string): { name: string; avatar?: string } {
   return { name: pubkey.slice(0, 8) + "..." };
 }
 
-function formatEventDate(ce: CalendarEventData): string {
-  const start = getCalendarEventDate(ce);
-  if (!start) return "No date";
-
-  const end = getCalendarEventEndDate(ce);
-  const dateStr = start.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
-
-  if (ce.startTime) {
-    const timeStr = start.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    if (end && ce.endTime) {
-      const endTimeStr = end.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      return `${dateStr} · ${timeStr} – ${endTimeStr}`;
-    }
-    return `${dateStr} · ${timeStr}`;
-  }
-
-  if (end && ce.endDate && ce.endDate !== ce.startDate) {
-    const endDateStr = end.toLocaleDateString([], { month: "short", day: "numeric" });
-    return `${dateStr} – ${endDateStr}`;
-  }
-
-  return dateStr;
-}
+const PANEL_PAGE = 30;
 
 function tryDecodeAuthor(input: string): string | null {
   const trimmed = input.trim();
@@ -95,8 +75,14 @@ function tryDecodeAuthor(input: string): string | null {
 
 export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinChange }: EventSearchPanelProps) {
   const { pubkey } = useNostrAuth();
+  const widerOn = useWiderNetwork(pubkey);
+  const { flaggedPubkeys } = useGrapeRankScores();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<CalendarEventData[]>([]);
+  const [results, setResults] = useState<SearchedEvent[]>([]);
+  // Somebody answered. False: nothing may be said about what exists.
+  const [reached, setReached] = useState(true);
+  const [visible, setVisible] = useState(PANEL_PAGE);
+  const [pastVisible, setPastVisible] = useState(PANEL_PAGE);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [autoLoaded, setAutoLoaded] = useState(false);
@@ -125,6 +111,8 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
     setLoading(true);
     setSearched(true);
     setShowPast(false);
+    setVisible(PANEL_PAGE);
+    setPastVisible(PANEL_PAGE);
     try {
       let authors: string[] | undefined;
       let textQuery = query.trim();
@@ -137,27 +125,30 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
         // ignore the npub itself as a text query.
         authors = [authorFromQuery];
         textQuery = "";
-      } else if (searchMode === "following") {
-        authors = followedPubkeys;
       }
-      const data = await searchCalendarEvents(textQuery, authors);
+      // The same search as Search → Events (lib/event-search.ts): the search
+      // relay first, the reader's own relays as backup. "Following" asks for
+      // the reader's people by name and keeps only theirs.
+      const followingOnly = !authors && searchMode === "following";
+      const follows = followedPubkeys ?? [];
+      const found = await searchEvents({
+        query: textQuery,
+        authors,
+        viewer: pubkey ?? null,
+        follows,
+        widerNetworkOn: widerOn && !followingOnly,
+      });
       // Drop stale responses if a newer fetch started while this was in flight.
       if (seq !== lastFetchSeq.current) return;
-      data.sort((a, b) => {
-        const aDate = getCalendarEventDate(a);
-        const bDate = getCalendarEventDate(b);
-        if (!aDate && !bDate) return 0;
-        if (!aDate) return 1;
-        if (!bDate) return -1;
-        return aDate.getTime() - bDate.getTime();
-      });
-      setResults(data);
+      const mine = new Set(pubkey ? [pubkey, ...follows] : follows);
+      setReached(found.reached);
+      setResults(followingOnly ? found.events.filter((e) => mine.has(e.pubkey)) : found.events);
     } catch (err) {
       console.error("Calendar event search failed:", err);
     } finally {
       if (seq === lastFetchSeq.current) setLoading(false);
     }
-  }, [query, authorFromQuery, authorFilter, searchMode, followedPubkeys]);
+  }, [query, authorFromQuery, authorFilter, searchMode, followedPubkeys, pubkey, widerOn]);
 
   // Debounced profile suggestions: when the user types something that looks
   // like a name (not empty, not an npub/hex, no creator already locked in),
@@ -282,18 +273,21 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
     onPinChange();
   };
 
+  // One copy of an edited event, no flagged hosts, soonest first; an event
+  // under way counts as upcoming.
   const { pastEvents, upcomingEvents } = useMemo(() => {
-    const now = Date.now();
-    const past = results.filter((ce) => {
-      const d = getCalendarEventDate(ce);
-      return d ? d.getTime() < now : false;
-    });
-    const upcoming = results.filter((ce) => {
-      const d = getCalendarEventDate(ce);
-      return d ? d.getTime() >= now : true;
-    });
-    return { pastEvents: past, upcomingEvents: upcoming };
-  }, [results]);
+    const kept = bandEvents(results, {
+      me: pubkey,
+      isFollowed: () => true,
+      isVouched: () => true,
+      isFlagged: (p) => !!flaggedPubkeys?.has(p),
+      inCommunity: () => false,
+      widerNetworkOn: true,
+    }).yours;
+    const by = eventSections(kept, Date.now());
+    return { pastEvents: by.past, upcomingEvents: [...by.happening, ...by.today, ...by.week, ...by.later] };
+  }, [results, pubkey, flaggedPubkeys]);
+  const shownCount = pastEvents.length + upcomingEvents.length;
 
   const renderEventCard = (ce: CalendarEventData, isPast: boolean) => {
     const isPinned = pubkey ? isEventPinned(pubkey, ce.id, ce) : false;
@@ -313,7 +307,7 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-2 text-xs sm:text-[12px] text-muted-foreground mb-1.5">
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3 shrink-0" />
-                {formatEventDate(ce)}
+                {formatEventWhen(ce)}
               </span>
               {ce.location && (
                 <span className="flex items-center gap-1">
@@ -537,7 +531,13 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
             </div>
           )}
 
-          {!loading && searched && results.length === 0 && (
+          {!loading && searched && !reached && shownCount === 0 && (
+            <p className="py-8 text-center text-[13px] text-muted-foreground" data-testid="event-panel-unreached">
+              We couldn't reach your relays just now, so nothing is known about events. Try again in a moment.
+            </p>
+          )}
+
+          {!loading && searched && reached && shownCount === 0 && (
             <div className="text-center py-8">
               <OttoEmpty mood="looking" size={72} className="mx-auto mb-2 text-foreground" />
               <p className="text-xs text-muted-foreground">No events found</p>
@@ -547,30 +547,26 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
             </div>
           )}
 
-          {!loading && results.length > 0 && (
+          {!loading && shownCount > 0 && (
             <div className="space-y-2 pb-4">
-              <p className="text-[12px] text-muted-foreground">
-                {results.length} event{results.length !== 1 ? "s" : ""} found
+              <p className="text-[12px] text-muted-foreground" data-testid="event-panel-count">
+                {upcomingEvents.length} upcoming{pastEvents.length > 0 && ` · ${pastEvents.length} past`}
               </p>
 
               {pastEvents.length > 0 && (
                 <div>
-                  <button
-                    className="flex items-center gap-1.5 w-full text-left py-2 sm:py-1.5 px-2 rounded-md hover:bg-muted/30 active:bg-muted/40 transition-colors group"
-                    onClick={() => setShowPast(!showPast)}
-                  >
-                    <ChevronRight className={`w-3.5 h-3.5 sm:w-3 sm:h-3 text-muted-foreground transition-transform ${showPast ? "rotate-90" : ""}`} />
-                    <span className="text-xs sm:text-[13px] font-medium text-muted-foreground">
-                      Past
-                    </span>
-                    <span className="text-xs sm:text-[12px] text-muted-foreground">
-                      ({pastEvents.length})
-                    </span>
-                  </button>
+                  <ShowRow testId="event-panel-toggle-past" onShow={() => setShowPast(!showPast)} action={showPast ? "Hide" : "Show"}>
+                    {pastEvents.length} past
+                  </ShowRow>
 
                   {showPast && (
                     <div className="space-y-2 mt-1.5 pl-1">
-                      {pastEvents.map((ce) => renderEventCard(ce, true))}
+                      {pastEvents.slice(0, pastVisible).map((ce) => renderEventCard(ce, true))}
+                      {pastVisible < pastEvents.length && (
+                        <ShowRow testId="event-panel-more-past" onShow={() => setPastVisible((v) => v + PANEL_PAGE)} action="Show more">
+                          {pastEvents.length - pastVisible} more
+                        </ShowRow>
+                      )}
                     </div>
                   )}
                 </div>
@@ -583,7 +579,12 @@ export function EventSearchPanel({ open, onOpenChange, followedPubkeys, onPinCha
                       Upcoming ({upcomingEvents.length})
                     </p>
                   )}
-                  {upcomingEvents.map((ce) => renderEventCard(ce, false))}
+                  {upcomingEvents.slice(0, visible).map((ce) => renderEventCard(ce, false))}
+                  {visible < upcomingEvents.length && (
+                    <ShowRow testId="event-panel-more" onShow={() => setVisible((v) => v + PANEL_PAGE)} action="Show more">
+                      {upcomingEvents.length - visible} more
+                    </ShowRow>
+                  )}
                 </div>
               )}
             </div>
