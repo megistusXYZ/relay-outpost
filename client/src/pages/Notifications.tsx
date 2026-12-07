@@ -10,9 +10,9 @@ import { KIND_METADATA, KIND_COMMENT, getDisplayName, getAvatarUrl, formatNpub, 
 import { extractExternalAnchor } from "@/lib/external-id";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { isMutedPubkey } from "@/lib/spam-filter";
-import { classifyMentionSpam } from "@/lib/notification-spam";
+import { useReplyPlace } from "@/hooks/use-reply-place";
+import { showInActivity } from "@/lib/activity-people";
 import { markAcceptedSeen, checkPendingJoins } from "@/lib/join-requests";
-import { useGrapeRankScores } from "@/contexts/GrapeRankScoresContext";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { useNostrMuteList } from "@/hooks/use-nostr-mute-list";
 import { useToast } from "@/hooks/use-toast";
@@ -389,6 +389,61 @@ function OutsideSpaceSection({ items, onRead }: { items: any[]; onRead: (id: str
           {items.slice(0, 50).map((notif) => (
             <NotificationItem key={notif.id} notification={notif} onRead={onRead} />
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Replies and mentions from people with no ties to the account
+ * (lib/reply-standing.ts): kept, closed by default, never counted. One group
+ * per person, with a way to let that person through from now on.
+ */
+function NoTiesSection({ items, onRead }: { items: any[]; onRead: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const { pubkey } = useNostrAuth();
+  if (items.length === 0) return null;
+  const byAuthor = new Map<string, any[]>();
+  for (const n of items) byAuthor.set(n.fromPubkey, [...(byAuthor.get(n.fromPubkey) || []), n]);
+  return (
+    <div className="rounded-xl border border-border/25 bg-muted/[0.04]" data-testid="no-ties-section">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left min-h-[44px]"
+        aria-expanded={open}
+        data-testid="button-no-ties-toggle"
+      >
+        <span className="flex-1 text-[12px] text-muted-foreground">
+          From people with no ties to you — {items.length} {items.length === 1 ? "reply or mention" : "replies and mentions"}
+        </span>
+        <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground/50 shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
+      </button>
+      {open && (
+        <div className="px-1 pb-2">
+          {[...byAuthor.entries()].slice(0, 50).map(([author, notifs]) => (
+            <div key={author} className="pb-1" data-testid={`no-ties-person-${author.slice(0, 8)}`}>
+              <div className="space-y-0.5">
+                {notifs.slice(0, 5).map((notif) => (
+                  <NotificationItem key={notif.id} notification={notif} onRead={onRead} />
+                ))}
+              </div>
+              <div className="flex justify-end px-2.5">
+                <button
+                  type="button"
+                  onClick={() => { if (pubkey) showInActivity(pubkey, author); }}
+                  className="touch-target text-[12px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  data-testid={`button-show-in-activity-${author.slice(0, 8)}`}
+                >
+                  Show in Activity
+                </button>
+              </div>
+            </div>
+          ))}
+          <p className="px-2.5 pt-1 text-[12px] text-muted-foreground">
+            Kept here and never counted. Following someone, or choosing Show in Activity, lets their replies through.
+          </p>
         </div>
       )}
     </div>
@@ -991,7 +1046,6 @@ export default function Notifications() {
     });
   }, []);
 
-  const { getAuthorTier, isAuthorFlagged } = useGrapeRankScores();
   const followerInfo = useFollowerStanding();
   const { follows, pubkey } = useNostrAuth();
   const followSet = useMemo(() => new Set(follows || []), [follows]);
@@ -1011,11 +1065,13 @@ export default function Notifications() {
   // Mention/reply fishing shield: suspect rows leave the main sections for a
   // collapsed "Filtered" bucket at the bottom — never deleted, always
   // reviewable, and the classification is narrow (see notification-spam.ts).
-  const { grouped, filteredSpam, outsideSpace, outsideFollowers } = useMemo(() => {
+  const placeOf = useReplyPlace(followerInfo);
+  const { grouped, filteredSpam, outsideSpace, outsideFollowers, noTiesReplies } = useMemo(() => {
     const groups = new Map<NotifType, any[]>();
     const outsideFollows: any[] = [];
     const typeOrder: NotifType[] = ["accepted", "ticket", "mention", "reply", "zap", "reaction", "repost", "follow"];
     const spam: any[] = [];
+    const noTies: any[] = [];
     const outside: any[] = [];
     const space = { widerNetworkOn, follows: followSet };
 
@@ -1033,16 +1089,9 @@ export default function Notifications() {
         continue;
       }
       if ((type === "mention" || type === "reply") && notif.fromPubkey) {
-        const tier = getAuthorTier(notif.fromPubkey);
-        const verdict = classifyMentionSpam({
-          content: notif.event?.content || "",
-          flagged: isAuthorFlagged(notif.fromPubkey),
-          trusted: followSet.has(notif.fromPubkey) || tier === "strong" || tier === "moderate",
-        });
-        if (verdict === "suspect") {
-          spam.push(notif);
-          continue;
-        }
+        const place = placeOf(notif.fromPubkey, notif.event?.content || "");
+        if (place === "filtered") { spam.push(notif); continue; }
+        if (place === "no-ties") { noTies.push(notif); continue; }
       }
       if (!groups.has(type)) groups.set(type, []);
       groups.get(type)!.push(notif);
@@ -1056,8 +1105,9 @@ export default function Notifications() {
       filteredSpam: spam.sort((a, b) => b.event.created_at - a.event.created_at),
       outsideSpace: outside.sort((a, b) => b.timestamp - a.timestamp),
       outsideFollowers: outsideFollows.sort((a, b) => b.timestamp - a.timestamp),
+      noTiesReplies: noTies.sort((a, b) => b.timestamp - a.timestamp),
     };
-  }, [notifications, getAuthorTier, isAuthorFlagged, followSet, widerNetworkOn, followerInfo]);
+  }, [notifications, followSet, widerNetworkOn, followerInfo, placeOf]);
 
   // Tabs are derived from the categories that actually have notifications, so
   // they always match the section headers below and never point at nothing.
@@ -1247,6 +1297,7 @@ export default function Notifications() {
           )}
           {(filter === "all" || filter === "follow") && <OutsideNetworkFollowers items={outsideFollowers} onRead={markRead} />}
           {filter === "all" && <OutsideSpaceSection items={outsideSpace} onRead={markRead} />}
+          {(filter === "all" || filter === "reply" || filter === "mention") && <NoTiesSection items={noTiesReplies} onRead={markRead} />}
           {filter === "all" && <FilteredSpamSection items={filteredSpam} />}
         </div>
         </FollowerInfo.Provider>

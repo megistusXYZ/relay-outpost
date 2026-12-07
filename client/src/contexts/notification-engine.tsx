@@ -21,6 +21,9 @@ import { getCachedNotifications, cacheNotifications } from "@/lib/indexeddb-cach
 import { isMutedPubkey } from "@/lib/spam-filter";
 import { useWiderNetwork } from "@/lib/network-mode";
 import { badgeCountsNotification, badgeCountsChat } from "@/lib/your-space";
+import { replyRaisesBadge } from "@/lib/reply-standing";
+import { noteAddressed } from "@/lib/activity-people";
+import { useReplyPlace } from "@/hooks/use-reply-place";
 import { readAcceptedJoins } from "@/lib/join-requests";
 import { shouldNotifyForComment, DISCUSSION_PUBLIC_FLOOR } from "@/lib/external-comments";
 import { KIND_COMMENT } from "@/lib/nostr-helpers";
@@ -638,6 +641,21 @@ export default function NotificationEngine({ onChange }: { onChange: (value: Not
     return () => { try { sub.close(); } catch {} };
   }, [pubkey]);
 
+  // Who the account wrote to first: the people named in its own posts. A
+  // reply from one of them is an answer, not a stranger (lib/reply-standing.ts).
+  // Nothing heard yet means nobody is on the list, and their replies wait in
+  // the quiet row until it fills.
+  useEffect(() => {
+    if (!pubkey) return;
+    const relays = Array.from(new Set([...getMyNotificationRelays(pubkey), ...FAST_RELAYS]));
+    const sub = persistentPoolSubscribe(
+      relays,
+      { kinds: [1, KIND_COMMENT], authors: [pubkey], limit: 300 },
+      { onevent(event: Event) { noteAddressed(pubkey, event.tags.filter((t) => t[0] === "p" && t[1]).map((t) => t[1])); } },
+    );
+    return () => { try { sub.close(); } catch {} };
+  }, [pubkey]);
+
   useEffect(() => {
     if (!pubkey || !signer) return;
 
@@ -873,14 +891,18 @@ export default function NotificationEngine({ onChange }: { onChange: (value: Not
   // New followers from outside your network don't raise the badge
   // (lib/follower-standing.ts); the Activity page folds them the same way.
   const followerInfo = useFollowerStanding();
+  // Replies and mentions from people with no ties, and likely spam, don't
+  // raise it either (lib/reply-standing.ts); the page folds them the same way.
+  const placeOf = useReplyPlace(followerInfo);
   const unreadCount = useMemo(
     () => {
       const space = { widerNetworkOn, follows: new Set(follows || []) };
       return notifications.filter(n => !n.read && !(n.fromPubkey && isMutedPubkey(n.fromPubkey)) && badgeCountsNotification(space, n.fromPubkey)
-        && !(n.type === "follow" && n.fromPubkey && !followerCountsInBadge(followerInfo.standingOf(n.fromPubkey)))).length
+        && !(n.type === "follow" && n.fromPubkey && !followerCountsInBadge(followerInfo.standingOf(n.fromPubkey)))
+        && !((n.type === "reply" || n.type === "mention") && n.fromPubkey && !replyRaisesBadge(placeOf(n.fromPubkey, n.event?.content || "")))).length
         + ticketItems.filter(t => !t.read).length;
     },
-    [notifications, ticketItems, widerNetworkOn, follows, followerInfo],
+    [notifications, ticketItems, widerNetworkOn, follows, followerInfo, placeOf],
   );
 
   const markAllRead = useCallback(() => {
