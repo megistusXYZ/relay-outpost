@@ -32,7 +32,7 @@ import { DesktopStoriesRail } from "@/components/DesktopStoriesRail";
 import { LaunchStory } from "@/components/relay/LaunchStory";
 
 import { OttoMark } from "@/components/OttoMark";
-import { useClassicSidebar } from "@/lib/desktop-chrome";
+import { isClassicSidebar, rememberSidebarClosed, sidebarStartsOpen, useClassicSidebar } from "@/lib/desktop-chrome";
 import { openOrbitMenu, SHELL_OVERLAY_EVENTS, FEEDBACK_EVENTS } from "@/lib/shell-events";
 import { DeferredShell } from "@/components/DeferredShell";
 import { ScrollRestoreDebugOverlay } from "@/components/ScrollRestoreDebugOverlay";
@@ -1285,7 +1285,7 @@ function AppLayout() {
   const [location, navigate] = useLocation();
   const iaCollapsedForLanding = useIaCollapsed();
   const prevPubkeyRef = useRef<string | null | undefined>(undefined);
-  const [sidebarOpen, setSidebarOpen] = useState(!!pubkey || location.startsWith("/help") || location.startsWith("/wtf"));
+  const [sidebarOpen, setSidebarOpen] = useState((!!pubkey && sidebarStartsOpen()) || location.startsWith("/help") || location.startsWith("/wtf"));
   // Frictionless onboarding: there is no post-create flow anymore. Account
   // creation itself anchors the follow graph (jack + inviter), enables WoT,
   // and fires the first score calc — new users land straight in the app.
@@ -1401,10 +1401,11 @@ function AppLayout() {
           markLanded();
         } catch {}
         navigate(dest);
-        setSidebarOpen(false);
+        // The labelled sidebar is on screen for whoever has it (lib/desktop-chrome.ts).
+        setSidebarOpen(sidebarStartsOpen());
       }
       if (isFirstMount) {
-        setSidebarOpen(false);
+        setSidebarOpen(sidebarStartsOpen());
       }
       if (overlayState === "warping_to_cockpit") {
         setOverlayState("dimmed");
@@ -1637,7 +1638,12 @@ function AppLayout() {
     <SidebarProvider
       style={style as React.CSSProperties}
       open={sidebarOpen}
-      onOpenChange={setSidebarOpen}
+      onOpenChange={(open) => {
+        setSidebarOpen(open);
+        // Their own choice, kept for next time. Only the labelled sidebar of a
+        // signed-in account: the Help pages open it for visitors by themselves.
+        if (pubkey && isClassicSidebar()) rememberSidebarClosed(!open);
+      }}
     >
       <AppContent mainRef={mainRef} scrollHidden={scrollHidden} covered={overlayMode === "full" || overlayMode === "cockpit" || overlayMode === "warping_to_cockpit"} />
       {/* Once per session, as the app opens, Relay tells its name over the app and lands on its

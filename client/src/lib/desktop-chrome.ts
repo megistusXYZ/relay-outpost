@@ -32,6 +32,33 @@ export function setClassicSidebar(on: boolean): void {
   } catch {}
 }
 
+/**
+ * Does the labelled sidebar start open? It is the whole navigation for someone
+ * who has it, so yes, unless they closed it themselves. It used to start
+ * closed on every load: a new account, which gets the labelled sidebar, met a
+ * desktop with nothing to move around by.
+ */
+export function labelledSidebarOpens(s: { classic: boolean; closedByHand: boolean }): boolean {
+  return s.classic && !s.closedByHand;
+}
+
+const CLOSED_KEY = "ro_sidebar_closed";
+
+/** The person opened or closed the labelled sidebar themselves. Per device. */
+export function rememberSidebarClosed(closed: boolean): void {
+  try {
+    if (closed) localStorage.setItem(CLOSED_KEY, "1");
+    else localStorage.removeItem(CLOSED_KEY);
+  } catch {}
+}
+
+/** The rule above, read for this device. Phones use their own sheet and ignore it. */
+export function sidebarStartsOpen(): boolean {
+  let closedByHand = false;
+  try { closedByHand = localStorage.getItem(CLOSED_KEY) === "1"; } catch {}
+  return labelledSidebarOpens({ classic: isClassicSidebar(), closedByHand });
+}
+
 function subscribe(onChange: () => void): () => void {
   window.addEventListener(DESKTOP_CHROME_CHANGED, onChange);
   window.addEventListener("storage", onChange);
