@@ -1,5 +1,8 @@
 import { PostBoundary } from "@/components/PostBoundary";
 import { ShowRow } from "@/components/ShowRow";
+import { WhyShownSheet } from "@/components/WhyShownSheet";
+import { useFollowerStanding } from "@/hooks/use-follower-standing";
+import { holdsBackInThread } from "@/lib/reply-standing";
 import { PersonAvatar } from "@/components/PersonAvatar";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from "react";
 import { ClampedText, LINES, textForLines } from "@/components/ClampedText";
@@ -50,6 +53,7 @@ import {
   ArrowUpDown,
   ArrowRight,
   Headphones,
+  CircleHelp,
 } from "lucide-react";
 import { RelayOutpostInlineLoader } from "@/components/RelayOutpostLoader";
 import { useTranslation, TranslateLine } from "@/components/TranslateControl";
@@ -1021,6 +1025,7 @@ export function ThreadReplyItem({ event, childCount = 0, opPubkey, showParentCue
   const [reactionPopping, setReactionPopping] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showMuteConfirm, setShowMuteConfirm] = useState(false);
+  const [showWhyShown, setShowWhyShown] = useState(false);
   const [showRawData, setShowRawData] = useState(false);
 
   const authorProfile = use$(() => eventStore.replaceable(KIND_METADATA, event.pubkey), [event.pubkey]);
@@ -1449,6 +1454,12 @@ export function ThreadReplyItem({ event, childCount = 0, opPubkey, showParentCue
               <FileJson className="w-3.5 h-3.5 text-muted-foreground" />
               Raw event
             </DropdownMenuItem>
+            {!isOwnReply && (
+              <DropdownMenuItem className="gap-2.5 cursor-pointer" onSelect={() => setTimeout(() => setShowWhyShown(true), 0)} data-testid={`menu-thread-why-shown-${event.id}`}>
+                <CircleHelp className="w-3.5 h-3.5 text-muted-foreground" />
+                Why this is shown
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             {isOwnReply && signer && (
               <DropdownMenuItem className="gap-2.5 cursor-pointer text-destructive" onSelect={() => setTimeout(() => setShowDeleteConfirm(true), 0)} data-testid={`menu-thread-delete-${event.id}`}>
@@ -1469,6 +1480,9 @@ export function ThreadReplyItem({ event, childCount = 0, opPubkey, showParentCue
       </div>
       <RawEventDialog open={showRawData} onOpenChange={setShowRawData} event={event} />
       <ReportDialog open={showReportDialog} onOpenChange={setShowReportDialog} event={event} />
+      {showWhyShown && (
+        <WhyShownSheet open onOpenChange={setShowWhyShown} pubkey={event.pubkey} displayName={displayName} onMute={() => setShowMuteConfirm(true)} />
+      )}
       <ConfirmAction
         open={showMuteConfirm}
         onOpenChange={setShowMuteConfirm}
@@ -1989,6 +2003,9 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
   // Careful also folds replies from accounts with no trust data at all
   // (lib/trust-filter.ts, foldsUnknownReply); one tap shows them.
   const [showUnknown, setShowUnknown] = useState(false);
+  // Giveaway and claim-your-drop bait from people with no tie to the reader.
+  const [showBait, setShowBait] = useState(false);
+  const { standingOf: replyStandingOf } = useFollowerStanding();
   const { excludedTiers: sharedExcludedTiers } = useExcludedTiers();
   const viewerSpace = useMemo(() => ({ widerNetworkOn, follows: new Set(viewerFollows || []) }), [widerNetworkOn, viewerFollows]);
 
@@ -2105,9 +2122,10 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
   }, [allReplies, rootId, sortOrder]);
 
   const deletedEvents = useDeletedEvents();
-  const { filteredThreadTree, outsideCount, unknownCount } = useMemo(() => {
+  const { filteredThreadTree, outsideCount, unknownCount, baitCount } = useMemo(() => {
     let outside = 0;
     let unknown = 0;
+    let bait = 0;
     const opPubkey = rootEvent?.pubkey;
     const authorInSpace = (pk: string) => pk === viewerPubkey || inYourSpace(viewerSpace, pk);
     function filterNodes(nodes: ThreadNode[]): ThreadNode[] {
@@ -2122,6 +2140,12 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
         }
         // A muted person's reply is gone; their replies' replies stay.
         if (isMutedPubkey(author)) { result.push(...filterNodes(node.children)); continue; }
+        if (!showBait && holdsBackInThread({
+          standing: replyStandingOf(author),
+          followed: viewerSpace.follows.has(author),
+          mine: author === viewerPubkey,
+          content: node.event.content,
+        })) { bait += 1; result.push(...filterNodes(node.children)); continue; }
         if (!showOutside && !authorInSpace(author)) { outside += 1; result.push(...filterNodes(node.children)); continue; }
         if (!showUnknown && foldsUnknownReply({
           enabled: replyTrustOn,
@@ -2143,8 +2167,8 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
       }
       return result;
     }
-    return { filteredThreadTree: filterNodes(threadTree), outsideCount: outside, unknownCount: unknown };
-  }, [threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents, showUnknown, replyTrustOn, replyTrustReady, sharedExcludedTiers, rootEvent?.pubkey]);
+    return { filteredThreadTree: filterNodes(threadTree), outsideCount: outside, unknownCount: unknown, baitCount: bait };
+  }, [showBait, replyStandingOf, threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents, showUnknown, replyTrustOn, replyTrustReady, sharedExcludedTiers, rootEvent?.pubkey]);
 
   const filteredNodeCount = useMemo(() => {
     function countNodes(nodes: ThreadNode[]): number {
@@ -2417,6 +2441,11 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
       {!collapsed && unknownCount > 0 && (
         <ShowRow className="px-4" testId="button-show-unknown-replies" onShow={() => setShowUnknown(true)}>
           {unknownCount} from people your network doesn't know
+        </ShowRow>
+      )}
+      {!collapsed && baitCount > 0 && (
+        <ShowRow className="px-4" testId="button-show-bait-replies" onShow={() => setShowBait(true)}>
+          {baitCount} held back as likely spam
         </ShowRow>
       )}
       {!collapsed && (
