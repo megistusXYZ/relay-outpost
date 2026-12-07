@@ -22,11 +22,17 @@ describe("takeoverWatcher", () => {
   });
 });
 
-describe("main.tsx", () => {
-  it("asks whether a takeover is an update before it schedules a reload", () => {
-    const src = readFileSync(join(__dirname, "..", "main.tsx"), "utf8");
-    expect(src).toMatch(/takeoverWatcher\(!!navigator\.serviceWorker\.controller\)/);
-    expect(src).not.toMatch(/addEventListener\('controllerchange', scheduleSafeReload\)/);
-    expect(src).toMatch(/if \(takeoverIsUpdate\(\)\) scheduleSafeReload\(\)/);
+describe("who reloads when a worker takes over", () => {
+  const read = (...p: string[]) => readFileSync(join(__dirname, ...p), "utf8");
+
+  it("main.tsx does not: it has no reload of its own for a takeover", () => {
+    const src = read("..", "main.tsx");
+    expect(src).not.toMatch(/addEventListener\(\s*['"]controllerchange['"]/);
+    expect(src).not.toMatch(/reloadOntoFreshShell/);
+  });
+
+  it("app-update.ts reports it as an update only when it is one", () => {
+    const src = read("app-update.ts");
+    expect(src).toMatch(/if \(takeoverIsUpdate\(\)\) reportUpdate\("sw", null\)/);
   });
 });
