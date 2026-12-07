@@ -3334,7 +3334,8 @@ export function OutpostFeedBrowser({ relayUrl }: { relayUrl: string }) {
   const [featuredCoord, setFeaturedCoord] = useState<string | null>(null);
   const [events, setEvents] = useState<NostrEvent[]>([]);
   // Posts / Replies / All lens for the Posts tab, matching the main feed control.
-  const [feedContentFilter, setFeedContentFilter] = useState<"posts" | "replies" | "all">("all");
+  // A community opens on its posts; replies join only when someone asks for them.
+  const [feedContentFilter, setFeedContentFilter] = useState<"posts" | "replies" | "all">("posts");
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);

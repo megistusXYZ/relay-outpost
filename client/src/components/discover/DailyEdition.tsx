@@ -52,7 +52,8 @@ import { EditionSources, EDITION_SHOWS } from "@/components/discover/EditionSour
 import { EditionSync } from "@/components/discover/EditionSync";
 import { acceptDiscoverSyncOffer, dismissDiscoverSyncOffer, useDiscoverSync } from "@/lib/discover-sync";
 import { getOutpostRelays, getOutpostMeta, type OutpostRelay } from "@/lib/outpost-relays";
-import { fetchCommunityActivity } from "@/lib/community-activity";
+import { fetchCommunityPulse } from "@/lib/community-activity";
+import { communityLine, communityState, rankCommunityRows, type CommunityState } from "@/lib/community-line";
 import { normalizeUrl } from "@/lib/pinned-feeds";
 import { useGroupChats, useGroupIdentities } from "@/pages/messages/useGroupChats";
 import { useConcordActivity, useConcordUnread } from "@/lib/concord/concord-unread";
@@ -406,7 +407,7 @@ function People({ posts, status, fresh, onRetry }: { posts: Event[]; status: "lo
 
 // ── Your communities ─────────────────────────────────────────────────────────
 
-interface CommunityRow { key: string; name: string; icon?: string; href: string; state: "new" | "active" | "quiet" | "unreached"; at?: number }
+interface CommunityRow { key: string; name: string; icon?: string; href: string; state: CommunityState; at?: number }
 
 function useCommunityRows(pubkey: string | null) {
   const [joined, setJoined] = useState<OutpostRelay[]>(() => getOutpostRelays());
@@ -419,14 +420,14 @@ function useCommunityRows(pubkey: string | null) {
   const urlsKey = joined.map((r) => r.url).join(",");
   // null = still asking. A community missing from the answer was not reached
   // (lib/community-activity.ts leaves it out rather than calling it silent).
-  const [activity, setActivity] = useState<Map<string, number> | null>(null);
+  const [activity, setActivity] = useState<Map<string, number | null> | null>(null);
   const seq = useRef(0);
   const load = useCallback(() => {
     const id = ++seq.current;
     setActivity(null);
     const urls = urlsKey ? urlsKey.split(",") : [];
     if (urls.length === 0) { setActivity(new Map()); return; }
-    fetchCommunityActivity(urls).then((m) => { if (seq.current === id) setActivity(m); }).catch(() => { if (seq.current === id) setActivity(new Map()); });
+    fetchCommunityPulse(urls).then((m) => { if (seq.current === id) setActivity(m); }).catch(() => { if (seq.current === id) setActivity(new Map()); });
   }, [urlsKey]);
   useEffect(() => { load(); return () => { seq.current++; }; }, [load]);
 
@@ -444,7 +445,7 @@ function useCommunityRows(pubkey: string | null) {
         key: `g:${g.community_id}`,
         name: identities.get(g.community_id)?.name || "Group chat",
         href: `/outposts/c/${g.community_id}`,
-        state: unreadGroups.has(g.community_id) ? "new" : at && now - at < DAY_MS ? "active" : "quiet",
+        state: communityState({ unread: unreadGroups.has(g.community_id), pulse: at || undefined, now, group: true }),
         at: at || undefined,
       });
     }
@@ -458,12 +459,11 @@ function useCommunityRows(pubkey: string | null) {
         name,
         icon: meta.icon,
         href: `/outposts/${encodeURIComponent(r.url)}`,
-        state: at === undefined ? "unreached" : now - at < DAY_MS ? "active" : "quiet",
-        at,
+        state: communityState({ unread: false, pulse: at, now }),
+        at: at ?? undefined,
       });
     }
-    const rank = { new: 0, active: 1, quiet: 2, unreached: 3 } as const;
-    return out.sort((a, b) => rank[a.state] - rank[b.state] || (b.at ?? 0) - (a.at ?? 0));
+    return rankCommunityRows(out);
   }, [groups, identities, unreadGroups, groupActivity, joined, activity]);
 
   return { rows, settled: activity !== null, retry: load, total: groups.length + joined.length };
@@ -486,10 +486,7 @@ function Communities({ rows, settled, total, onRetry }: { rows: CommunityRow[]; 
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-foreground truncate">{r.name}</span>
             <span className="block text-[13px] text-muted-foreground" data-testid="edition-community-state">
-              {r.state === "new" && <span className="text-brand font-medium">New messages</span>}
-              {r.state === "active" && r.at && <>Active {ago(r.at)}</>}
-              {r.state === "quiet" && "Nothing new today"}
-              {r.state === "unreached" && "We couldn't reach it"}
+              {r.state === "new" ? <span className="text-brand font-medium">{communityLine({ state: r.state, at: r.at, now: Date.now() })}</span> : communityLine({ state: r.state, at: r.at, now: Date.now() })}
             </span>
           </span>
         </Link>
