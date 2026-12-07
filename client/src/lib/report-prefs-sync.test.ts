@@ -9,6 +9,9 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 
 let remote: Record<string, unknown> | null = null;
 let published: string[] = [];
+// The relay that answers below is one of this account's settings relays: a
+// device publishes its own settings only once a relay it reached has answered.
+vi.mock("./app-data-relays", () => ({ appDataRelays: () => ["wss://relay.example"] }));
 vi.mock("@/lib/nostr", () => ({
   pool: {
     subscribeMany: (_relays: string[], _filter: unknown, h: { onevent: (e: unknown) => void; oneose: () => void }) => {
