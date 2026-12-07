@@ -492,7 +492,7 @@ function Communities({ rows, settled, total, onRetry }: { rows: CommunityRow[]; 
           </span>
         </Link>
       ))}
-      {rows.length > shown.length && <p className="pt-3 text-[13px] text-muted-foreground">And {rows.length - shown.length} more in Chats.</p>}
+      {rows.length > shown.length && <Link href="/messages" className={`${ACTION} inline-flex items-center min-h-[44px] pt-1 text-[13px]`} data-testid="edition-communities-more">{rows.length - shown.length} more in Chats</Link>}
     </div>
   );
   return <Section id="communities" title="Your communities" href={total > 0 ? "/messages" : undefined} hrefLabel="Open Chats">{body}</Section>;
