@@ -628,6 +628,12 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
       } catch (e) {
         console.warn("[CreateAccount] kind 0 publish failed:", e);
       }
+      // Labels for newcomers (owner, 2026-10-10): the desktop chrome a brand-new
+      // account meets is the labelled sidebar, not the icon rail. Per device,
+      // written here only, so an existing account keeps what it chose. Before
+      // sign-in: the shell decides whether the sidebar starts open as the
+      // account arrives, and it must already know which one this is.
+      setClassicSidebar(true);
       await loginWithLocalKey(account.secretKey, { isNewAccount: true });
       // The backup reminder waits a day from here (lib/key-backup.ts).
       markAccountCreated(account.pubkey, Date.now());
@@ -648,10 +654,6 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
         // (lib/signup-relays.ts). The old ten-relay list carried a test relay.
         const recommendedRelays = floorRelayList();
         markNewAccountPublicNostrOff(account.pubkey);
-      // Labels for newcomers (owner, 2026-10-10): the desktop chrome a brand-new
-      // account meets is the labelled sidebar, not the icon rail. Per device,
-      // written here only, so an existing account keeps what it chose.
-      setClassicSidebar(true);
         writeBlurOutside(true); // pictures from outside your space stay blurred until tapped
         const relayListEvent = {
           kind: 10002,
