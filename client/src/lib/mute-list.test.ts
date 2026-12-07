@@ -20,7 +20,7 @@ import { describe, expect, it } from "vitest";
 import { generateSecretKey, getPublicKey } from "nostr-tools/pure";
 import { v2 as nip44 } from "nostr-tools/nip44";
 import * as nip04 from "nostr-tools/nip04";
-import { changesBetween, mutedFrom, planMuteSave, readMuteList } from "./mute-list";
+import { changesBetween, mutedFrom, planMuteSave, readMuteList , deviceMutesAfter } from "./mute-list";
 
 const me = generateSecretKey();
 const myPubkey = getPublicKey(me);
@@ -216,5 +216,28 @@ describe("changesBetween — what you changed here since the last save", () => {
       { action: "remove", tag: ["p", BOB] },
       { action: "add", tag: ["word", "gossip"] },
     ]);
+  });
+});
+
+describe("deviceMutesAfter: what this device holds after reading the saved list", () => {
+  const device = { pubkeys: ["mine-private"], words: ["evmnest.cc"] };
+
+  it("a list read in full is the whole truth: what is not in it goes", () => {
+    const list = { publicTags: [["p", "pub"]], privateTags: [["word", "Airdrop"]], privateReadable: true };
+    const after = deviceMutesAfter(list, device);
+    expect([...after.pubkeys]).toEqual(["pub"]);
+    expect([...after.words]).toEqual(["airdrop"]);
+  });
+
+  it("a private half that could not be opened is not an empty one: nothing held here is dropped", () => {
+    const list = { publicTags: [["p", "pub"]], privateTags: [], privateReadable: false };
+    const after = deviceMutesAfter(list, device);
+    expect([...after.pubkeys].sort()).toEqual(["mine-private", "pub"]);
+    expect([...after.words]).toEqual(["evmnest.cc"]);
+  });
+
+  it("no list at all: nothing is muted", () => {
+    const after = deviceMutesAfter(null, device);
+    expect(after.pubkeys.size + after.words.size).toBe(0);
   });
 });

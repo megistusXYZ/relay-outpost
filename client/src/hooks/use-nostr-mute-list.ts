@@ -38,6 +38,7 @@ import {
 } from "@/lib/spam-filter";
 import {
   changesBetween,
+  deviceMutesAfter,
   mutedFrom,
   planMuteSave,
   readMuteList,
@@ -66,6 +67,8 @@ export type MuteSyncNote = "not-loaded" | "unreadable" | "cannot-encrypt" | "pub
 let base: MuteListBase = { status: "unknown" };
 let loading = true;
 let loadedFor: string | null = null;
+/** The list was already read once with a signer in hand: an unreadable half is then final, not early. */
+let rereadWithSigner = false;
 let syncNote: MuteSyncNote | null = null;
 let hashtags: string[] = [];
 let threads: string[] = [];
@@ -164,8 +167,8 @@ async function fetchNewestList(pubkey: string): Promise<{ event: Event | null; r
  */
 function applyToDevice(list: MuteListState | null) {
   const synced = list ? mutedFrom(list) : null;
-  const wantPeople = new Set(synced?.pubkeys ?? []);
-  const wantWords = new Set(synced?.words ?? []);
+  // A private half we could not open drops nothing held here (lib/mute-list.ts).
+  const { pubkeys: wantPeople, words: wantWords } = deviceMutesAfter(list, deviceMutesNow());
   for (const c of pendingChanges()) {
     const set = c.tag[0] === "p" ? wantPeople : c.tag[0] === "word" ? wantWords : null;
     const value = c.tag[0] === "word" ? c.tag[1].toLowerCase() : c.tag[1];
@@ -185,7 +188,11 @@ function applyToDevice(list: MuteListState | null) {
   } finally {
     applying = false;
   }
-  lastSynced = { pubkeys: [...(synced?.pubkeys ?? [])], words: [...(synced?.words ?? [])] };
+  // Unopened, there is no "synced" to measure changes from: what is held now
+  // is the starting point, so nothing here is queued as a new change.
+  lastSynced = list && !list.privateReadable
+    ? deviceMutesNow()
+    : { pubkeys: [...(synced?.pubkeys ?? [])], words: [...(synced?.words ?? [])] };
 }
 
 /**
@@ -211,11 +218,16 @@ async function load(pubkey: string, signer: ISigner | null) {
   if (session?.pubkey !== pubkey) return;
   if (event) {
     writeJson(seenListKey(pubkey), true);
-    const list = await readMuteList(event, selfCrypto(signer, pubkey));
+    // The signer may have arrived while the relays were answering.
+    const signerNow = session?.signer ?? signer;
+    if (signerNow) rereadWithSigner = true;
+    const list = await readMuteList(event, selfCrypto(signerNow, pubkey));
     if (session?.pubkey !== pubkey) return;
     base = { status: "loaded", list };
     syncNote = list.privateReadable ? null : "unreadable";
-    migrateOnce(pubkey, list);
+    // Migration compares this device with the whole list; without the private
+    // half it would queue everything private as new. It waits for a full read.
+    if (list.privateReadable) migrateOnce(pubkey, list);
     applyToDevice(list);
   } else if (reached && !readJson(seenListKey(pubkey), false)) {
     // The relays answered and you've never had a list: a genuinely new one.
@@ -334,6 +346,7 @@ export function useNostrMuteList() {
         session = null;
         base = { status: "unknown" };
         loadedFor = null;
+        rereadWithSigner = false;
         syncNote = null;
         explicitChanges = [];
         applying = true;
@@ -350,7 +363,12 @@ export function useNostrMuteList() {
     }
     session = { pubkey, signer: signer ?? null };
     listenForChanges();
-    if (loadedFor === pubkey) return;
+    // The first read often happens before the signer is ready, so the private
+    // half stays shut. Once there is a signer, read again.
+    const readAgain = !!signer && base.status === "loaded" && !base.list.privateReadable && !rereadWithSigner;
+    if (loadedFor === pubkey && !readAgain) return;
+    if (readAgain) rereadWithSigner = true;
+    else if (loadedFor !== pubkey) rereadWithSigner = !!signer;
     loadedFor = pubkey;
     void load(pubkey, signer ?? null).then(() => {
       // Couldn't get the list: try again the next time the list is needed.
