@@ -53,6 +53,7 @@ import { EditionSync } from "@/components/discover/EditionSync";
 import { acceptDiscoverSyncOffer, dismissDiscoverSyncOffer, useDiscoverSync } from "@/lib/discover-sync";
 import { getOutpostRelays, getOutpostMeta, type OutpostRelay } from "@/lib/outpost-relays";
 import { fetchCommunityPulse } from "@/lib/community-activity";
+import { editionEnding } from "@/lib/edition-ending";
 import { communityLine, communityState, rankCommunityRows, type CommunityState } from "@/lib/community-line";
 import { normalizeUrl } from "@/lib/pinned-feeds";
 import { useGroupChats, useGroupIdentities } from "@/pages/messages/useGroupChats";
@@ -814,6 +815,7 @@ export function DailyEdition() {
   const settled = live.every((r) => r.settled);
   const startingOut = !!pubkey && followsKnown && follows.length === 0 && communities.total === 0;
   const title = editionTitle({ settled, things, startingOut, unreachable: live.some((r) => r.unreachable) });
+  const ending = editionEnding({ startingOut, settled, someUnreached: live.some((r) => r.unreachable) });
 
   return (
     <div data-testid="daily-edition" data-settled={settled ? "1" : "0"}>
@@ -862,18 +864,12 @@ export function DailyEdition() {
         </div>
       </div>
 
-      <div className="text-center pt-9 pb-2" data-testid="edition-end">
-        <div className="relative mx-auto mb-3 w-[38px] h-[38px] rounded-full border-[1.5px] border-foreground" aria-hidden="true">
-          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-[7px] h-[7px] rounded-full bg-brand" />
-        </div>
-        <h2 className="text-xl font-semibold tracking-tight">{startingOut ? "This is where your edition ends." : "That's today."}</h2>
-        <p className="mt-1.5 mx-auto max-w-[44ch] text-muted-foreground">
-          {startingOut ? "Each morning it is rebuilt from what you chose, and it always has an end."
-            : !settled ? "Still gathering the last of it."
-            : live.some((r) => r.unreachable) ? "Everything we could reach is above. The rest is tried again when you come back."
-            : "You have seen everything in this edition. The next one is ready tomorrow morning."}
-        </p>
-        <nav className="mt-5 flex flex-wrap justify-center gap-x-1.5 gap-y-1" aria-label="More to explore" data-testid="edition-lanes">
+      <div className="text-center pt-8 pb-2" data-testid="edition-end">
+        <div className="mx-auto mb-6 h-px w-full bg-border" aria-hidden="true" />
+        <h2 className="text-base font-semibold tracking-tight">{ending.title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{ending.line}</p>
+        <p className="mt-7 text-[13px] font-medium text-muted-foreground">More to explore</p>
+        <nav className="mt-1 flex flex-wrap justify-center gap-x-1.5 gap-y-1" aria-label="More to explore" data-testid="edition-lanes">
           {(!pubkey ? LANES_GUEST : widerOn ? LANES_OPEN : LANES_YOUR_SPACE).map(([label, href]) => (
             <Link key={href} href={href} className={`inline-flex items-center min-h-[44px] px-3 rounded-full text-sm text-foreground hover:bg-muted ${FOCUS_RING}`}>{label}</Link>
           ))}
