@@ -1,4 +1,5 @@
 import { forwardRef, useRef, useEffect, useCallback } from "react";
+import { hashtagsIn } from "@/lib/hashtag-text";
 import { cn } from "@/lib/utils";
 import { backspaceMention, tidyMentions, snapOutOfMention } from "@/lib/mention-edit";
 
@@ -12,7 +13,6 @@ interface MentionHighlightTextareaProps
 
 function highlightHashtags(parts: (string | JSX.Element)[]): (string | JSX.Element)[] {
   const result: (string | JSX.Element)[] = [];
-  const regex = /(?:^|[\s\n])#(\w+)/g;
 
   for (const part of parts) {
     if (typeof part !== "string") {
@@ -20,17 +20,17 @@ function highlightHashtags(parts: (string | JSX.Element)[]): (string | JSX.Eleme
       continue;
     }
     let lastIdx = 0;
-    let m: RegExpExecArray | null;
-    regex.lastIndex = 0;
-    while ((m = regex.exec(part)) !== null) {
-      const hashStart = m.index + m[0].indexOf("#");
+    // Web addresses are blanked in place (same length), so a "#" inside one is
+    // not coloured and every position still lines up with the text.
+    const masked = part.replace(/https?:\/\/\S+/g, (url) => " ".repeat(url.length));
+    for (const { name, index: hashStart } of hashtagsIn(masked)) {
       if (hashStart > lastIdx) {
         result.push(part.slice(lastIdx, hashStart));
       }
-      const hashtag = "#" + m[1];
+      const hashtag = "#" + name;
       result.push(
         <mark
-          key={`h-${hashStart}-${m[1]}`}
+          key={`h-${hashStart}-${name}`}
           style={{
             color: "hsl(var(--brand))",
             background: "hsl(var(--brand) / 0.12)",

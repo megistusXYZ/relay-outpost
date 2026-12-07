@@ -1,4 +1,5 @@
 import { nip19 } from "nostr-tools";
+import { hashtagsIn } from "./hashtag-text";
 import type { Event } from "nostr-tools";
 import { getPublicContacts, getProfilePicture as _getProfilePicture, getDisplayName as _getDisplayName, getProfileContent as _getProfileContent } from "applesauce-core/helpers";
 import type { ProfileContent } from "applesauce-core/helpers";
@@ -322,14 +323,13 @@ export function shortenNpub(npub: string): string {
 }
 
 export function extractHashtags(content: string): string[][] {
-  const textWithoutUrls = content.replace(/https?:\/\/\S+/g, "");
-  const matches = textWithoutUrls.match(/(?:^|[\s\n])#(\w+)/g);
-  if (!matches) return [];
+  // The same rule that links a hashtag when a post is read (lib/hashtag-text.ts),
+  // so what is tagged here is what readers can tap.
+  const textWithoutUrls = content.replace(/https?:\/\/\S+/g, " ");
   const seen = new Set<string>();
   const tags: string[][] = [];
-  for (const m of matches) {
-    const hashIdx = m.indexOf("#");
-    const tag = m.slice(hashIdx + 1).toLowerCase();
+  for (const { name } of hashtagsIn(textWithoutUrls)) {
+    const tag = name.toLowerCase();
     if (tag && !seen.has(tag)) {
       seen.add(tag);
       tags.push(["t", tag]);
