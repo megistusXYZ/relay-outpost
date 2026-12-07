@@ -4,6 +4,8 @@ import { fetchConnectionScores, fetchGrapeRankScore, fetchSelfGrapeRank, getSign
 import { fetchBrainstormWotBatch, onBrainstormBatchEvent, getBrainstormBatchStatus, clearBrainstormBatchCooldown } from "@/lib/brainstorm-search";
 import { planBulkResults, decideScoreRequest, readinessAfterFetch, personalAnswerEffect, scoresWorthSaving } from "@/lib/wot-hydration";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
+import { useWiderNetwork } from "@/lib/network-mode";
+import { someoneToAskAbout } from "@/lib/trust-ask";
 import { fetchContactLists, resetContactListCache } from "@/lib/nostr";
 import { recordScoreSnapshot } from "@/lib/wot-history";
 import { toast } from "@/hooks/use-toast";
@@ -78,6 +80,11 @@ interface GrapeRankScoresContextValue {
    * new-user ~15-20 min calculation gap).
    */
   wotReady: boolean;
+  /**
+   * The switch is on AND there is someone to ask about (lib/trust-ask.ts).
+   * Anything that starts its own lookup reads this, not `wotEnabled`.
+   */
+  trustAsking: boolean;
   setWotEnabled: (enabled: boolean) => void;
   recalculating: boolean;
   notifyRecalculating: () => void;
@@ -128,6 +135,7 @@ const GrapeRankScoresContext = createContext<GrapeRankScoresContextValue>({
   // rendered outside the provider must not silently see it enabled.
   wotEnabled: false,
   wotReady: false,
+  trustAsking: false,
   setWotEnabled: () => {},
   recalculating: false,
   notifyRecalculating: () => {},
@@ -187,6 +195,10 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
     }
     return enabled;
   });
+  // The switch says the person wants trust signals; `asking` says there is
+  // someone to ask about yet (lib/trust-ask.ts). Every lookup waits for both.
+  const widerNetworkOn = useWiderNetwork(pubkey);
+  const asking = wotEnabled && someoneToAskAbout({ pubkey, follows, widerNetworkOn });
   const setWotEnabled = useCallback((enabled: boolean) => {
     setWotEnabledRaw(enabled);
     try { localStorage.setItem(WOT_ENABLED_KEY, String(enabled)); } catch {}
@@ -430,11 +442,11 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
   // is then refined through the per-observer queue so the dots converge on the
   // same score the profile HUD shows — without needing a profile visit.
   const requestScore = useCallback((pk: string) => {
-    if (!pubkey || !wotEnabled) return;
+    if (!pubkey || !asking) return;
     if (!enqueueForBulk(pk, scores?.get(pk))) return;
     if (bulkTimerRef.current) clearTimeout(bulkTimerRef.current);
     bulkTimerRef.current = setTimeout(() => processBulkQueueRef.current(), BULK_DEBOUNCE);
-  }, [pubkey, scores, wotEnabled, enqueueForBulk]);
+  }, [pubkey, scores, asking, enqueueForBulk]);
 
   const processBulkQueueRef = useRef<() => void>(() => {});
   processBulkQueueRef.current = () => {
@@ -493,7 +505,7 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
   };
 
   const requestScoresBulk = useCallback((pubkeys: string[]) => {
-    if (!pubkey || !wotEnabled) return;
+    if (!pubkey || !asking) return;
     let added = 0;
     for (const pk of pubkeys) {
       if (enqueueForBulk(pk, scores?.get(pk))) added++;
@@ -501,7 +513,7 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
     if (added === 0) return;
     if (bulkTimerRef.current) clearTimeout(bulkTimerRef.current);
     bulkTimerRef.current = setTimeout(() => processBulkQueueRef.current(), BULK_DEBOUNCE);
-  }, [pubkey, scores, wotEnabled, enqueueForBulk]);
+  }, [pubkey, scores, asking, enqueueForBulk]);
 
   const [diagnostics, setDiagnostics] = useState<WotDiagnostics>(() => {
     const a = getBrainstormAuthStatus();
@@ -556,7 +568,7 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
   const contactListFetchedForRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pubkey || !wotEnabled) {
+    if (!pubkey || !asking) {
       setScores(null);
       setFlaggedPubkeys(null);
       setFlagReporterCounts(null);
@@ -676,7 +688,7 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
         setLoading(false);
         refreshDiagnostics();
       });
-  }, [pubkey, wotEnabled, refreshVersion]);
+  }, [pubkey, asking, refreshVersion]);
 
   // Web of Trust is OFF by default for new users. They must explicitly flip
   // the toggle on the Trust & safety page to activate it. Returning users who
@@ -772,7 +784,7 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
   // by onboarding), so we still start polling for its completion.
   const autoCalcForRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!wotEnabled || !pubkey || loading || recalculating) return;
+    if (!asking || !pubkey || loading || recalculating) return;
     if (lastCalculated !== null) return;
     if (!sawNotReadyRef.current) return;
     if (autoCalcForRef.current === pubkey) return;
@@ -792,10 +804,10 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         if (mountedRef.current) autoCalcForRef.current = null;
       });
-  }, [wotEnabled, pubkey, loading, recalculating, lastCalculated, follows, notifyRecalculating]);
+  }, [asking, pubkey, loading, recalculating, lastCalculated, follows, notifyRecalculating]);
 
   useEffect(() => {
-    if (!recalculating || !pubkey || !wotEnabled) {
+    if (!recalculating || !pubkey || !asking) {
       if (recalcPollRef.current) {
         clearInterval(recalcPollRef.current);
         recalcPollRef.current = null;
@@ -892,7 +904,7 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
       }
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [recalculating, pubkey, wotEnabled]);
+  }, [recalculating, pubkey, asking]);
 
   const isSharedOnly = useCallback((pk: string) => provisionalRef.current.has(pk), []);
 
@@ -981,9 +993,9 @@ export function GrapeRankScoresProvider({ children }: { children: ReactNode }) {
   }, [wotReady, pubkey]);
 
   const value = useMemo(() => ({
-    scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores, isSharedOnly,
+    scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, trustAsking: asking, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores, isSharedOnly,
     diagnostics, retryAuth, clearCooldownAndRefresh,
-  }), [scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores, isSharedOnly, diagnostics, retryAuth, clearCooldownAndRefresh]);
+  }), [scores, flaggedPubkeys, flagReporterCounts, reportedBy, followedByPubkeys, loading, wotEnabled, wotReady, asking, setWotEnabled, recalculating, notifyRecalculating, refreshVersion, getAuthorTier, getAuthorInfluence, isAuthorFlagged, getFlagReporterCount, requestScore, requestScoresBulk, injectScores, isSharedOnly, diagnostics, retryAuth, clearCooldownAndRefresh]);
 
   return (
     <GrapeRankScoresContext.Provider value={value}>

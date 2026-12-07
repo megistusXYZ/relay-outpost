@@ -629,11 +629,11 @@ export default function Profile() {
   const { groups: myGroupChats } = useGroupChats(myPubkey);
   const canInviteToGroup = !isOwnProfile && !!pubkey && invitableCommunities(myGroupChats, myPubkey).length > 0;
   const isFollowing = pubkey ? follows.includes(pubkey) : false;
-  const { wotEnabled } = useGrapeRankScores();
+  const { wotEnabled, trustAsking } = useGrapeRankScores();
   const { badges: nip58Badges, refresh: refreshNip58Badges } = useBadges(pubkey);
-  const { score: grapeRankScore } = useGrapeRank(wotEnabled ? (pubkey ?? null) : null, myPubkey ?? null);
+  const { score: grapeRankScore } = useGrapeRank(trustAsking ? (pubkey ?? null) : null, myPubkey ?? null);
   const grapeRankTier = getSignalTier(grapeRankScore?.influence ?? null);
-  const connectionScoresData = useConnectionScores(wotEnabled ? (pubkey ?? null) : null, myPubkey ?? null);
+  const connectionScoresData = useConnectionScores(trustAsking ? (pubkey ?? null) : null, myPubkey ?? null);
 
   useEffect(() => {
     if (pubkey) setMuted(isMutedPubkey(pubkey));

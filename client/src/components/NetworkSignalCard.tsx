@@ -119,7 +119,7 @@ interface NetworkSignalCardProps {
 }
 
 export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, prefetchedScore }: NetworkSignalCardProps) {
-  const { wotEnabled, recalculating, notifyRecalculating } = useGrapeRankScores();
+  const { wotEnabled, trustAsking, recalculating, notifyRecalculating } = useGrapeRankScores();
   const { follows } = useNostrAuth();
   const { toast } = useToast();
   const [triggering, setTriggering] = useState(false);
@@ -166,11 +166,11 @@ export function NetworkSignalCard({ targetPubkey, observerPubkey, isOwnProfile, 
     }
   };
 
-  const fetched = useGrapeRank(prefetchedScore !== undefined || !wotEnabled ? null : targetPubkey, observerPubkey);
+  const fetched = useGrapeRank(prefetchedScore !== undefined || !trustAsking ? null : targetPubkey, observerPubkey);
   const score = prefetchedScore !== undefined ? prefetchedScore : fetched.score;
   const rawLoading = prefetchedScore !== undefined ? false : fetched.loading;
   const error = prefetchedScore !== undefined ? false : fetched.error;
-  const selfData = useSelfGrapeRank(isOwnProfile && wotEnabled ? observerPubkey : null);
+  const selfData = useSelfGrapeRank(isOwnProfile && trustAsking ? observerPubkey : null);
 
   const [showSkeleton, setShowSkeleton] = useState(false);
   const isLoading = rawLoading || selfData.loading;
