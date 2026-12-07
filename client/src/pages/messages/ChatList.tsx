@@ -57,6 +57,7 @@ import { displayNameWith, getPetname, matchesQueryWith, usePetnamesVersion, isSh
 import { petnameImageUrlSync } from "@/lib/petname-images";
 import { PetnameDialog } from "@/components/PetnameDialog";
 import { fetchCommunityActivity, fetchRoomActivity } from "@/lib/community-activity";
+import { encryptionNotice } from "./encryption-notice";
 import { fetchSimpleGroupsList, type SimpleGroupEntry } from "@/lib/nip29";
 import { buildRoomRows } from "@/lib/room-entries";
 import { readChannelLastRead } from "@/lib/room-read";
@@ -738,6 +739,7 @@ export function ChatList({
   const nothingToShow = iaCollapsed
     ? sections.length === 0 && !needsPeopleForRequests
     : entries.length === 0;
+  const noEncryption = encryptionNotice({ signedIn: !!pubkey, hasSigner: !!signer, canEncrypt: !!signer?.nip44, somethingToList: !nothingToShow });
   // ── Private mode (the screen-share shield; lib/private-mode.ts) ────────────
   // Masked, the list isn't drawn at all: one branded panel stands in for it
   // (components/PrivateModeShield) and the chips lose their numbers. It was a
@@ -1575,15 +1577,15 @@ export function ChatList({
               </Button>
             </div>
           </div>
-        ) : pubkey && signer && !signer.nip44 ? (
-          <div className="text-center py-12 px-4">
+        ) : noEncryption === "alone" ? (
+          <div className="text-center py-12 px-4" data-testid="chats-no-encryption">
             <ShieldCheck className="w-10 h-10 mx-auto text-warning mb-3" />
             <p className="text-[15px] font-semibold text-foreground mb-1">This sign-in can't send private messages</p>
             <p className="text-[13px] text-muted-foreground max-w-[300px] mx-auto leading-relaxed">
               Private messages are end-to-end encrypted, and the browser extension you signed in with can't do that encryption. Sign in with one that can, such as Alby, nos2x or Nostore.
             </p>
           </div>
-        ) : loading && entries.length === 0 ? (
+        ) : loading && entries.length === 0 && noEncryption === "none" ? (
           // Only take over the pane with the loader on a COLD load (nothing to
           // show yet). Once entries exist, a background refresh — the ⟳ button,
           // a reconnect, or an effect re-fire flipping `loading` true again —
@@ -1610,6 +1612,17 @@ export function ChatList({
           <>
             {/* Received group-chat invites — Accept lands you in the group and
                 refreshes the merged list. Self-hides when there are none. */}
+            {/* The communities stay listed for a sign-in that cannot encrypt
+                messages; the notice is a card above them, not a stand-in. */}
+            {noEncryption === "card" && (
+              <div className="m-3 rounded-xl border border-border/40 px-4 py-3 flex items-start gap-3" data-testid="chats-no-encryption">
+                <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-warning" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">This sign-in can't send private messages</p>
+                  <p className="mt-0.5 text-[13px] text-muted-foreground leading-relaxed">Your communities still work. For private messages, sign in with an extension that can encrypt, such as Alby, nos2x or Nostore.</p>
+                </div>
+              </div>
+            )}
             {dmTab === "primary" && (
               <div className="p-2 pb-0 empty:hidden">
                 {/* In Chats on every navigation (owner, 2026-10-10): the toast
