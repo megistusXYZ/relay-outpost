@@ -557,9 +557,9 @@ function BandedPeople({ shown, folded, sharedFor, followSet, widerNetworkOn }: {
       {folded.length > 0 && !showOthers && (
         <div className={shown.length > 0 ? "pt-3" : ""}>
           {shown.length === 0 && <p className="text-[14px] text-muted-foreground mb-1" data-testid="people-only-others">Nobody you know matches.</p>}
-          <button type="button" onClick={() => setShowOthers(true)} className="min-h-11 text-[14px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid="button-show-others">
-            Show {folded.length} {folded.length === 1 ? "other" : "others"} {widerNetworkOn ? "with no ties to you" : "from the wider network"}
-          </button>
+          <ShowRow testId="button-show-others" onShow={() => setShowOthers(true)}>
+            {folded.length} {folded.length === 1 ? "other" : "others"} {widerNetworkOn ? "with no ties to you" : "from the wider network"}
+          </ShowRow>
         </div>
       )}
       {showOthers && <div className="divide-y divide-border border-t border-border mt-3" data-testid="people-others">{folded.map(row)}</div>}
