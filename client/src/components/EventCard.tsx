@@ -152,9 +152,13 @@ function EventDetailDialog({ ce, host, open, onOpenChange, onShare }: {
       >
         <DialogTitle className="sr-only">{ce.title}</DialogTitle>
         <div className="max-h-[85dvh] overflow-y-auto p-5 space-y-4">
-          <EventDetails ce={ce} when={formatEventWhen(ce)} host={host} />
+          <EventDetails
+            ce={ce}
+            when={formatEventWhen(ce)}
+            host={host}
+            actions={<EventActionBar ce={ce} variant="head" onShare={onShare ? () => onShare(ce) : undefined} />}
+          />
           <MeetingLinkChip ce={ce} suppressIfInText={ce.description} />
-          <EventActionBar ce={ce} variant="list" onShare={onShare ? () => onShare(ce) : undefined} />
         </div>
       </DialogContent>
     </Dialog>
