@@ -1,6 +1,7 @@
 import type { ISigner } from "applesauce-signers";
 import type { NostrEvent } from "nostr-tools";
 import { pool, publishEvent, filterBlockedRelays } from "@/lib/nostr";
+import { sentLedger } from "@/lib/settings-send-once";
 import { signWithTimeout } from "@/lib/signer-timeout";
 import { getOutpostRelays, getActiveDefaultRelays, type OutpostRelay } from "@/lib/outpost-relays";
 import { appDataRelays } from "@/lib/app-data-relays";
@@ -291,6 +292,8 @@ let currentSigner: ISigner | null = null;
 let currentPubkey: string | null = null;
 let syncInFlight = false;
 let initialLoadDone = false;
+/** What was last sent for each account: an unchanged copy is not sent again (lib/settings-send-once.ts). */
+const sentSettings = sentLedger();
 
 function settingsTsKey(pubkey: string): string {
   return `relay-outpost-settings-ts:${pubkey}`;
@@ -808,7 +811,7 @@ function scheduleInitialPublish(): void {
     try {
       const settings = collectLocalSettings(pubkey);
       setLocalTimestamp(pubkey, settings.lastModified);
-      await publishSettingsToRelay(settings, pubkey, signer);
+      if (await publishSettingsToRelay(settings, pubkey, signer)) sentSettings.sent(pubkey, settings);
     } catch (err) {
       console.error("[NIP-78] Initial publish failed:", err);
     } finally {
@@ -835,8 +838,11 @@ export function scheduleSyncToRelay(): void {
 
     try {
       const settings = collectLocalSettings(currentPubkey);
-      setLocalTimestamp(currentPubkey, settings.lastModified);
-      await publishSettingsToRelay(settings, currentPubkey, currentSigner);
+      // Something was written, but nothing that travels changed: nothing to say.
+      if (!sentSettings.differs(currentPubkey, settings)) return;
+      const pubkey = currentPubkey;
+      setLocalTimestamp(pubkey, settings.lastModified);
+      if (await publishSettingsToRelay(settings, pubkey, currentSigner)) sentSettings.sent(pubkey, settings);
     } catch (err) {
       console.error("[NIP-78] Background sync failed:", err);
     } finally {
