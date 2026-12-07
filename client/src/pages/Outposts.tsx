@@ -4875,12 +4875,14 @@ export function OutpostFeedBrowser({ relayUrl }: { relayUrl: string }) {
           <div className="space-y-2">
             <FeaturedStrip relayUrl={relayUrl} operatorPubkey={operatorPubkey} />
             {/* No "Recent Activity" heading — the Posts tab IS the activity.
-                The Posts/Replies/All filter shows inline on desktop only; on
-                mobile it lives in the active-pill options sheet. */}
-            <div className="hidden sm:flex items-center gap-2 flex-wrap">
+                The Posts/Replies/All choice is on the page at every size. A
+                community opens on Posts, so on a phone the reader has to be
+                able to see that replies are held back and bring them in with
+                one tap; the tab's options sheet keeps the same control. */}
+            <div className="flex items-center gap-2 flex-wrap">
               {loading && <RelayOutpostInlineLoader className="w-3.5 h-3.5" />}
               <div
-                className="flex items-center gap-0.5 shrink-0 ml-auto"
+                className="flex items-center gap-0.5 shrink-0 sm:ml-auto"
                 role="group"
                 aria-label="Filter by posts, replies, or all"
                 data-testid="container-outpost-content-filter"
@@ -4894,7 +4896,7 @@ export function OutpostFeedBrowser({ relayUrl }: { relayUrl: string }) {
                       onClick={() => setFeedContentFilter(val)}
                       aria-pressed={active}
                       aria-label={`Show ${label.toLowerCase()}`}
-                      className={`rounded-full px-3 min-h-[36px] sm:min-h-0 py-1 text-[13px] font-medium transition-colors ${ active ? "bg-foreground text-background border border-foreground" : "text-muted-foreground hover:text-foreground border border-transparent" }`}
+                      className={`rounded-full px-3 min-h-[44px] sm:min-h-0 py-1 text-[13px] font-medium transition-colors ${ active ? "bg-foreground text-background border border-foreground" : "text-muted-foreground hover:text-foreground border border-transparent" }`}
                       data-testid={`button-outpost-content-filter-${val}`}
                     >
                       {label}
