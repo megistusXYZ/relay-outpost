@@ -2,7 +2,7 @@ import { PostBoundary } from "@/components/PostBoundary";
 import { ShowRow } from "@/components/ShowRow";
 import { WhyShownSheet } from "@/components/WhyShownSheet";
 import { useFollowerStanding } from "@/hooks/use-follower-standing";
-import { holdsBackInThread } from "@/lib/reply-standing";
+import { holdsBackInThread, hasNoStrongTie, repeatedPitchSites } from "@/lib/reply-standing";
 import { PersonAvatar } from "@/components/PersonAvatar";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from "react";
 import { ClampedText, LINES, textForLines } from "@/components/ClampedText";
@@ -2128,6 +2128,12 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
     let bait = 0;
     const opPubkey = rootEvent?.pubkey;
     const authorInSpace = (pk: string) => pk === viewerPubkey || inYourSpace(viewerSpace, pk);
+    // Sites this thread's strangers keep pointing at, each from their own account.
+    const repeatedSites = repeatedPitchSites(allReplies.map((e) => ({
+      author: e.pubkey,
+      content: e.content,
+      noTies: hasNoStrongTie({ standing: replyStandingOf(e.pubkey), followed: viewerSpace.follows.has(e.pubkey), mine: e.pubkey === viewerPubkey }),
+    })));
     function filterNodes(nodes: ThreadNode[]): ThreadNode[] {
       const result: ThreadNode[] = [];
       for (const node of nodes) {
@@ -2145,6 +2151,7 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
           followed: viewerSpace.follows.has(author),
           mine: author === viewerPubkey,
           content: node.event.content,
+          repeatedSites,
         })) { bait += 1; result.push(...filterNodes(node.children)); continue; }
         if (!showOutside && !authorInSpace(author)) { outside += 1; result.push(...filterNodes(node.children)); continue; }
         if (!showUnknown && foldsUnknownReply({
@@ -2168,7 +2175,7 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
       return result;
     }
     return { filteredThreadTree: filterNodes(threadTree), outsideCount: outside, unknownCount: unknown, baitCount: bait };
-  }, [showBait, replyStandingOf, threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents, showUnknown, replyTrustOn, replyTrustReady, sharedExcludedTiers, rootEvent?.pubkey]);
+  }, [showBait, replyStandingOf, allReplies, threadTree, excludedTiers, getReplyAuthorInfluence, replyFlaggedPubkeys, viewerSpace, viewerPubkey, showOutside, deletedEvents, showUnknown, replyTrustOn, replyTrustReady, sharedExcludedTiers, rootEvent?.pubkey]);
 
   const filteredNodeCount = useMemo(() => {
     function countNodes(nodes: ThreadNode[]): number {
