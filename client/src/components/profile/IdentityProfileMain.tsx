@@ -284,21 +284,19 @@ export function IdentityProfileMain({
       {/* Not on a phone: the Media chip opens the whole library, and the strip
           cost a third of the first screen (owner, 2026-11-22). */}
       {!about && montageMedia.length > 0 && (
-        <section className="mb-4 px-3">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className={TILE_TITLE}>
-              Media
-            </h2>
-            <button onClick={() => selectFilter("media")} className="text-[13px] text-brand hover:underline" data-testid="identity-montage-all">See all</button>
-          </div>
-          <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        // One quiet line (owner, 2026-12-06): small pictures between the
+        // label and "See all", so the posts below stay the subject of the page.
+        <section className="mb-4 px-3 flex items-center gap-3" data-testid="identity-montage">
+          <div className="shrink-0"><h2 className={TILE_TITLE}>Media</h2></div>
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-hide min-w-0 flex-1">
             {montageMedia.map((url, i) => {
               const isVid = isVideoMedia(url, mediaMeta?.[url]);
               return (
                 <button
                   key={`${url}-${i}`}
                   onClick={() => isVid ? setMontageVideoStart(montageVideos.indexOf(url)) : setMontageLightbox(montageImages.indexOf(url))}
-                  className="group/thumb relative shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-border/40 bg-muted/20 hover:ring-2 hover:ring-primary/30 transition-shadow"
+                  aria-label={isVid ? "Play video" : "Open picture"}
+                  className="relative shrink-0 w-14 h-14 rounded-lg overflow-hidden border border-border/40 bg-muted/20 opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                   data-testid="identity-montage-thumb"
                 >
                   {isVid ? (
@@ -311,19 +309,18 @@ export function IdentityProfileMain({
                       ) : (
                         <LazyVideoPoster src={url} className="w-full h-full" />
                       )}
-                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/thumb:bg-black/10 transition-colors">
-                        <span className="flex items-center justify-center w-7 h-7 rounded-full bg-black/55 backdrop-blur-sm">
-                          <Play className="w-3.5 h-3.5 text-white ml-0.5" />
-                        </span>
+                      <span className="absolute inset-x-0 bottom-0 flex items-end p-1 h-1/2 bg-gradient-to-t from-black/50 to-transparent" aria-hidden="true">
+                        <Play className="w-3 h-3 text-white fill-white" />
                       </span>
                     </>
                   ) : (
-                    <img src={getOptimizedImageUrl(url, 256) || url} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" onError={(e) => { (e.currentTarget.closest("button") as HTMLElement).style.display = "none"; }} />
+                    <img src={getOptimizedImageUrl(url, 128) || url} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" onError={(e) => { (e.currentTarget.closest("button") as HTMLElement).style.display = "none"; }} />
                   )}
                 </button>
               );
             })}
           </div>
+          <button onClick={() => selectFilter("media")} className="shrink-0 text-[13px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="identity-montage-all">See all</button>
         </section>
       )}
 
