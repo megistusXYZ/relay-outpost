@@ -268,3 +268,64 @@ describe("leadPerHost: one busy host does not fill the list", () => {
     expect(leadPerHost(list, 2)).toEqual({ lead: list, held: [] });
   });
 });
+
+// ── Typing does not re-ask what was just answered ──────────────────────────
+import { rememberAsks } from "./event-search";
+
+describe("rememberAsks: an answer is good for a minute", () => {
+  const setup = () => {
+    let clock = 1_000_000;
+    let calls = 0;
+    let answered = true;
+    const ask = rememberAsks(async (_relays: string[], _filter: Filter) => { calls++; return { events: [raw(STRANGER, `haul ${calls}`)], answered }; }, 60_000, () => clock);
+    return { ask, calls: () => calls, tick: (ms: number) => { clock += ms; }, silence: () => { answered = false; } };
+  };
+  const f: Filter = { kinds: [31922, 31923], since: 100, limit: 500 };
+
+  it("the same question inside a minute is asked once", async () => {
+    const w = setup();
+    const a = await w.ask([OWN], f);
+    w.tick(30_000);
+    const b = await w.ask([OWN], { ...f });
+    expect(w.calls()).toBe(1);
+    expect(b).toEqual(a);
+  });
+  it("two askers at the same moment share one question", async () => {
+    const w = setup();
+    await Promise.all([w.ask([OWN], f), w.ask([OWN], f)]);
+    expect(w.calls()).toBe(1);
+  });
+  it("after a minute it is asked again", async () => {
+    const w = setup();
+    await w.ask([OWN], f);
+    w.tick(61_000);
+    await w.ask([OWN], f);
+    expect(w.calls()).toBe(2);
+  });
+  it("a different question, or different relays, is its own question", async () => {
+    const w = setup();
+    await w.ask([OWN], f);
+    await w.ask([OWN], { ...f, authors: [FRIEND] });
+    await w.ask([HALL], f);
+    expect(w.calls()).toBe(3);
+  });
+  it("silence is never remembered: nobody answering is asked again next time", async () => {
+    const w = setup();
+    w.silence();
+    await w.ask([OWN], f);
+    await w.ask([OWN], f);
+    expect(w.calls()).toBe(2);
+  });
+});
+
+describe("findEvents: the same browse asks the same questions a moment later", () => {
+  it("ordinary relays get an identical filter five seconds on, so the answer can be reused", async () => {
+    const first = world({});
+    await findEvents(base, first.deps);
+    const later = world({});
+    later.deps.now = () => NOW + 5_000;
+    await findEvents(base, later.deps);
+    const plain = (w: typeof first) => w.asked.filter((a) => !a.filter.search).map((a) => JSON.stringify(a));
+    expect(plain(later)).toEqual(plain(first));
+  });
+});
