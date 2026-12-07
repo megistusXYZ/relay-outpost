@@ -17,6 +17,10 @@ import { publishPodcastFeed } from "@/lib/music";
 import { signWithTimeout } from "@/lib/signer-timeout";
 import { createScheduledPost } from "@/lib/schedule";
 import { UploadTrackDialog } from "@/components/UploadTrackDialog";
+import { PostPreview } from "@/components/preview/PostPreview";
+import { DeviceSwitch, type PreviewDevice } from "@/components/preview/DeviceFrame";
+import { useBackClosable } from "@/hooks/use-back-closable";
+import { studioPost } from "@/lib/studio-post";
 import createBg from "../assets/images/create-bg.webp";
 import {
   Pencil, Image as ImageIcon, Video as VideoIcon, Music, BookOpen, Mic,
@@ -72,12 +76,20 @@ export function CreateStudio() {
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
   const [audioDialogOpen, setAudioDialogOpen] = useState(false);
+  // The chosen file as the browser can show it, before anything is uploaded.
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
+  // Looking at the post as readers will get it, before Publish.
+  const [reviewing, setReviewing] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<PreviewDevice>("phone");
+  useBackClosable(open && reviewing, () => setReviewing(false));
   const fileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
   const reset = useCallback(() => {
     setStep("picker");
     setFile(null);
+    setReviewing(false);
+    setFileUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return null; });
     setCaption(""); setPodcastUrl(""); clearMentionTags();
     setScheduleOn(false); setScheduleAt(""); setBusy(false); setStatus("");
     setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return null; });
@@ -113,6 +125,13 @@ export function CreateStudio() {
     const f = e.target.files?.[0] || null;
     setFile(f);
     setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return f && f.type.startsWith("image/") ? URL.createObjectURL(f) : null; });
+    setFileUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return f ? URL.createObjectURL(f) : null; });
+  };
+  const clearFile = () => {
+    setFile(null);
+    setReviewing(false);
+    setPreviewUrl((p) => { if (p) URL.revokeObjectURL(p); return null; });
+    setFileUrl((p) => { if (p) URL.revokeObjectURL(p); return null; });
   };
 
   const onCoverFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -188,15 +207,9 @@ export function CreateStudio() {
       const text = resolveContent(caption);
       const mentionTags = getMentionTags(caption);
       let preview = text;
-      if (step === "photo") {
-        template = { kind: 1, created_at: now, content: text ? `${text}\n${url}` : url, tags: [...clientTags(), ...mentionTags, ["imeta", `url ${url}`, `m ${file.type}`]] };
-        preview = text || "Photo";
-      } else {
-        // video: NIP-92 imeta with an optional `image` thumbnail so clients show a poster.
-        const imeta = ["imeta", `url ${url}`, `m ${file.type}`, ...(coverUrl ? [`image ${coverUrl}`] : [])];
-        template = { kind: 1, created_at: now, content: text ? `${text}\n${url}` : url, tags: [...clientTags(), ...mentionTags, ["r", url], imeta, ...(coverUrl ? [["image", coverUrl]] : [])] };
-        preview = text || "Video";
-      }
+      // A video's imeta carries an optional `image` so other apps show a poster.
+      template = { ...studioPost({ type: step === "photo" ? "photo" : "video", text, url, mime: file.type, coverUrl: coverUrl || undefined, extraTags: [...clientTags(), ...mentionTags] }), created_at: now };
+      preview = text || (step === "photo" ? "Photo" : "Video");
       await publishOrSchedule(template, preview);
       close();
     } catch (err: any) {
@@ -208,12 +221,22 @@ export function CreateStudio() {
   };
 
   const canSchedule = step === "photo" || step === "video";
+  // The same post Publish makes, pointing at the file still on this device.
+  const reviewDraft = reviewing && file && fileUrl && canSchedule
+    ? studioPost({ type: step === "photo" ? "photo" : "video", text: resolveContent(caption), url: fileUrl, mime: file.type, coverUrl: step === "video" ? coverPreviewUrl || undefined : undefined, extraTags: getMentionTags(caption), onDevice: true })
+    : null;
+  const publishButton = (
+    <Button className="w-full" disabled={busy || !file} onClick={handlePublish} data-testid="button-create-publish">
+      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+      {scheduleOn && canSchedule ? "Schedule" : "Publish"}
+    </Button>
+  );
   const acceptFor = step === "photo" ? "image/*" : "video/*";
 
   return (
     <>
     <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
-      <DialogContent className="glass-dialog-card border-brand/15 max-w-lg w-[calc(100vw-1.5rem)] max-h-[88vh] overflow-y-auto p-0 gap-0 rounded-2xl sm:rounded-2xl" data-testid="dialog-create-studio">
+      <DialogContent className={`glass-dialog-card border-brand/15 ${reviewDraft ? "max-w-3xl" : "max-w-lg"} w-[calc(100vw-1.5rem)] max-h-[88vh] overflow-y-auto p-0 gap-0 rounded-2xl sm:rounded-2xl`} data-testid="dialog-create-studio">
         {/* Subtle space backdrop — blends into the modal in both themes. Sits at
             a NEGATIVE z so it's behind the content AND the close button (raising
             content with a positive z hid the X). A background-tinted gradient
@@ -234,18 +257,19 @@ export function CreateStudio() {
         <div className="px-5 pt-5 pb-3.5 border-b border-brand/10 dark:border-white/[0.06]">
           <DialogTitle className="flex items-center gap-2.5 text-base">
             {step !== "picker" && (
-              <button onClick={() => { setStep("picker"); setFile(null); }} className="flex h-9 w-9 -ml-2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors" data-testid="button-create-back" aria-label="Back">
+              <button onClick={() => { if (reviewing) { setReviewing(false); return; } setStep("picker"); clearFile(); }} className="flex h-9 w-9 -ml-2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors" data-testid="button-create-back" aria-label="Back">
                 <ChevronLeft className="w-4 h-4" />
               </button>
             )}
-            {step === "picker" ? "Create" : `New ${step}`}
+            {step === "picker" ? "Create" : reviewDraft ? (step === "video" ? "Ready to publish" : "Preview") : `New ${step}`}
           </DialogTitle>
           <DialogDescription className="text-xs mt-1">
-            {step === "picker" ? "Pick a format — it files into the right place automatically." : "Publishes to your relays and your profile."}
+            {step === "picker" ? "Pick a format — it files into the right place automatically." : reviewDraft ? "How it will look in the feed. Nothing is uploaded until you publish." : "Publishes to your relays and your profile."}
           </DialogDescription>
         </div>
 
-        <div className="p-5">
+        {/* min-w-0: the preview's frame is wider than a phone until it is scaled, and must not widen the dialog. */}
+        <div className="p-5 min-w-0">
           {step === "picker" && (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-testid="create-type-grid">
               {TYPES.map((t) => (
@@ -280,8 +304,20 @@ export function CreateStudio() {
             </div>
           )}
 
+          {reviewDraft && pubkey && (
+            <div className="space-y-3 min-w-0" data-testid="create-review">
+              {/* Publish sits above the picture of the post, so it is in reach without scrolling past it. */}
+              <div className="flex items-center justify-between gap-3">
+                <DeviceSwitch device={previewDevice} onChange={setPreviewDevice} />
+                <div className="w-32 shrink-0">{publishButton}</div>
+              </div>
+              {busy && status && <p className="text-xs text-muted-foreground text-right">{status}</p>}
+              <PostPreview draft={reviewDraft} pubkey={pubkey} device={previewDevice} />
+            </div>
+          )}
+
           {(step === "photo" || step === "video") && (
-            <div className="space-y-3">
+            <div className={reviewDraft ? "hidden" : "space-y-3"}>
               <input ref={fileInputRef} type="file" accept={acceptFor} className="hidden" onChange={onFile} data-testid="input-create-file" />
               {!file ? (
                 <button
@@ -305,7 +341,7 @@ export function CreateStudio() {
                     <div className="text-sm font-medium truncate">{file.name}</div>
                     <div className="text-xs text-muted-foreground">{(file.size / (1024 * 1024)).toFixed(1)} MB</div>
                   </div>
-                  <button onClick={() => { setFile(null); setPreviewUrl((p) => { if (p) URL.revokeObjectURL(p); return null; }); }} className="text-muted-foreground hover:text-foreground" data-testid="button-clear-file" aria-label="Remove file">
+                  <button onClick={clearFile} className="text-muted-foreground hover:text-foreground" data-testid="button-clear-file" aria-label="Remove file">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -380,10 +416,15 @@ export function CreateStudio() {
               )}
 
               {busy && status && <p className="text-xs text-muted-foreground text-center">{status}</p>}
-              <Button className="w-full" disabled={busy || !file} onClick={handlePublish} data-testid="button-create-publish">
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                {scheduleOn && canSchedule ? "Schedule" : "Publish"}
-              </Button>
+              {step === "video" ? (
+                // A video goes through a last look before it is uploaded and sent.
+                <Button className="w-full" disabled={busy || !file} onClick={() => setReviewing(true)} data-testid="button-create-continue">Continue</Button>
+              ) : (
+                <div className="flex gap-2">
+                  <Button variant="outline" className="flex-1" disabled={busy || !file} onClick={() => setReviewing(true)} data-testid="button-create-preview">Preview</Button>
+                  {!reviewDraft && <div className="flex-1">{publishButton}</div>}
+                </div>
+              )}
             </div>
           )}
         </div>

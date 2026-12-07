@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Upload, Film, ImagePlus, AlertTriangle, Send, Smartphone, Monitor } from "lucide-react";
+import { Upload, Film, ImagePlus, AlertTriangle, Send, Smartphone, Monitor, ArrowLeft } from "lucide-react";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { uploadToNostrBuild, UploadError, validateFile } from "@/lib/media-upload";
@@ -12,6 +12,10 @@ import { getPublishTarget } from "@/lib/outpost-relays";
 import { clientTags } from "@/lib/nostr-helpers";
 import { signWithTimeout } from "@/lib/signer-timeout";
 import { RelayOutpostInlineLoader } from "@/components/RelayOutpostLoader";
+import { PostPreview } from "@/components/preview/PostPreview";
+import { DeviceSwitch, type PreviewDevice } from "@/components/preview/DeviceFrame";
+import { useBackClosable } from "@/hooks/use-back-closable";
+import { uploadedVideoPost } from "@/lib/studio-post";
 
 export type VideoOrientation = "portrait" | "landscape";
 
@@ -47,7 +51,7 @@ interface UploadVideoDialogProps {
 }
 
 export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVideoDialogProps) {
-  const { signer } = useNostrAuth();
+  const { signer, pubkey } = useNostrAuth();
   const { toast } = useToast();
 
   const [caption, setCaption] = useState("");
@@ -64,12 +68,17 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
   const [thumbUploadStatus, setThumbUploadStatus] = useState("");
 
   const [isPublishing, setIsPublishing] = useState(false);
+  // The last look before Publish: the post as readers will get it.
+  const [reviewing, setReviewing] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<PreviewDevice>("phone");
+  useBackClosable(open && reviewing, () => setReviewing(false));
 
   const videoInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
   const resetForm = useCallback(() => {
     setCaption("");
+    setReviewing(false);
     setVideoUrl("");
     setVideoFileName("");
     setThumbUrl("");
@@ -156,29 +165,7 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
 
     setIsPublishing(true);
     try {
-      const parts: string[] = [];
-      if (caption.trim()) parts.push(caption.trim());
-      parts.push(videoUrl);
-      const content = parts.join("\n\n");
-
-      const orientation = detectedOrientation || "landscape";
-      const tags: string[][] = [
-        ["r", videoUrl],
-        ["orientation", orientation],
-      ];
-      if (videoDimensions && videoDimensions.width > 0) {
-        tags.push(["dim", `${videoDimensions.width}x${videoDimensions.height}`]);
-      }
-      if (thumbUrl) {
-        tags.push(["r", thumbUrl]);
-      }
-      tags.push(...clientTags());
-
-      const signedEvent = await signWithTimeout(signer, {
-        kind: 1,
-        created_at: Math.floor(Date.now() / 1000),
-        tags,
-        content });
+      const signedEvent = await signWithTimeout(signer, { ...post, created_at: Math.floor(Date.now() / 1000) });
       const { relays: userRelays, userSelected: isUserSelected } = getPublishTarget();
       await publishEvent(signedEvent, userRelays, undefined, isUserSelected);
 
@@ -195,20 +182,42 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
   };
 
   const isUploading = videoUploading || thumbUploading;
+  // One post for Publish and for the preview.
+  const post = uploadedVideoPost({ caption, videoUrl, orientation: detectedOrientation, dimensions: videoDimensions, thumbUrl, extraTags: clientTags() });
+  const showReview = reviewing && !!videoUrl && !!pubkey;
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!isUploading && !isPublishing) onOpenChange(v); }}>
-      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-lg glass-dialog-card border-brand/15 max-h-[85vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6" data-testid="dialog-upload-video">
+      <DialogContent className={`w-[calc(100vw-2rem)] ${showReview ? "sm:max-w-3xl" : "sm:max-w-lg"} glass-dialog-card border-brand/15 max-h-[85vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6`} data-testid="dialog-upload-video">
         <DialogHeader>
           <DialogTitle className="text-sm flex items-center gap-2 font-medium">
             <div className="w-7 h-7 rounded-lg bg-brand/10 dark:bg-brand/15 flex items-center justify-center shadow-sm">
               <Upload className="w-3.5 h-3.5 text-brand/70" />
             </div>
-            Upload Video
+            {showReview ? "Ready to publish" : "Upload Video"}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 mt-1 min-w-0 w-full">
+        {showReview && pubkey && (
+          <div className="space-y-3 mt-1 min-w-0 w-full" data-testid="video-review">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <Button variant="ghost" size="sm" className="h-9 px-2 text-muted-foreground hover:text-foreground" onClick={() => setReviewing(false)} disabled={isPublishing} data-testid="button-keep-editing-video">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                Keep editing
+              </Button>
+              <div className="flex items-center gap-2">
+                <DeviceSwitch device={previewDevice} onChange={setPreviewDevice} />
+                <Button onClick={handlePublish} disabled={isPublishing} className="gap-2 h-9" data-testid="button-publish-video">
+                  {isPublishing ? <RelayOutpostInlineLoader className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+                  {isPublishing ? "Publishing..." : "Publish"}
+                </Button>
+              </div>
+            </div>
+            <PostPreview draft={post} pubkey={pubkey} device={previewDevice} />
+          </div>
+        )}
+
+        <div className={showReview ? "hidden" : "space-y-4 mt-1 min-w-0 w-full"}>
           <div className="rounded-xl bg-brand/[0.04]/[0.06] border border-brand/15 dark:border-brand/20 p-3 sm:p-4 shadow-sm shadow-brand/5 dark:shadow-brand/10 transition-all duration-300">
             <p className="text-[13px] text-brand mb-2.5 font-medium">Video file</p>
             {videoUrl ? (
@@ -354,17 +363,12 @@ export function UploadVideoDialog({ open, onOpenChange, onPublished }: UploadVid
           </div>
 
           <Button
-            onClick={handlePublish}
+            onClick={() => setReviewing(true)}
             disabled={!videoUrl || isPublishing || isUploading}
             className="w-full gap-2 h-11 rounded-lg shadow-md shadow-primary/10 dark:shadow-primary/20"
-            data-testid="button-publish-video"
+            data-testid="button-continue-video"
           >
-            {isPublishing ? (
-              <RelayOutpostInlineLoader className="w-4 h-4" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
-            {isPublishing ? "Publishing..." : "Publish Video"}
+            Continue
           </Button>
 
           <p className="text-xs text-muted-foreground text-center">
