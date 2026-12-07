@@ -169,6 +169,7 @@ import { OutpostHealthBadge } from "@/components/OutpostHealthBadge";
 import { OutpostHero } from "@/components/outpost/OutpostHero";
 import { communityRecordRelays } from "@/lib/featured";
 import { outpostPresenceProps } from "@/lib/outpost-presence";
+import { isFutureDated } from "@/lib/future-dated";
 import { discoverRecipientForRelay, openFeedbackDrawer, repoCoord, subscribeFeedbackThread, hydrateIssues, type FeedbackRecipient } from "@/lib/nip34-feedback";
 import { useWiderNetwork } from "@/lib/network-mode";
 import { WiderNetworkDoor } from "@/components/wider-network/WiderNetworkDoor";
@@ -3546,6 +3547,9 @@ export function OutpostFeedBrowser({ relayUrl }: { relayUrl: string }) {
       {
         onevent(e: NostrEvent) {
           if (unmounted) return;
+          // Sorted by its own date, a post dated ahead would sit on top reading
+          // "now" and count as new. Held back until its date has passed.
+          if (isFutureDated(e)) return;
           if (!eventMap.has(e.id)) {
             eventMap.set(e.id, e);
             eventStore.add(e);

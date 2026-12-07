@@ -28,12 +28,10 @@ import { withReach, type Reached } from "@/lib/relay-reach";
 import { KIND_GROUP_CHAT, fetchLastActivityBatch } from "@/lib/nip29";
 import { normalizeUrl } from "@/lib/pinned-feeds";
 import { KIND_TOPIC } from "@/lib/nostr-helpers";
+import { FUTURE_SLACK_S } from "@/lib/future-dated";
 
 /** Per-relay budget. The landing screen must not wait on a slow community. */
 const PER_RELAY_TIMEOUT_MS = 4000;
-
-/** A date this far ahead is a wrong clock or bait, and must not set a community's time. */
-const FUTURE_SLACK_S = 10 * 60;
 
 /**
  * The newest thing of these kinds on one relay: a time in ms, `null` when the
