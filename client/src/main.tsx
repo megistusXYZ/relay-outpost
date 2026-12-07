@@ -16,6 +16,7 @@ import { isUnactionableError } from "./lib/error-noise";
 import { reportCrash, normalizeErrorEvent, normalizeRejection } from "./lib/crash-report";
 import { attachServiceWorkerUpdateSignals } from "./lib/app-update";
 import { reloadOntoFreshShell } from "./lib/sw-shell";
+import { takeoverWatcher } from "./lib/worker-takeover";
 import { tryRecoverFromStaleChunk } from "./lib/stale-chunk-recovery";
 import { preloadPending } from "./lib/lazy-retry";
 
@@ -308,7 +309,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     }, 60 * 1000);
   };
 
-  navigator.serviceWorker.addEventListener('controllerchange', scheduleSafeReload);
+  // The first worker claiming a first visit is not an update: no reload for it
+  // (lib/worker-takeover.ts).
+  const takeoverIsUpdate = takeoverWatcher(!!navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (takeoverIsUpdate()) scheduleSafeReload();
+  });
 
   // If a deploy removed a lazy-loaded chunk that the currently-running (old)
   // page still tries to import, the dynamic import fails. The page is already
