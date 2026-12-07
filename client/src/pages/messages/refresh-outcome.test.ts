@@ -3,7 +3,7 @@
  * Reported: offline, the button still showed the green check + "Up to date".
  */
 import { describe, it, expect } from "vitest";
-import { refreshOutcome, emptyChatsWords } from "./refresh-outcome";
+import { refreshOutcome, emptyChatsWords, olderCanExist } from "./refresh-outcome";
 
 describe("refreshOutcome", () => {
   it("claims up-to-date only when a relay actually answered", () => {
@@ -28,5 +28,21 @@ describe("what an empty Chats list may say", () => {
   });
   it("'unreachable' when we asked and nobody answered", () => {
     expect(emptyChatsWords({ loading: false, inboxAnswered: false })).toBe("unreachable");
+  });
+});
+
+describe("olderCanExist", () => {
+  it("a new account here, relays answered, nothing to show: nothing older to offer", () => {
+    expect(olderCanExist({ createdHere: true, nothingToShow: true, reach: "empty" })).toBe(false);
+  });
+  it("an account brought from elsewhere may have years behind it", () => {
+    expect(olderCanExist({ createdHere: false, nothingToShow: true, reach: "empty" })).toBe(true);
+  });
+  it("relays that never answered prove nothing", () => {
+    expect(olderCanExist({ createdHere: true, nothingToShow: true, reach: "unreachable" })).toBe(true);
+    expect(olderCanExist({ createdHere: true, nothingToShow: true, reach: "checking" })).toBe(true);
+  });
+  it("a list with chats in it keeps the way back", () => {
+    expect(olderCanExist({ createdHere: true, nothingToShow: false, reach: "empty" })).toBe(true);
   });
 });

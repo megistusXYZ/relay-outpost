@@ -35,3 +35,15 @@ export function emptyChatsWords(s: { loading: boolean; inboxAnswered: boolean | 
   if (s.loading || s.inboxAnswered === null) return "checking";
   return s.inboxAnswered ? "none" : "unreachable";
 }
+
+/**
+ * Can there be messages older than the ones loaded? The button under the chat
+ * list offers to look. One case where the answer is known to be no: an account
+ * made on this device, whose relays answered, with nothing to show. The first
+ * load brings the newest messages; if there are none, there are none before
+ * them. Shown in every other case: an account brought from elsewhere may have
+ * years behind it, and relays that never answered prove nothing.
+ */
+export function olderCanExist(s: { createdHere: boolean; nothingToShow: boolean; reach: string }): boolean {
+  return !(s.createdHere && s.nothingToShow && s.reach === "empty");
+}

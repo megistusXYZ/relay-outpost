@@ -578,8 +578,10 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
   }, [account, toast]);
 
 
-  const handleFinish = useCallback(async () => {
-    if (!account || !stored || !canFinishSignup({ saved: keySaved, skipped: keySkipped })) return;
+  // `skippedNow`: the tap on "Skip for now" finishes by itself; the state it
+  // sets has not reached this closure yet.
+  const handleFinish = useCallback(async (skippedNow = false) => {
+    if (!account || !stored || !canFinishSignup({ saved: keySaved, skipped: keySkipped || skippedNow })) return;
     setIsWorking(true);
     try {
       // The profile, signed BEFORE sign-in and put in the event store, so the
@@ -1462,8 +1464,8 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
             ) : (
               <div className="space-y-4">
                 <div className="rounded-md p-3 flex items-start gap-2 bg-emerald-500/10 border border-emerald-500/30" data-testid="panel-secured">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
-                  <p className="text-xs leading-relaxed text-success dark:text-emerald-900">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700 dark:text-emerald-300" />
+                  <p className="text-xs leading-relaxed text-success dark:text-emerald-200" data-testid="text-secured">
                     {who} is saved on this device{passkeyBlob ? " and unlocks with a tap" : ""}. Only you hold the key that controls it.
                   </p>
                 </div>
@@ -1547,8 +1549,8 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
                 {!keySaved && (
                   <button
                     type="button"
-                    onClick={() => setKeySkipped(true)}
-                    disabled={keySkipped}
+                    onClick={() => { setKeySkipped(true); void handleFinish(true); }}
+                    disabled={keySkipped || isWorking}
                     className={`block text-xs underline decoration-dotted underline-offset-2 text-left ${subtleCls} disabled:no-underline disabled:opacity-80`}
                     data-testid="button-skip-key"
                   >
@@ -1561,7 +1563,7 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
                     <ArrowLeft className="w-4 h-4 mr-2" /> Back
                   </Button>
                   <div className="flex-1" />
-                  <Button onClick={handleFinish} disabled={!canFinishSignup({ saved: keySaved, skipped: keySkipped }) || isWorking} className={`text-xs font-medium ${primaryBtnCls}`} data-testid="button-finish-create">
+                  <Button onClick={() => handleFinish()} disabled={!canFinishSignup({ saved: keySaved, skipped: keySkipped }) || isWorking} className={`text-xs font-medium ${primaryBtnCls}`} data-testid="button-finish-create">
                     {isWorking ? <RelayOutpostInlineLoader className="w-4 h-4 mr-2" /> : null}
                     {isWorking ? "Signing in…" : "Finish"}
                   </Button>
