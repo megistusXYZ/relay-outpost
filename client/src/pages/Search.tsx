@@ -59,7 +59,6 @@ import {
   BookOpen,
   ChevronDown,
   Calendar as CalendarIcon,
-  ChevronRight,
   User as UserIcon,
   Music,
   Image as ImageIcon,
@@ -67,6 +66,7 @@ import {
 } from "lucide-react";
 import { safeString, type CalendarEventData } from "@/lib/calendar-events";
 import { searchEvents, bandEvents, eventSections, leadPerHost, type SearchedEvent, type EventSearchResult } from "@/lib/event-search";
+import { ShowRow } from "@/components/ShowRow";
 import { EventCard } from "@/components/EventCard";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ShareEventDialog } from "@/components/ShareEventDialog";
@@ -2630,13 +2630,13 @@ function EventSection({ id, title, events, onShare }: {
         {list.slice(0, visible).map((ce) => <EventCardRow key={ce.id} ce={ce} isPast={false} onShare={onShare} />)}
       </div>
       {visible < list.length ? (
-        <button type="button" onClick={() => setVisible((v) => v + EVENTS_PAGE)} className="min-h-11 text-[13px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid={`events-more-${id}`}>
-          Show more ({list.length - visible} left)
-        </button>
+        <ShowRow testId={`events-more-${id}`} onShow={() => setVisible((v) => v + EVENTS_PAGE)} action="Show more">
+          {list.length - visible} more
+        </ShowRow>
       ) : !all && held.length > 0 ? (
-        <button type="button" onClick={() => setAll(true)} className="min-h-11 text-[13px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid={`events-held-${id}`}>
-          Show {held.length} more from the same hosts
-        </button>
+        <ShowRow testId={`events-held-${id}`} onShow={() => setAll(true)}>
+          {held.length} more from the same hosts
+        </ShowRow>
       ) : null}
     </div>
   );
@@ -3043,9 +3043,9 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
           )}
 
           {othersCount > 0 && !showOthers && (
-            <button type="button" onClick={() => setShowOthers(true)} className="min-h-11 text-[14px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid="button-show-other-events">
-              Show {othersCount} {othersCount === 1 ? "other" : "others"} from people with no ties to you
-            </button>
+            <ShowRow testId="button-show-other-events" onShow={() => setShowOthers(true)}>
+              {othersCount} {othersCount === 1 ? "other" : "others"} from people with no ties to you
+            </ShowRow>
           )}
           {showOthers && othersCount > 0 && (
             <section className="border-t border-border pt-3" data-testid="events-others">
@@ -3055,25 +3055,18 @@ function EventsTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
 
           {past.length > 0 && (
             <div>
-              <button
-                type="button"
-                onClick={() => setShowPast(s => !s)}
-                className="flex items-center gap-1.5 w-full min-h-11 text-left px-2 rounded-md hover:bg-muted/30 transition-colors"
-                data-testid="button-toggle-past-events"
-              >
-                <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground/60 transition-transform ${showPast ? "rotate-90" : ""}`} />
-                <span className="text-[13px] font-medium text-muted-foreground">Past</span>
-                <span className="text-xs text-muted-foreground">({past.length})</span>
-              </button>
+              <ShowRow testId="button-toggle-past-events" onShow={() => setShowPast((v) => !v)} action={showPast ? "Hide" : "Show"}>
+                {past.length} past
+              </ShowRow>
               {showPast && (
                 <div>
                   {past.slice(0, pastVisible).map(ce => (
                     <EventCardRow key={ce.id} ce={ce} isPast={true} onShare={setShareEvent} />
                   ))}
                   {pastVisible < past.length && (
-                    <button type="button" onClick={() => setPastVisible((v) => v + EVENTS_PAGE)} className="min-h-11 text-[13px] font-medium text-brand hover:text-brand-strong transition-colors" data-testid="events-more-past">
-                      Show more ({past.length - pastVisible} left)
-                    </button>
+                    <ShowRow testId="events-more-past" onShow={() => setPastVisible((v) => v + EVENTS_PAGE)} action="Show more">
+                      {past.length - pastVisible} more
+                    </ShowRow>
                   )}
                 </div>
               )}

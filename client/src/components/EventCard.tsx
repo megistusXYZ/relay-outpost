@@ -16,6 +16,7 @@ import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { useEventRsvps } from "@/hooks/use-event-rsvps";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatEventWhenShort } from "@/lib/event-when-short";
+import { tidyLinks } from "@/lib/tidy-links";
 import { EventDetails } from "@/components/EventDetails";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -294,7 +295,7 @@ export function EventCard({ ce, variant = "list", dimmed = false, actions, onOpe
             {ce.title}
           </button>
           <p className="mt-0.5 text-xs text-muted-foreground truncate">
-            {formatEventWhenShort(ce)}{ce.location ? ` · ${ce.location}` : ""}
+            {formatEventWhenShort(ce)}{ce.location ? ` · ${tidyLinks(ce.location)}` : ""}
           </p>
           <EventRowAnswer ce={ce} />
         </div>
@@ -307,9 +308,9 @@ export function EventCard({ ce, variant = "list", dimmed = false, actions, onOpe
   // Wider screens: the same flat row with one line more of everything, and
   // the answers on its last line. Title, when and where, a line of the
   // description, then the host; the whole text is on the event, one click away.
-  const said = ce.description ? ce.description.replace(/\s+/g, " ").trim().slice(0, 220) : "";
+  const said = ce.description ? tidyLinks(ce.description.replace(/\s+/g, " ").trim().slice(0, 220)) : "";
   // A description that only repeats the place adds a line and no news.
-  const brief = said && said !== (ce.location ?? "").trim() ? said : "";
+  const brief = said && said !== tidyLinks((ce.location ?? "").trim()) ? said : "";
   return (
     <div
       className={`group flex items-start gap-3 py-3 cursor-pointer ${framed ? "glass-card rounded-xl border px-3" : "border-b border-border/40"} ${dimmed ? "opacity-50" : ""} ${className}`}
@@ -327,7 +328,7 @@ export function EventCard({ ce, variant = "list", dimmed = false, actions, onOpe
           {ce.title}
         </button>
         <p className="mt-0.5 text-[13px] text-muted-foreground truncate" data-testid="event-row-meta">
-          {formatEventWhen(ce)}{ce.location ? ` · ${ce.location}` : ""}
+          {formatEventWhen(ce)}{ce.location ? ` · ${tidyLinks(ce.location)}` : ""}
         </p>
         {brief && <p className="mt-0.5 text-[13px] text-foreground/80 truncate" data-testid="event-row-brief">{brief}</p>}
         <div className="mt-1.5 flex items-center justify-between gap-3">

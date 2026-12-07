@@ -1,4 +1,5 @@
 import { PostBoundary } from "@/components/PostBoundary";
+import { ShowRow } from "@/components/ShowRow";
 import { PersonAvatar } from "@/components/PersonAvatar";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from "react";
 import { ClampedText, LINES, textForLines } from "@/components/ClampedText";
@@ -1966,26 +1967,6 @@ export function InlineThreadReplyBar({
   );
 }
 
-
-/**
- * Replies kept out of view, and the one tap that brings them in. Its own row
- * under the thread's heading: as words inside the heading it wrapped over the
- * count on a phone.
- */
-function HeldBackRow({ children, onShow, testId }: { children: ReactNode; onShow: () => void; testId: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onShow}
-      className="flex w-full items-center justify-between gap-3 min-h-11 px-4 py-2 text-left border-b border-border/60 hover:bg-foreground/[0.03] transition-colors"
-      data-testid={testId}
-    >
-      <span className="min-w-0 text-[13px] leading-snug text-muted-foreground">{children}</span>
-      <span className="shrink-0 text-[13px] font-medium text-brand">Show</span>
-    </button>
-  );
-}
-
 export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse = true, bare = false, replyBox }: {
   rootId: string; rootEvent?: Event; onClose: () => void; showFloatingCollapse?: boolean; bare?: boolean;
   /** The page's reply box (bare only): after the replies, or before them when newest is first. */
@@ -2429,14 +2410,14 @@ export function ReplyThread({ rootId, rootEvent, onClose, showFloatingCollapse =
         </div>
       </div>
       {!collapsed && outsideCount > 0 && (
-        <HeldBackRow testId="button-show-outside-replies" onShow={() => setShowOutside(true)}>
+        <ShowRow className="px-4" testId="button-show-outside-replies" onShow={() => setShowOutside(true)}>
           {outsideCount} from outside your space
-        </HeldBackRow>
+        </ShowRow>
       )}
       {!collapsed && unknownCount > 0 && (
-        <HeldBackRow testId="button-show-unknown-replies" onShow={() => setShowUnknown(true)}>
+        <ShowRow className="px-4" testId="button-show-unknown-replies" onShow={() => setShowUnknown(true)}>
           {unknownCount} from people your network doesn't know
-        </HeldBackRow>
+        </ShowRow>
       )}
       {!collapsed && (
         <>
