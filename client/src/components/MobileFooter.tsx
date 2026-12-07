@@ -15,7 +15,7 @@ import { useChatsBadge } from "@/hooks/use-chats-badge";
 import { openCreateStudio } from "@/lib/shell-events";
 import { useOutpostCompose } from "@/contexts/OutpostComposeContext";
 
-import { isNavDestinationActive } from "@/lib/footer-nav";
+import { isNavDestinationActive, isWritingRoute } from "@/lib/footer-nav";
 import { buildFooterTabs, NAV_ICONS, type NavDestination, type NavDestinationId } from "@/lib/nav-destinations";
 import { useOperatedRelays } from "@/lib/operated-relays";
 import { useIaCollapsed } from "@/lib/ia-prefs";
@@ -197,7 +197,7 @@ export const MobileFooter = memo(function MobileFooter({ hidden = false }: { hid
   // the corner the pill leaves, so something is always there to bring the menu
   // back (owner, 2026-11-23). A tap on the folded mark re-forms the menu
   // without scrolling; scrolling further down folds it again.
-  const steppedAside = dmThreadOpen || typing;
+  const steppedAside = dmThreadOpen || typing || isWritingRoute(location);
   // A sheet that opened out of the mark carries the mark as its close control
   // (lib/mark-sheet.ts): this one is not shown meanwhile.
   const markInSheet = useMarkInSheet();

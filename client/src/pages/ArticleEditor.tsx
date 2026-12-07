@@ -128,11 +128,10 @@ import {
   Redo,
   Send,
   X,
-  Hash,
   BookOpen,
   Upload,
   Eye,
-  Save,
+  MoreHorizontal,
   FileText,
   Trash2,
   Clock,
@@ -145,7 +144,6 @@ import {
   FolderOpen,
   ChevronDown,
   Plus,
-  Calendar,
   MessageSquareOff,
 } from "lucide-react";
 import {
@@ -163,47 +161,13 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { ComposeEmojiPicker } from "@/components/ComposeEmojiPicker";
+import { ArticlePublishStep, type PublishStepTab } from "@/components/articles/ArticlePublishStep";
+import type { ArticleDraftView } from "@/components/articles/ArticlePreview";
+import { Segments } from "@/components/preview/DeviceFrame";
+import { useBackClosable } from "@/hooks/use-back-closable";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import type { CustomEmoji } from "@/hooks/use-custom-emojis";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-
-const SAFE_CSS_PROPS = new Set([
-  "text-align", "font-style", "font-weight", "text-decoration",
-  "color", "margin", "margin-top", "margin-bottom", "padding", "padding-top", "padding-bottom",
-]);
-
-function cleanStyle(raw: string): string {
-  return raw.split(";").map((d) => d.trim()).filter(Boolean).filter((d) => {
-    const i = d.indexOf(":");
-    return i > 0 && SAFE_CSS_PROPS.has(d.slice(0, i).trim().toLowerCase());
-  }).join("; ");
-}
-
-function rehypeCleanStyles() {
-  return (tree: any) => {
-    const walk = (node: any) => {
-      if (node.type === "element" && node.properties?.style) {
-        const cleaned = cleanStyle(String(node.properties.style));
-        if (cleaned) { node.properties.style = cleaned; } else { delete node.properties.style; }
-      }
-      if (node.children) node.children.forEach(walk);
-    };
-    walk(tree);
-  };
-}
-
-const previewSanitizeSchema = {
-  ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames || []), "center", "mark", "sub", "sup", "u"],
-  attributes: {
-    ...defaultSchema.attributes,
-    ...Object.fromEntries(
-      ["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "div", "span"].map(
-        (t) => [t, [...(defaultSchema.attributes?.[t] || []), "style"]]
-      )
-    ) } };
 
 const turndownService = new TurndownService({
   headingStyle: "atx",
@@ -282,7 +246,7 @@ turndownService.addRule("richMediaBlock", {
   } });
 
 const DRAFTS_KEY = "relay_outpost_article_drafts";
-const AUTOSAVE_INTERVAL = 30000;
+const AUTOSAVE_INTERVAL = 3000;
 
 interface ArticleDraft {
   id: string;
@@ -635,21 +599,21 @@ function BannerUploadZone({
         {isUploading ? (
           <>
             <RelayOutpostInlineLoader className="w-7 h-7 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground font-medium">Uploading banner...</span>
+            <span className="text-xs text-muted-foreground font-medium">Uploading…</span>
           </>
         ) : (
           <>
             <div className="w-10 h-10 rounded-full bg-primary/8 dark:bg-primary/12 flex items-center justify-center group-hover/upload:bg-primary/15 dark:group-hover/upload:bg-primary/20 transition-colors duration-300">
               <Upload className="w-5 h-5 text-muted-foreground group-hover/upload:text-foreground transition-colors duration-300" />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Tap to upload banner image</span>
+            <span className="text-xs text-muted-foreground font-medium">Add a picture</span>
             <span className="text-xs text-muted-foreground hidden sm:block">or drag and drop</span>
           </>
         )}
       </button>
       <Popover>
         <PopoverTrigger asChild>
-          <button className="text-xs text-success hover:underline flex items-center gap-1 justify-center w-full transition-colors cursor-pointer py-0.5" data-testid="button-banner-privacy">
+          <button className="text-xs text-muted-foreground hover:text-foreground hover:underline flex items-center gap-1 w-full transition-colors cursor-pointer py-0.5" data-testid="button-banner-privacy">
             <ShieldCheck className="w-2.5 h-2.5" />
             Location removed from photos
           </button>
@@ -664,129 +628,6 @@ function BannerUploadZone({
           </p>
         </PopoverContent>
       </Popover>
-    </div>
-  );
-}
-
-function DraftsDropdown({
-  drafts,
-  onLoad,
-  onDelete }: {
-  drafts: ArticleDraft[];
-  onLoad: (draft: ArticleDraft) => void;
-  onDelete: (id: string) => void;
-}) {
-  if (drafts.length === 0) return null;
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground" data-testid="button-drafts-menu">
-          <FileText className="w-3.5 h-3.5" />
-          Drafts
-          <Badge variant="secondary" className="text-xs px-1 py-0 ml-0.5">{drafts.length}</Badge>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 max-h-[300px] overflow-y-auto">
-        <p className="text-[13px] text-muted-foreground px-2 py-1 font-medium">Saved drafts</p>
-        <DropdownMenuSeparator />
-        {drafts.map((draft) => (
-          <DropdownMenuItem
-            key={draft.id}
-            className="flex items-start gap-2 py-2 cursor-pointer"
-            onClick={() => onLoad(draft)}
-            data-testid={`draft-item-${draft.id}`}
-          >
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium truncate">{draft.title || "Untitled"}</p>
-              <p className="text-[12px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                <Clock className="w-2.5 h-2.5" />
-                {formatDistanceToNow(draft.savedAt, { addSuffix: true })}
-              </p>
-            </div>
-            <button
-              onClick={(e) => { e.stopPropagation(); onDelete(draft.id); }}
-              className="p-1 rounded hover:bg-red-500/10 text-muted-foreground hover:text-red-700 dark:hover:text-red-400 transition-colors shrink-0 cursor-pointer"
-              data-testid={`button-delete-draft-${draft.id}`}
-            >
-              <Trash2 className="w-3 h-3" />
-            </button>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function ArticlePreview({
-  title,
-  summary,
-  bannerUrl,
-  hashtags,
-  htmlContent }: {
-  title: string;
-  summary: string;
-  bannerUrl: string;
-  hashtags: string[];
-  htmlContent: string;
-}) {
-  const markdown = useMemo(() => {
-    if (!htmlContent || htmlContent === "<p></p>") return "";
-    try {
-      return turndownService.turndown(htmlContent);
-    } catch {
-      return "";
-    }
-  }, [htmlContent]);
-
-  const readTime = estimateReadingTime(markdown);
-  const wordCount = markdown.split(/\s+/).filter(Boolean).length;
-
-  return (
-    <div className="rounded-xl border border-border/30 dark:border-primary/10 bg-card/40 dark:bg-card/20 backdrop-blur-sm overflow-hidden shadow-sm shadow-primary/5 dark:shadow-primary/10 transition-all duration-300" data-testid="article-preview-panel">
-      <div className="px-3 py-2 border-b border-border/20 dark:border-primary/8 flex items-center gap-2 bg-muted/10 dark:bg-muted/5">
-        <Eye className="w-3.5 h-3.5 text-muted-foreground" />
-        <span className="text-[12px] text-muted-foreground font-medium">Preview</span>
-      </div>
-
-      <div className="p-4 sm:p-6 max-h-[70vh] overflow-y-auto">
-        {bannerUrl && (
-          <div className="aspect-[21/9] rounded-xl overflow-hidden mb-4 bg-muted/30 ring-1 ring-border/20 dark:ring-primary/10 shadow-md shadow-primary/5 dark:shadow-primary/10">
-            <img src={bannerUrl} alt="Article banner" className="w-full h-full object-cover" />
-          </div>
-        )}
-
-        <h1 className="text-xl sm:text-2xl font-bold mb-2" data-testid="preview-title">
-          {title || "Untitled Article"}
-        </h1>
-
-        {summary && (
-          <p className="text-sm text-muted-foreground mb-3" data-testid="preview-summary">{summary}</p>
-        )}
-
-        <div className="flex items-center gap-3 text-[12px] text-muted-foreground mb-4 flex-wrap">
-          <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {readTime} min read</span>
-          <span>{wordCount} words</span>
-          <span>Just now</span>
-        </div>
-
-        {hashtags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {hashtags.map((tag) => (
-              <Badge key={tag} variant="secondary" className="text-xs">#{tag}</Badge>
-            ))}
-          </div>
-        )}
-
-        <div className="article-prose">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeRaw, [rehypeSanitize, previewSanitizeSchema], rehypeCleanStyles]}
-          >
-            {markdown || "*Start writing to see your preview...*"}
-          </ReactMarkdown>
-        </div>
-      </div>
     </div>
   );
 }
@@ -843,7 +684,12 @@ export default function ArticleEditor() {
   const { pref: relayPref, relays: selectedRelays, label: relayLabel, updatePref: setRelayPref } = usePublishRelayPreference();
   const [isBannerUploading, setIsBannerUploading] = useState(false);
   const [isImageUploading, setIsImageUploading] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
+  /** The last step before publishing, and which half of it a phone opens on. */
+  const [step, setStep] = useState<PublishStepTab | null>(null);
+  useBackClosable(step !== null, () => setStep(null));
+  const isMobile = useIsMobile();
+  const keyboardInset = useKeyboardInset(isMobile);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
   const [drafts, setDrafts] = useState<ArticleDraft[]>(loadDrafts);
   const [currentDraftId, setCurrentDraftId] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -883,7 +729,7 @@ export default function ArticleEditor() {
     ],
     editorProps: {
       attributes: {
-        class: "prose prose-sm dark:prose-invert max-w-none min-h-[300px] sm:min-h-[400px] focus:outline-none px-4 py-3 prose-headings:font-bold prose-headings:tracking-tight prose-p:leading-relaxed prose-a:text-primary prose-img:rounded-md prose-pre:bg-muted prose-pre:border prose-pre:border-border prose-code:text-primary/80 prose-blockquote:border-l-primary/50",
+        class: "prose dark:prose-invert max-w-none min-h-[300px] sm:min-h-[400px] focus:outline-none px-0 py-3 prose-headings:font-bold prose-headings:tracking-tight prose-p:leading-relaxed prose-a:text-primary prose-img:rounded-md prose-pre:bg-muted prose-pre:border prose-pre:border-border prose-code:text-primary/80 prose-blockquote:border-l-primary/50",
         "data-testid": "editor-content" },
       handleDrop(view, event) {
         const file = event.dataTransfer?.files?.[0];
@@ -1381,7 +1227,7 @@ export default function ArticleEditor() {
     setSection("");
     setCurrentDraftId(null);
     setHasUnsavedChanges(false);
-    setShowPreview(false);
+    setStep(null);
     setDraftBanner(null);
     lastAutoSaveRef.current = "";
     if (editor) {
@@ -1476,6 +1322,17 @@ export default function ArticleEditor() {
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
   }, [hasUnsavedChanges]);
+
+  // The title box is as tall as its text, so a long title wraps instead of scrolling sideways.
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    // The phone rule that keeps typed text at 16px (so iOS does not zoom) is
+    // marked important; a title is larger than that, so this has to be too.
+    el.style.setProperty("font-size", isMobile ? "26px" : "30px", "important");
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [title, step, isMobile]);
 
   const htmlContent = editor?.getHTML() || "";
   const markdown = useMemo(() => {
@@ -1640,488 +1497,385 @@ export default function ArticleEditor() {
     );
   }
 
-  return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4" data-testid="page-article-editor">
-      {draftBanner && (
-        <div className="mb-3 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 flex items-center gap-2 flex-wrap" data-testid="draft-restore-banner">
-          <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-          <span className="text-xs text-foreground flex-1">
-            Draft from {formatDistanceToNow(draftBanner.savedAt, { addSuffix: true })}
-            {draftBanner.title && <> — "{draftBanner.title}"</>}
-          </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-7 text-[13px] text-brand"
-            onClick={() => loadDraft(draftBanner)}
-            data-testid="button-restore-draft"
-          >
-            Restore
+  const draftView: ArticleDraftView = { title, summary, image: bannerUrl, hashtags, markdown };
+  const openStep = (which: PublishStepTab) => {
+    if (!editNaddr) saveDraft(true);
+    setStep(which);
+  };
+  const saveStatus = editNaddr ? "" : hasUnsavedChanges ? "Saving…" : currentDraftId ? "Saved on this device" : "";
+
+  const B = (icon: typeof Bold, label: string, testId: string, onClick: () => void, active?: boolean, shortcut?: string, disabled?: boolean) => (
+    <ToolbarButton key={testId} icon={icon} label={label} shortcut={shortcut} active={active} disabled={disabled} onClick={onClick} testId={testId} />
+  );
+  const rule = (k: string) => <div key={k} className="w-px h-5 bg-border/40 mx-1 shrink-0" />;
+  const tool = {
+    bold: B(Bold, "Bold", "button-bold", () => editor?.chain().focus().toggleBold().run(), editor?.isActive("bold"), "Ctrl+B"),
+    italic: B(Italic, "Italic", "button-italic", () => editor?.chain().focus().toggleItalic().run(), editor?.isActive("italic"), "Ctrl+I"),
+    underline: B(UnderlineIcon, "Underline", "button-underline", () => editor?.chain().focus().toggleUnderline().run(), editor?.isActive("underline"), "Ctrl+U"),
+    strike: B(Strikethrough, "Strikethrough", "button-strikethrough", () => editor?.chain().focus().toggleStrike().run(), editor?.isActive("strike")),
+    h1: B(Heading1, "Heading 1", "button-h1", () => editor?.chain().focus().toggleHeading({ level: 1 }).run(), editor?.isActive("heading", { level: 1 })),
+    h2: B(Heading2, "Heading 2", "button-h2", () => editor?.chain().focus().toggleHeading({ level: 2 }).run(), editor?.isActive("heading", { level: 2 })),
+    h3: B(Heading3, "Heading 3", "button-h3", () => editor?.chain().focus().toggleHeading({ level: 3 }).run(), editor?.isActive("heading", { level: 3 })),
+    bullets: B(List, "Bullet list", "button-bullet-list", () => editor?.chain().focus().toggleBulletList().run(), editor?.isActive("bulletList")),
+    numbers: B(ListOrdered, "Numbered list", "button-ordered-list", () => editor?.chain().focus().toggleOrderedList().run(), editor?.isActive("orderedList")),
+    quote: B(Quote, "Quote", "button-blockquote", () => editor?.chain().focus().toggleBlockquote().run(), editor?.isActive("blockquote")),
+    code: B(Code, "Code block", "button-code-block", () => editor?.chain().focus().toggleCodeBlock().run(), editor?.isActive("codeBlock")),
+    link: B(LinkIcon, "Link", "button-insert-link", insertLink),
+    image: <ImageInsertPopover key="image" isUploading={isImageUploading} onUpload={handleInlineImageUpload} />,
+    video: (
+      <Popover key="video">
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Video" data-testid="button-insert-video" disabled={isFileUploading}>
+            {isFileUploading ? <RelayOutpostInlineLoader className="w-4 h-4" /> : <Video className="w-4 h-4" />}
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-7 text-xs text-muted-foreground"
-            onClick={() => setDraftBanner(null)}
-            data-testid="button-dismiss-draft"
-          >
-            Dismiss
+        </PopoverTrigger>
+        <PopoverContent className="w-48 p-1 glass-dialog-card" side="bottom" align="start">
+          <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={insertVideoEmbed}>From a link</button>
+          <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={() => videoUploadRef.current?.click()}>Upload a video</button>
+        </PopoverContent>
+      </Popover>
+    ),
+    audio: (
+      <Popover key="audio">
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Audio" data-testid="button-insert-audio" disabled={isFileUploading}>
+            {isFileUploading ? <RelayOutpostInlineLoader className="w-4 h-4" /> : <Music className="w-4 h-4" />}
           </Button>
-        </div>
-      )}
+        </PopoverTrigger>
+        <PopoverContent className="w-48 p-1 glass-dialog-card" side="bottom" align="start">
+          <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={insertAudioEmbed}>From a link</button>
+          <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={() => audioUploadRef.current?.click()}>Upload audio</button>
+        </PopoverContent>
+      </Popover>
+    ),
+    file: B(FileDown, "Attach a file", "button-insert-file", () => fileUploadRef.current?.click(), false, undefined, isFileUploading),
+    bookmark: B(Bookmark, "Link card", "button-insert-bookmark", insertBookmarkLink),
+    hr: B(Minus, "Divider", "button-hr", () => editor?.chain().focus().setHorizontalRule().run()),
+    emoji: <ComposeEmojiPicker key="emoji" onInsert={handleEmojiInsert} onGifSelect={handleGifInsert} />,
+    undo: B(Undo, "Undo", "button-undo", () => editor?.chain().focus().undo().run(), false, "Ctrl+Z", !editor?.can().undo()),
+    redo: B(Redo, "Redo", "button-redo", () => editor?.chain().focus().redo().run(), false, "Ctrl+Shift+Z", !editor?.can().redo()),
+  };
+  /** The tools a phone keeps in reach; the rest sit behind its More button. */
+  const everydayTools = [tool.bold, tool.italic, tool.h2, tool.bullets, tool.quote, tool.link, tool.image];
+  const otherTools = [tool.underline, tool.strike, tool.h1, tool.h3, tool.numbers, tool.code, tool.video, tool.audio, tool.file, tool.bookmark, tool.hr, tool.emoji];
+  /** A tap on a tool must not take the cursor out of the article. */
+  const keepCursor = (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest("button")) e.preventDefault(); };
 
-      {editNaddr && (
-        <div className="mb-4 rounded-[14px] border border-border/60 bg-foreground/[0.04] px-3 py-2 text-[13px] text-foreground" data-testid="editing-article-banner">
-          {editLoading ? "Loading your article…" : <>Editing <strong>{editing?.title || "this article"}</strong>. Changes save to the same link, and readers see the new version.</>}
-        </div>
-      )}
-      <div className="flex items-center justify-between gap-2 mb-5 flex-wrap">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 dark:bg-primary/15 flex items-center justify-center shadow-sm">
-            <BookOpen className="w-4 h-4 text-muted-foreground" />
-          </div>
-          <h1 className="text-lg font-bold" data-testid="heading-write-article">{editNaddr ? "Edit article" : "Write Article"}</h1>
-        </div>
-        <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
-          {!editNaddr && <div className="flex items-center gap-0.5 sm:gap-1 mr-1 sm:mr-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1.5 text-xs px-2"
-              onClick={() => saveDraft(false)}
-              data-testid="button-save-draft"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Save</span>
-            </Button>
-
-            <DraftsDropdown drafts={drafts} onLoad={loadDraft} onDelete={deleteDraft} />
-
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1.5 text-xs text-muted-foreground px-2"
-              onClick={startNewArticle}
-              disabled={!title && (!editor || editor.getHTML() === "<p></p>")}
-              data-testid="button-new-article"
-            >
-              <FilePlus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">New</span>
-            </Button>
-          </div>}
-
-          <div className="flex items-center rounded-lg border border-border/30 dark:border-primary/15 overflow-hidden bg-muted/10 dark:bg-muted/5 shadow-sm">
-            <button
-              className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${
-                !showPreview ? "bg-foreground text-background shadow-sm" : "text-muted-foreground hover:text-foreground"
-              }`}
-              onClick={() => setShowPreview(false)}
-              data-testid="button-edit-mode"
-            >
-              Edit
-            </button>
-            <button
-              className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${
-                showPreview ? "bg-foreground text-background shadow-sm" : "text-muted-foreground hover:text-foreground"
-              }`}
-              onClick={() => setShowPreview(true)}
-              data-testid="button-preview-mode"
-            >
-              <span className="flex items-center gap-1">
-                <Eye className="w-3 h-3" />
-                <span className="hidden sm:inline">Preview</span>
-              </span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1 ml-auto">
-            {outpostRelay ? (
-              <span className="shrink-0 flex items-center gap-1.5 text-xs px-2 text-brand">
-                <span className="w-2 h-2 rounded-full bg-brand shrink-0" />
-                <span className="max-w-[120px] truncate hidden sm:inline font-medium">{outpostRelay.replace(/^wss?:\/\//, "")}</span>
-              </span>
-            ) : getOutpostRelays().length === 0 ? (
-              <button
-                onClick={() => setLocation("/outposts")}
-                className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted-foreground hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
-                data-testid="button-article-relay-manage-link"
-                title="Manage Communities"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40 shrink-0" />
-                <span className="hidden sm:inline truncate">Posting to defaults</span>
-                <span className="opacity-40 hidden sm:inline" aria-hidden="true">·</span>
-                <span className="text-brand">Manage</span>
-              </button>
-            ) : (() => {
-              const ms = getRelayModeStyle(relayPref.preset);
-              return (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`shrink-0 gap-1.5 text-xs px-2 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] ${ms.text}`}
-                  onClick={() => setShowRelayPicker(true)}
-                  data-testid="button-article-relay-selector"
-                >
-                  <span className={`w-2 h-2 rounded-full ${ms.dot} shrink-0`} />
-                  <span className="max-w-[100px] truncate hidden sm:inline font-medium">{relayLabel}</span>
-                </Button>
-              );
-            })()}
-            <input
-              ref={mdInputRef}
-              type="file"
-              accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain"
-              className="hidden"
-              onChange={onMdInputChange}
-              data-testid="input-import-md"
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              className="shrink-0 h-9 w-9 p-0 text-muted-foreground hover:text-foreground"
-              onClick={() => mdInputRef.current?.click()}
-              title="Import a Markdown (.md) file"
-              data-testid="button-import-md"
-            >
-              <Upload className="w-4 h-4" />
-            </Button>
-            {!editNaddr && <Button
-              variant="ghost"
-              size="sm"
-              className={`shrink-0 h-9 w-9 p-0 ${showSchedule ? "text-foreground" : "text-muted-foreground"}`}
-              onClick={() => setShowSchedule(!showSchedule)}
-              title="Schedule for later"
-              data-testid="button-toggle-schedule-article"
-            >
-              <Calendar className="w-4 h-4" />
-            </Button>}
-
-            {showSchedule ? (
-              <Button
-                onClick={handleScheduleArticle}
-                disabled={isPublishing || !title.trim() || !scheduleDateTime}
-                className="rounded-full bg-foreground text-background hover:bg-foreground/90"
-                data-testid="button-schedule-article"
-              >
-                {isPublishing ? (
-                  <RelayOutpostInlineLoader className="w-4 h-4 mr-1.5" />
-                ) : (
-                  <Clock className="w-3.5 h-3.5 mr-1.5" />
-                )}
-                Schedule
-              </Button>
-            ) : (
-              <Button
-                onClick={handlePublish}
-                disabled={isPublishing || !title.trim() || editLoading}
-                data-testid="button-publish-article"
-              >
-                {isPublishing ? (
-                  <RelayOutpostInlineLoader className="w-4 h-4 mr-1.5" />
-                ) : (
-                  <Send className="w-3.5 h-3.5 mr-1.5" />
-                )}
-                {isPublishing ? (editing ? "Saving..." : "Publishing...") : editing ? "Save changes" : "Publish"}
-              </Button>
-            )}
-          </div>
-
-          {showSchedule && (
-            <div className="px-4 pb-2">
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-foreground/[0.04] border border-border/60">
-                <Clock className="w-3.5 h-3.5 text-foreground/70 shrink-0" />
-                <input
-                  type="datetime-local"
-                  value={scheduleDateTime}
-                  onChange={(e) => setScheduleDateTime(e.target.value)}
-                  min={new Date(Date.now() + 5 * 60000).toISOString().slice(0, 16)}
-                  className="flex-1 text-xs bg-transparent border-none outline-none text-foreground [color-scheme:dark]"
-                  data-testid="input-schedule-datetime-article"
-                />
-                <button
-                  className="text-muted-foreground hover:text-foreground"
-                  onClick={() => { setShowSchedule(false); setScheduleDateTime(""); }}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          <RelayPublishPicker
-            open={showRelayPicker}
-            onOpenChange={setShowRelayPicker}
-            onPreferenceChange={setRelayPref}
-          />
-
-          <AlertDialog open={!!pendingImport} onOpenChange={(o) => { if (!o) setPendingImport(null); }}>
-            <AlertDialogContent className="glass-dialog-card max-w-sm">
-              <AlertDialogHeader>
-                <AlertDialogTitle className="text-base font-semibold">Replace current content?</AlertDialogTitle>
-                <AlertDialogDescription className="text-xs text-muted-foreground">
-                  Importing this Markdown file will replace what's in the editor. Empty title, summary, banner, and tags will be filled in from the file.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel className="h-8 text-xs">Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  className="h-8 text-xs"
-                  onClick={() => { if (pendingImport) applyImport(pendingImport.html, pendingImport.meta); setPendingImport(null); }}
-                  data-testid="button-confirm-import-md"
-                >
-                  Replace
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
+  const details = (
+    <div className="space-y-5" data-testid="article-details">
+      <div>
+        <p className="text-[13px] font-medium text-foreground mb-2">Picture</p>
+        <BannerUploadZone
+          bannerUrl={bannerUrl}
+          onUpload={handleBannerUpload}
+          onRemove={() => { setBannerUrl(""); setHasUnsavedChanges(true); }}
+          isUploading={isBannerUploading}
+        />
       </div>
 
-      <div className={`${showPreview ? "hidden md:grid md:grid-cols-2 md:gap-4" : "block"}`}>
-        <div className="space-y-3">
-          <BannerUploadZone
-            bannerUrl={bannerUrl}
-            onUpload={handleBannerUpload}
-            onRemove={() => { setBannerUrl(""); setHasUnsavedChanges(true); }}
-            isUploading={isBannerUploading}
-          />
+      <div>
+        <label htmlFor="article-summary" className="block text-[13px] font-medium text-foreground mb-2">Summary</label>
+        <Textarea
+          id="article-summary"
+          value={summary}
+          onChange={(e) => { setSummary(e.target.value); setHasUnsavedChanges(true); }}
+          placeholder="One or two lines shown under the title and in lists"
+          className="resize-none"
+          style={{ fontSize: 16 }}
+          rows={3}
+          autoComplete="off"
+          data-testid="input-article-summary"
+        />
+      </div>
 
-          <div className="space-y-3 mb-4">
-            <div className="rounded-xl border border-border/30 dark:border-primary/10 bg-card/40 dark:bg-card/20 backdrop-blur-sm p-3 sm:p-4 shadow-sm shadow-primary/5 dark:shadow-primary/10 transition-all duration-300 hover:shadow-md hover:shadow-primary/8 dark:hover:shadow-primary/15 hover:border-border/50 dark:hover:border-primary/20">
-              <Input
-                value={title}
-                onChange={(e) => { setTitle(e.target.value); setHasUnsavedChanges(true); }}
-                placeholder="Article title"
-                className="text-xl font-bold border-0 border-b border-border/20 dark:border-primary/10 rounded-none px-0 bg-transparent focus-visible:ring-0 focus-visible:border-primary/50 dark:focus-visible:border-primary/40 transition-colors"
-                style={{ fontSize: 20 }}
-                enterKeyHint="next"
-                autoCorrect="off"
-                data-testid="input-article-title"
-              />
-
-              <Textarea
-                value={summary}
-                onChange={(e) => { setSummary(e.target.value); setHasUnsavedChanges(true); }}
-                placeholder="Brief summary (optional, shown in article cards)"
-                className="resize-none border-0 border-b border-border/20 dark:border-primary/10 rounded-none px-0 bg-transparent focus-visible:ring-0 focus-visible:border-primary/50 dark:focus-visible:border-primary/40 text-sm mt-3 transition-colors"
-                style={{ fontSize: 16 }}
-                rows={2}
-                autoComplete="off"
-                data-testid="input-article-summary"
-              />
-            </div>
-
-            <div className="rounded-xl bg-card/40 dark:bg-card/20 backdrop-blur-sm border border-border/30 dark:border-primary/10 px-3 py-1 shadow-sm shadow-primary/5 dark:shadow-primary/10 transition-all duration-300 hover:shadow-md hover:shadow-primary/8 dark:hover:shadow-primary/15 hover:border-border/50 dark:hover:border-primary/20">
-              {hashtags.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap pt-2.5 pb-1" data-testid="container-hashtag-bubbles">
-                  {hashtags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="gap-1 px-2.5 py-1 text-xs bg-foreground/[0.06] text-foreground border border-border/60 hover:bg-foreground/10 transition-all duration-200 shadow-sm shadow-primary/5 dark:shadow-primary/15 animate-in fade-in slide-in-from-bottom-1"
-                    >
-                      #{tag}
-                      <button onClick={() => removeHashtag(tag)} className="ml-0.5 rounded-full hover:bg-primary/20 dark:hover:bg-primary/30 p-0.5 transition-colors cursor-pointer" data-testid={`button-remove-tag-${tag}`}>
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    </Badge>
-                  ))}
-                </div>
-              )}
-              <div className="flex items-center gap-2">
-                <Hash className="w-4 h-4 text-muted-foreground shrink-0" />
-                <Input
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === ",") {
-                      e.preventDefault();
-                      addHashtag();
-                    }
-                  }}
-                  placeholder={hashtags.length > 0 ? "Add more tags..." : "Add hashtags (press Enter)"}
-                  className="flex-1 min-w-[120px] border-0 bg-transparent px-0 focus-visible:ring-0"
-                  style={{ fontSize: 16 }}
-                  enterKeyHint="done"
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  data-testid="input-hashtag"
-                />
-              </div>
-            </div>
-
-            {outpostRelay && (
-              <SectionPicker
-                value={section}
-                onChange={(v) => { setSection(v); setHasUnsavedChanges(true); }}
-                relayUrl={outpostRelay}
-              />
-            )}
-
-            {commentsDisabled && (
-              <div className="flex items-center gap-1.5 text-xs text-warning mt-1">
-                <MessageSquareOff className="w-3 h-3" />
-                <span>Comments disabled on this entry</span>
-              </div>
-            )}
+      <div>
+        <label htmlFor="article-hashtags" className="block text-[13px] font-medium text-foreground mb-2">Hashtags</label>
+        {hashtags.length > 0 && (
+          <div className="flex items-center gap-1.5 flex-wrap mb-2" data-testid="container-hashtag-bubbles">
+            {hashtags.map((tag) => (
+              <Badge key={tag} variant="secondary" className="gap-1 px-2.5 py-1 text-xs">
+                #{tag}
+                <button onClick={() => removeHashtag(tag)} aria-label={`Remove ${tag}`} className="-mr-1.5 rounded-full p-1.5 hover:bg-foreground/10 transition-colors cursor-pointer" data-testid={`button-remove-tag-${tag}`}>
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </Badge>
+            ))}
           </div>
+        )}
+        <Input
+          id="article-hashtags"
+          value={tagInput}
+          onChange={(e) => setTagInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === ",") {
+              e.preventDefault();
+              addHashtag();
+            }
+          }}
+          onBlur={addHashtag}
+          placeholder={hashtags.length > 0 ? "Add another" : "Add a hashtag, then press Enter"}
+          style={{ fontSize: 16 }}
+          enterKeyHint="done"
+          autoCapitalize="off"
+          autoCorrect="off"
+          autoComplete="off"
+          data-testid="input-hashtag"
+        />
+      </div>
 
-          <div className="rounded-xl border border-border/30 dark:border-primary/10 bg-card/40 dark:bg-card/20 backdrop-blur-sm shadow-sm shadow-primary/5 dark:shadow-primary/10 mb-4 transition-all duration-300 hover:shadow-md hover:shadow-primary/8 dark:hover:shadow-primary/15 hover:border-border/50 dark:hover:border-primary/20 focus-within:shadow-lg focus-within:shadow-primary/10 dark:focus-within:shadow-primary/20 focus-within:border-primary/30 dark:focus-within:border-primary/25 focus-within:ring-1 focus-within:ring-primary/10">
-            <div className="flex items-center gap-0.5 p-1.5 border-b border-border/20 dark:border-primary/8 overflow-x-auto bg-muted/10 dark:bg-muted/5 rounded-t-xl" data-testid="container-toolbar">
-              <ToolbarButton icon={Bold} label="Bold" shortcut="Ctrl+B" active={editor?.isActive("bold")} onClick={() => editor?.chain().focus().toggleBold().run()} testId="button-bold" />
-              <ToolbarButton icon={Italic} label="Italic" shortcut="Ctrl+I" active={editor?.isActive("italic")} onClick={() => editor?.chain().focus().toggleItalic().run()} testId="button-italic" />
-              <ToolbarButton icon={UnderlineIcon} label="Underline" shortcut="Ctrl+U" active={editor?.isActive("underline")} onClick={() => editor?.chain().focus().toggleUnderline().run()} testId="button-underline" />
-              <ToolbarButton icon={Strikethrough} label="Strikethrough" active={editor?.isActive("strike")} onClick={() => editor?.chain().focus().toggleStrike().run()} testId="button-strikethrough" />
+      {outpostRelay && (
+        <SectionPicker
+          value={section}
+          onChange={(v) => { setSection(v); setHasUnsavedChanges(true); }}
+          relayUrl={outpostRelay}
+        />
+      )}
 
-              <div className="w-px h-5 bg-border/40 mx-1 shrink-0" />
-
-              <ToolbarButton icon={Heading1} label="Heading 1" active={editor?.isActive("heading", { level: 1 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()} testId="button-h1" />
-              <ToolbarButton icon={Heading2} label="Heading 2" active={editor?.isActive("heading", { level: 2 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} testId="button-h2" />
-              <ToolbarButton icon={Heading3} label="Heading 3" active={editor?.isActive("heading", { level: 3 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} testId="button-h3" />
-
-              <div className="w-px h-5 bg-border/40 mx-1 shrink-0" />
-
-              <ToolbarButton icon={List} label="Bullet List" active={editor?.isActive("bulletList")} onClick={() => editor?.chain().focus().toggleBulletList().run()} testId="button-bullet-list" />
-              <ToolbarButton icon={ListOrdered} label="Ordered List" active={editor?.isActive("orderedList")} onClick={() => editor?.chain().focus().toggleOrderedList().run()} testId="button-ordered-list" />
-              <ToolbarButton icon={Quote} label="Blockquote" active={editor?.isActive("blockquote")} onClick={() => editor?.chain().focus().toggleBlockquote().run()} testId="button-blockquote" />
-              <ToolbarButton icon={Code} label="Code Block" active={editor?.isActive("codeBlock")} onClick={() => editor?.chain().focus().toggleCodeBlock().run()} testId="button-code-block" />
-
-              <div className="w-px h-5 bg-border/40 mx-1 shrink-0" />
-
-              <ToolbarButton icon={LinkIcon} label="Insert Link" onClick={insertLink} testId="button-insert-link" />
-              <ImageInsertPopover
-                isUploading={isImageUploading}
-                onUpload={handleInlineImageUpload}
-              />
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" data-testid="button-insert-video" disabled={isFileUploading}>
-                    {isFileUploading ? <RelayOutpostInlineLoader className="w-4 h-4" /> : <Video className="w-4 h-4" />}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1 glass-dialog-card" side="bottom" align="start">
-                  <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={insertVideoEmbed}>
-                    From URL
-                  </button>
-                  <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={() => videoUploadRef.current?.click()}>
-                    Upload Video
-                  </button>
-                </PopoverContent>
-              </Popover>
-              <input
-                ref={videoUploadRef}
-                type="file"
-                accept="video/mp4,video/webm,video/quicktime,video/*"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleVideoUpload(f);
-                  e.target.value = "";
-                }}
-              />
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" data-testid="button-insert-audio" disabled={isFileUploading}>
-                    {isFileUploading ? <RelayOutpostInlineLoader className="w-4 h-4" /> : <Music className="w-4 h-4" />}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1 glass-dialog-card" side="bottom" align="start">
-                  <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={insertAudioEmbed}>
-                    From URL
-                  </button>
-                  <button className="w-full text-left px-3 py-1.5 text-sm rounded hover:bg-muted/30 transition-colors" onClick={() => audioUploadRef.current?.click()}>
-                    Upload Audio
-                  </button>
-                </PopoverContent>
-              </Popover>
-              <input
-                ref={audioUploadRef}
-                type="file"
-                accept="audio/mpeg,audio/wav,audio/ogg,audio/flac,audio/*"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleAudioUpload(f);
-                  e.target.value = "";
-                }}
-              />
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 shrink-0"
-                    onClick={() => fileUploadRef.current?.click()}
-                    disabled={isFileUploading}
-                    data-testid="button-insert-file"
-                  >
-                    {isFileUploading ? <RelayOutpostInlineLoader className="w-4 h-4" /> : <FileDown className="w-4 h-4" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom"><p>Attach File</p></TooltipContent>
-              </Tooltip>
-              <input
-                ref={fileUploadRef}
-                type="file"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleFileUpload(f);
-                  e.target.value = "";
-                }}
-                data-testid="input-file-upload"
-              />
-              <ToolbarButton icon={Bookmark} label="Insert Bookmark Link" onClick={insertBookmarkLink} testId="button-insert-bookmark" />
-              <ToolbarButton icon={Minus} label="Horizontal Rule" onClick={() => editor?.chain().focus().setHorizontalRule().run()} testId="button-hr" />
-
-              <div className="w-px h-5 bg-border/40 mx-1 shrink-0" />
-
-              <ComposeEmojiPicker
-                onInsert={handleEmojiInsert}
-                onGifSelect={handleGifInsert}
-              />
-
-              <div className="flex-1" />
-
-              <ToolbarButton icon={Undo} label="Undo" shortcut="Ctrl+Z" onClick={() => editor?.chain().focus().undo().run()} disabled={!editor?.can().undo()} testId="button-undo" />
-              <ToolbarButton icon={Redo} label="Redo" shortcut="Ctrl+Shift+Z" onClick={() => editor?.chain().focus().redo().run()} disabled={!editor?.can().redo()} testId="button-redo" />
-            </div>
-
-            <div className="relative min-h-[200px] sm:min-h-[300px]">
-              <EditorContent editor={editor} />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between px-3 py-2 text-[12px] text-muted-foreground rounded-lg bg-card/30 dark:bg-card/10 border border-border/20 dark:border-primary/8" data-testid="editor-stats">
-            <span className="font-mono tracking-wide">{wordCount} words · {readTime} min read</span>
-            {hasUnsavedChanges && <span className="text-warning font-medium flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-500/70 animate-pulse" />Unsaved changes</span>}
-            {currentDraftId && !hasUnsavedChanges && <span className="text-success dark:text-green-500 font-medium flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-green-500/70" />Draft saved</span>}
-          </div>
-        </div>
-
-        {showPreview && (
-          <div className="hidden md:block">
-            <ArticlePreview
-              title={title}
-              summary={summary}
-              bannerUrl={bannerUrl}
-              hashtags={hashtags}
-              htmlContent={htmlContent}
-            />
-          </div>
+      <div>
+        <p className="text-[13px] font-medium text-foreground mb-2">Where it goes</p>
+        {outpostRelay ? (
+          <p className="text-[13px] text-muted-foreground break-all" data-testid="text-article-destination">{outpostRelay.replace(/^wss?:\/\//, "")}</p>
+        ) : getOutpostRelays().length === 0 ? (
+          <button
+            onClick={() => setLocation("/outposts")}
+            className="text-[13px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            data-testid="button-article-relay-manage-link"
+          >
+            Your usual relays. <span className="text-brand">Manage</span>
+          </button>
+        ) : (
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setShowRelayPicker(true)} data-testid="button-article-relay-selector">
+            <span className={`w-2 h-2 rounded-full ${getRelayModeStyle(relayPref.preset).dot} shrink-0`} />
+            <span className="max-w-[220px] truncate">{relayLabel}</span>
+          </Button>
         )}
       </div>
 
-      {showPreview && (
-        <div className="md:hidden">
-          <ArticlePreview
-            title={title}
-            summary={summary}
-            bannerUrl={bannerUrl}
-            hashtags={hashtags}
-            htmlContent={htmlContent}
+      {!editNaddr && (
+        <div>
+          <p className="text-[13px] font-medium text-foreground mb-2">When</p>
+          <Segments
+            value={showSchedule ? "later" : "now"}
+            onChange={(v) => { setShowSchedule(v === "later"); if (v === "now") setScheduleDateTime(""); }}
+            options={[["now", "Now"], ["later", "Later"]]}
+            testId="article-when"
           />
+          {showSchedule && (
+            <input
+              type="datetime-local"
+              value={scheduleDateTime}
+              onChange={(e) => setScheduleDateTime(e.target.value)}
+              min={new Date(Date.now() + 5 * 60000).toISOString().slice(0, 16)}
+              className="mt-2 block w-full rounded-md border border-input bg-transparent px-3 py-2 text-foreground"
+              style={{ fontSize: 16 }}
+              aria-label="Publish at"
+              data-testid="input-schedule-datetime-article"
+            />
+          )}
+        </div>
+      )}
+
+      {commentsDisabled && (
+        <div className="flex items-center gap-1.5 text-xs text-warning">
+          <MessageSquareOff className="w-3 h-3" />
+          <span>Comments disabled on this entry</span>
+        </div>
+      )}
+    </div>
+  );
+
+  const finalAction = showSchedule ? (
+    <Button onClick={handleScheduleArticle} disabled={isPublishing || !title.trim() || !scheduleDateTime} data-testid="button-schedule-article">
+      {isPublishing ? <RelayOutpostInlineLoader className="w-4 h-4 mr-1.5" /> : <Clock className="w-3.5 h-3.5 mr-1.5" />}
+      Schedule
+    </Button>
+  ) : (
+    <Button onClick={handlePublish} disabled={isPublishing || !title.trim() || editLoading} data-testid="button-publish-article">
+      {isPublishing ? <RelayOutpostInlineLoader className="w-4 h-4 mr-1.5" /> : <Send className="w-3.5 h-3.5 mr-1.5" />}
+      {isPublishing ? (editing ? "Saving…" : "Publishing…") : editing ? "Save changes" : "Publish now"}
+    </Button>
+  );
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-4" data-testid="page-article-editor">
+      <input ref={mdInputRef} type="file" accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain" className="hidden" onChange={onMdInputChange} data-testid="input-import-md" />
+      <input ref={videoUploadRef} type="file" accept="video/mp4,video/webm,video/quicktime,video/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleVideoUpload(f); e.target.value = ""; }} />
+      <input ref={audioUploadRef} type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/flac,audio/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAudioUpload(f); e.target.value = ""; }} />
+      <input ref={fileUploadRef} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f); e.target.value = ""; }} data-testid="input-file-upload" />
+
+      <RelayPublishPicker open={showRelayPicker} onOpenChange={setShowRelayPicker} onPreferenceChange={setRelayPref} />
+
+      <AlertDialog open={!!pendingImport} onOpenChange={(o) => { if (!o) setPendingImport(null); }}>
+        <AlertDialogContent className="glass-dialog-card max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base font-semibold">Replace current content?</AlertDialogTitle>
+            <AlertDialogDescription className="text-xs text-muted-foreground">
+              Importing this Markdown file will replace what's in the editor. Empty title, summary, banner, and tags will be filled in from the file.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="h-8 text-xs">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="h-8 text-xs"
+              onClick={() => { if (pendingImport) applyImport(pendingImport.html, pendingImport.meta); setPendingImport(null); }}
+              data-testid="button-confirm-import-md"
+            >
+              Replace
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {step && (
+        <ArticlePublishStep
+          start={step}
+          heading={editNaddr ? "Review your changes" : "Ready to publish"}
+          draft={draftView}
+          pubkey={pubkey}
+          details={details}
+          action={finalAction}
+          onBack={() => setStep(null)}
+        />
+      )}
+
+      <div className={step ? "hidden" : "max-w-3xl mx-auto pb-24 md:pb-8"} data-testid="article-writing-page">
+        {draftBanner && (
+          <div className="mb-3 rounded-lg border border-border/60 bg-foreground/[0.04] px-3 py-2 flex items-center gap-2 flex-wrap" data-testid="draft-restore-banner">
+            <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <span className="text-xs text-foreground flex-1">
+              Draft from {formatDistanceToNow(draftBanner.savedAt, { addSuffix: true })}
+              {draftBanner.title && <> — "{draftBanner.title}"</>}
+            </span>
+            <Button size="sm" variant="ghost" className="h-7 text-[13px] text-brand" onClick={() => loadDraft(draftBanner)} data-testid="button-restore-draft">
+              Restore
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 text-xs text-muted-foreground" onClick={() => setDraftBanner(null)} data-testid="button-dismiss-draft">
+              Dismiss
+            </Button>
+          </div>
+        )}
+
+        {editNaddr && (
+          <div className="mb-4 rounded-[14px] border border-border/60 bg-foreground/[0.04] px-3 py-2 text-[13px] text-foreground" data-testid="editing-article-banner">
+            {editLoading ? "Loading your article…" : <>Editing <strong>{editing?.title || "this article"}</strong>. Changes save to the same link, and readers see the new version.</>}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 mb-6">
+          <h1 className="text-[15px] font-semibold shrink-0" data-testid="heading-write-article">{editNaddr ? "Edit article" : "Write article"}</h1>
+          <div className="ml-auto flex items-center gap-1 shrink-0">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="More" title="More" data-testid="button-editor-more">
+                  <MoreHorizontal className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 max-h-[60vh] overflow-y-auto">
+                {!editNaddr && (
+                  <DropdownMenuItem
+                    onClick={startNewArticle}
+                    disabled={!title && (!editor || editor.getHTML() === "<p></p>")}
+                    data-testid="button-new-article"
+                  >
+                    <FilePlus className="w-3.5 h-3.5 mr-2" /> New article
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={() => mdInputRef.current?.click()} data-testid="button-import-md">
+                  <Upload className="w-3.5 h-3.5 mr-2" /> Import a Markdown file
+                </DropdownMenuItem>
+                {!editNaddr && drafts.length > 0 && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <p className="text-[13px] text-muted-foreground px-2 py-1 font-medium">Drafts on this device</p>
+                    {drafts.map((draft) => (
+                      <DropdownMenuItem key={draft.id} className="flex items-start gap-2 py-2 cursor-pointer" onClick={() => loadDraft(draft)} data-testid={`draft-item-${draft.id}`}>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-medium truncate">{draft.title || "Untitled"}</p>
+                          <p className="text-[12px] text-muted-foreground mt-0.5">{formatDistanceToNow(draft.savedAt, { addSuffix: true })}</p>
+                        </div>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); deleteDraft(draft.id); }}
+                          aria-label="Delete draft"
+                          className="touch-target p-1 rounded text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer"
+                          data-testid={`button-delete-draft-${draft.id}`}
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => openStep("preview")} data-testid="button-preview-article">
+              <Eye className="w-4 h-4" /> Preview
+            </Button>
+            <Button size="sm" onClick={() => openStep("details")} disabled={!title.trim() || editLoading} data-testid="button-continue-publish">
+              Continue
+            </Button>
+          </div>
+        </div>
+
+        <textarea
+          ref={titleRef}
+          value={title}
+          onChange={(e) => { setTitle(e.target.value.replace(/\n/g, " ")); setHasUnsavedChanges(true); }}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); editor?.commands.focus("start"); } }}
+          placeholder="Title"
+          rows={1}
+          enterKeyHint="next"
+          aria-label="Title"
+          className="block w-full resize-none overflow-hidden bg-transparent font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/60 outline-none border-0 p-0 mb-3"
+          style={{ lineHeight: 1.2 }}
+          data-testid="input-article-title"
+        />
+
+        {!isMobile && (
+          <div className="sticky top-0 z-10 -mx-2 mb-2 flex items-center gap-0.5 overflow-x-auto bg-background/95 px-2 py-1.5 border-b border-border/40" onMouseDown={keepCursor} data-testid="container-toolbar">
+            {tool.bold}{tool.italic}{tool.underline}{tool.strike}
+            {rule("r1")}
+            {tool.h1}{tool.h2}{tool.h3}
+            {rule("r2")}
+            {tool.bullets}{tool.numbers}{tool.quote}{tool.code}
+            {rule("r3")}
+            {tool.link}{tool.image}{tool.video}{tool.audio}{tool.file}{tool.bookmark}{tool.hr}
+            {rule("r4")}
+            {tool.emoji}
+            <div className="flex-1" />
+            {tool.undo}{tool.redo}
+          </div>
+        )}
+
+        <div className="relative min-h-[50vh]">
+          <EditorContent editor={editor} />
+        </div>
+
+        <p className="mt-4 text-[12px] text-muted-foreground tabular-nums" data-testid="editor-stats">
+          {wordCount} words · {readTime} min read
+          <span aria-live="polite" data-testid="editor-save-status">{saveStatus ? ` · ${saveStatus}` : ""}</span>
+        </p>
+      </div>
+
+      {isMobile && !step && (
+        <div
+          className="fixed inset-x-0 z-40 flex items-center gap-0.5 overflow-x-auto border-t border-border/60 bg-background px-2 py-1.5"
+          style={{ bottom: keyboardInset, paddingBottom: keyboardInset ? undefined : "calc(0.375rem + env(safe-area-inset-bottom, 0px))" }}
+          onMouseDown={keepCursor}
+          data-testid="container-toolbar"
+        >
+          {everydayTools}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="More formatting" data-testid="button-more-formatting">
+                <MoreHorizontal className="w-4 h-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent side="top" align="end" className="w-auto max-w-[calc(100vw-1rem)] p-1.5 glass-dialog-card" onMouseDown={keepCursor}>
+              <div className="flex flex-wrap items-center gap-0.5" data-testid="container-more-formatting">{otherTools}</div>
+            </PopoverContent>
+          </Popover>
+          <div className="flex-1" />
+          {tool.undo}{tool.redo}
         </div>
       )}
     </div>

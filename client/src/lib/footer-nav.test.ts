@@ -293,3 +293,16 @@ describe("the footer and the pages act on it", () => {
     expect(page.match(/data-unread=\{/g) ?? []).toHaveLength(2); // single and grouped items
   });
 });
+
+describe("isWritingRoute (the bottom bar steps aside while writing an article)", () => {
+  it("is the article editor, new or editing", async () => {
+    const { isWritingRoute } = await import("./footer-nav");
+    expect(isWritingRoute("/articles/write")).toBe(true);
+  });
+  it("is not the articles list or an article page", async () => {
+    const { isWritingRoute } = await import("./footer-nav");
+    expect(isWritingRoute("/articles")).toBe(false);
+    expect(isWritingRoute("/articles/naddr1abc")).toBe(false);
+    expect(isWritingRoute("/")).toBe(false);
+  });
+});
