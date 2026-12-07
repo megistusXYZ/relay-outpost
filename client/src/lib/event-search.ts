@@ -198,7 +198,9 @@ export interface EventSearchResult {
 }
 
 export async function findEvents(ask: EventSearchAsk, deps: EventSearchDeps): Promise<EventSearchResult> {
-  const since = Math.floor(deps.now() / 1000) - YEAR_S;
+  // To the hour, so the same browse a moment later asks the same question
+  // and an answer already in hand can be reused (rememberAsks).
+  const since = Math.floor(deps.now() / 3_600_000) * 3600 - YEAR_S;
   const text = ask.query.trim();
   const own = deps.ownRelays();
   const community = deps.communityRelays();
@@ -265,6 +267,30 @@ export async function findEvents(ask: EventSearchAsk, deps: EventSearchDeps): Pr
   return { events: Array.from(byId.values()), communityIds, reached, searched };
 }
 
+type Ask = EventSearchDeps["ask"];
+
+/**
+ * Typing re-runs the search on every pause, and most of what it asks is the
+ * same each time: what the reader's own relays hold. An answer is kept for a
+ * short while and shared by askers who arrive together. Silence is never
+ * kept: "nobody answered" must be asked again, not remembered as an answer.
+ */
+export function rememberAsks(ask: Ask, ttlMs: number, now: () => number = Date.now, max = 24): Ask {
+  const kept = new Map<string, { at: number; answer: ReturnType<Ask> }>();
+  return (relays, filter) => {
+    const key = JSON.stringify([[...relays].sort(), filter]);
+    const have = kept.get(key);
+    if (have && now() - have.at < ttlMs) return have.answer;
+    const answer = ask(relays, filter);
+    kept.set(key, { at: now(), answer });
+    answer.then((got) => { if (!got.answered && kept.get(key)?.answer === answer) kept.delete(key); }, () => { if (kept.get(key)?.answer === answer) kept.delete(key); });
+    while (kept.size > max) kept.delete(kept.keys().next().value as string);
+    return answer;
+  };
+}
+
+let sharedAsk: Ask | null = null;
+
 /** The real thing: the app's relays, its reach check and its event parser. */
 export async function searchEvents(ask: EventSearchAsk): Promise<EventSearchResult> {
   const [reach, cal, outposts, people, nostr] = await Promise.all([
@@ -275,7 +301,7 @@ export async function searchEvents(ask: EventSearchAsk): Promise<EventSearchResu
     ownRelays: () => cal.getCalendarRelays(),
     communityRelays: () => nostr.filterBlockedRelays(outposts.getOutpostRelays().map((r) => r.url)),
     reach: (relay) => reach.canReachRelay(relay, 4_000),
-    ask: (relays, filter) => reach.queryAnswered(relays, filter, 12_000),
+    ask: (sharedAsk ??= rememberAsks((relays, filter) => reach.queryAnswered(relays, filter, 12_000), 60_000)),
     parse: cal.parseCalendarEvent,
     now: () => Date.now(),
   });
