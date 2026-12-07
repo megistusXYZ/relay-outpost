@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Clock, MapPin } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Linkify } from "@/components/Linkify";
@@ -8,10 +9,14 @@ import type { CalendarEventData } from "@/lib/calendar-events";
  * (two lines, cut at 180 characters) is only the teaser. Presentational: the
  * caller formats `when` and resolves the host, so this renders without a store.
  */
-export function EventDetails({ ce, when, host }: {
+export function EventDetails({ ce, when, host, actions }: {
   ce: CalendarEventData;
   when: string;
   host: { name: string; avatar?: string };
+  /** The answers (Going, Maybe, Add, Share). They sit under the picture and
+   *  above the title, so they are there the moment the event opens and not
+   *  at the foot of a long description. */
+  actions?: ReactNode;
 }) {
   const description = ce.description.trim();
   return (
@@ -19,6 +24,13 @@ export function EventDetails({ ce, when, host }: {
       {ce.image && (
         <div className="-mx-5 -mt-5 bg-muted/40">
           <img src={ce.image} alt="" className="w-full aspect-[16/9] object-cover" loading="lazy" decoding="async" />
+        </div>
+      )}
+      {actions && (
+        // With no picture this is the first line, where the sheet's close
+        // button sits: leave it room.
+        <div className={`pb-3 border-b border-border/40 ${ce.image ? "" : "pr-10"}`} data-testid="event-details-actions">
+          {actions}
         </div>
       )}
       <div className="space-y-2">
