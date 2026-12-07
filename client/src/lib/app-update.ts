@@ -27,6 +27,7 @@
 //    clients.claim()) even though the user just loaded the latest version.
 
 import { askShellStatus, dropWorkerAndCaches, onShellUpdated, reloadOntoFreshShell, runningBuild } from "./sw-shell";
+import { takeoverWatcher } from "./worker-takeover";
 import { installUpdateOnReturn, pageLooksBusy } from "./update-on-return";
 import { shouldApplyUpdate, type UpdateContext } from "./update-policy";
 import { onAppNavigation } from "./app-history";
@@ -163,6 +164,17 @@ export function attachServiceWorkerUpdateSignals(
   // newer one (sw.js): this build is out of date. Only ever sent to a page the
   // worker served, so it needs no first-visit gate.
   onShellUpdated(() => reportUpdate("sw", null));
+
+  // sw.js skipWaiting()s on install, so a new deploy usually lands here: the
+  // new worker takes control while the (old) page keeps running. The first
+  // worker claiming a first visit is not an update (lib/worker-takeover.ts);
+  // one that replaces it later in the same session is.
+  const takeoverIsUpdate = takeoverWatcher(wasControlledAtBoot || !!navigator.serviceWorker?.controller);
+  try {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (takeoverIsUpdate()) reportUpdate("sw", null);
+    });
+  } catch {}
   if (!wasControlledAtBoot) return;
 
   if (registration.waiting) reportUpdate("sw", null);
@@ -176,15 +188,6 @@ export function attachServiceWorkerUpdateSignals(
       }
     });
   });
-
-  // sw.js skipWaiting()s on install, so a new deploy usually lands here: the
-  // new worker takes control while the (old) page keeps running. main.tsx
-  // schedules its own deferred reload; the pill offers an immediate one.
-  try {
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      reportUpdate("sw", null);
-    });
-  } catch {}
 }
 
 /* ----------------------------------------------------------------------------
@@ -316,8 +319,7 @@ function installQuietUpdates(): void {
 
 /**
  * Restart onto the new version. User-initiated, so an immediate reload is
- * fine (the deferred-reload contract in main.tsx only governs AUTOMATIC
- * reloads). If a waiting worker exists, promote it first so the reload lands
+ * fine (update-policy.ts only governs AUTOMATIC reloads). If a waiting worker exists, promote it first so the reload lands
  * on the new build.
  */
 export function applyUpdate(destination?: string): void {

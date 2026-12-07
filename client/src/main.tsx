@@ -15,8 +15,6 @@ import { installRelayFrameGuard } from "./lib/relay-frame-guard";
 import { isUnactionableError } from "./lib/error-noise";
 import { reportCrash, normalizeErrorEvent, normalizeRejection } from "./lib/crash-report";
 import { attachServiceWorkerUpdateSignals } from "./lib/app-update";
-import { reloadOntoFreshShell } from "./lib/sw-shell";
-import { takeoverWatcher } from "./lib/worker-takeover";
 import { tryRecoverFromStaleChunk } from "./lib/stale-chunk-recovery";
 import { preloadPending } from "./lib/lazy-retry";
 
@@ -262,59 +260,13 @@ declare global {
 })();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  // Seamless auto-update. The service worker (sw.js) calls skipWaiting() and
-  // clients.claim() itself, so a new deploy activates and takes control with
-  // no user action. When it takes control, `controllerchange` fires and we
-  // reload once to swap the running page onto the new version.
-  //
-  // To avoid yanking the page out from under someone mid-interaction, the
-  // normal (controllerchange) reload is deferred until the tab is backgrounded
-  // — so the user comes back to a freshly-loaded latest version instead of
-  // watching it reload in front of them. A fallback timer still converges a
-  // tab that's left visible indefinitely, and a hard chunk-load failure can
-  // force an immediate reload regardless of any pending deferral.
-  //
-  // `reloadStarted` guards the actual `location.reload()` so it only ever
-  // happens once. It is intentionally distinct from "a deferred reload is
-  // scheduled": scheduling must NOT block the immediate chunk-error path.
-  let reloadStarted = false;
-  let reloadScheduled = false;
-
-  // Every automatic reload moves onto the newest build, so the worker (which
-  // answers launches from its cached page) fetches the fresh page first.
-  const startReload = () => {
-    if (reloadStarted) return;
-    reloadStarted = true;
-    void reloadOntoFreshShell();
-  };
-
-  const scheduleSafeReload = () => {
-    if (reloadStarted || reloadScheduled) return;
-    reloadScheduled = true;
-    if (document.visibilityState === 'hidden') {
-      startReload();
-      return;
-    }
-    const onHidden = () => {
-      if (document.visibilityState === 'hidden') {
-        document.removeEventListener('visibilitychange', onHidden);
-        startReload();
-      }
-    };
-    document.addEventListener('visibilitychange', onHidden);
-    // Don't let an always-foreground tab sit on the old version forever.
-    setTimeout(() => {
-      document.removeEventListener('visibilitychange', onHidden);
-      startReload();
-    }, 60 * 1000);
-  };
-
-  // The first worker claiming a first visit is not an update: no reload for it
-  // (lib/worker-takeover.ts).
-  const takeoverIsUpdate = takeoverWatcher(!!navigator.serviceWorker.controller);
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (takeoverIsUpdate()) scheduleSafeReload();
-  });
+  // A new version: the service worker (sw.js) calls skipWaiting() and
+  // clients.claim() itself, so a new deploy takes control with no user action.
+  // This file does not reload for it. When to move onto the new version is one
+  // decision, made in one place (lib/update-policy.ts, applied by
+  // lib/app-update.ts): at the next page, in the background, or on a screen
+  // left alone — never while someone is writing, signing up or on a call.
+  // A timer here used to reload 60 s after the takeover whatever was going on.
 
   // If a deploy removed a lazy-loaded chunk that the currently-running (old)
   // page still tries to import, the dynamic import fails. The page is already
