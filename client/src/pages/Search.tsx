@@ -1,6 +1,7 @@
 import { useWiderNetwork } from "@/lib/network-mode";
 import { OttoEmpty } from "@/components/OttoEmpty";
 import { WiderNetworkDoor } from "@/components/wider-network/WiderNetworkDoor";
+import { MakeItYours } from "@/components/MakeItYours";
 import React, { useEffect, useState, useCallback, useMemo, useRef, lazy, Suspense } from "react";
 import { useLocation, useSearch, Link } from "wouter";
 import { use$ } from "applesauce-react/hooks";
@@ -1011,6 +1012,7 @@ async function resolveNip05ToPubkey(identifier: string): Promise<Nip05ResolveRes
 function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
   const tierOf = useTrustTierOf();
   const { pubkey, follows } = useNostrAuth();
+  const peopleWiderNetworkOn = useWiderNetwork(pubkey);
   const { scores, loading: scoresLoading, wotEnabled, wotReady, requestScoresBulk, injectScores, isSharedOnly, followedByPubkeys, flaggedPubkeys } = useGrapeRankScores();
   const [query, setQuery] = useState(urlQuery);
   const [searchResults, setSearchResults] = useState<Event[]>([]);
@@ -1761,6 +1763,23 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
             // Fallback for everyone the tiered view can't serve: WoT off, trust
             // network still calculating (wotEnabled && !wotReady), or ready but
             // zero tiered rows. Never a caption over blank space.
+            //
+            // With the wider network off that fallback is not "who's active":
+            // a list of the busiest accounts on the network is exactly what
+            // this person has not asked for. Their own ways to start instead,
+            // and the door (components/MakeItYours.tsx).
+            !peopleWiderNetworkOn ? (
+              <div className="space-y-4" data-testid="people-your-space">
+                <div>
+                  <p className="text-sm font-semibold">People you choose</p>
+                  <p className="mt-1 text-[13px] text-muted-foreground">
+                    Search for someone by name above, or start with the people you know.
+                  </p>
+                </div>
+                <MakeItYours widerNetworkOn={false} idPrefix="start" />
+                <WiderNetworkDoor compact testId="wider-network-door-people" />
+              </div>
+            ) : (
             <div className="space-y-4">
               {wotEnabled && !wotReady && (
                 <p className="text-[13px] text-muted-foreground" data-testid="text-wot-building">
@@ -1792,6 +1811,7 @@ function PeopleTab({ urlQuery, updateUrl, embedded, top }: TabProps) {
                 </div>
               )}
             </div>
+            )
           )}
         </div>
       )}

@@ -11,10 +11,10 @@
  * Seen once per account on this device (lib/welcome.ts); the invite "say hi"
  * card still appears over it for invited arrivals.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect } from "react";
 import { InviteAcceptCard } from "@/components/InviteAcceptCard";
 import { useLocation } from "wouter";
-import { ChevronRight, Compass, MessagesSquare, UserPlus, Users } from "lucide-react";
+import { MessagesSquare } from "lucide-react";
 import { OttoMark } from "@/components/OttoMark";
 import { useNostrAuth } from "@/contexts/NostrAuthContext";
 import { useDocumentTitle } from "@/hooks/use-document-title";
@@ -22,33 +22,12 @@ import { markWelcomed } from "@/lib/welcome";
 import { CHATS_PATH } from "@/lib/ia-landing";
 import { useWiderNetwork } from "@/lib/network-mode";
 import { WiderNetworkDoor } from "@/components/wider-network/WiderNetworkDoor";
-import { CreateOutpostDialog } from "@/components/concord/CreateOutpostDialog";
-
-function Start({ icon, title, desc, onClick, testId }: {
-  icon: ReactNode; title: string; desc: string; onClick: () => void; testId: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="w-full flex items-center gap-3.5 px-4 py-3.5 min-h-[64px] text-left transition-colors active:bg-foreground/[0.06] hover:bg-foreground/[0.04] dark:hover:bg-white/[0.03]"
-      data-testid={testId}
-    >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground">{icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-semibold">{title}</span>
-        <span className="block text-[14px] text-muted-foreground">{desc}</span>
-      </span>
-      <ChevronRight className="w-4 h-4 text-muted-foreground/60 shrink-0" />
-    </button>
-  );
-}
+import { MakeItYours } from "@/components/MakeItYours";
 
 export default function Welcome() {
   const [, navigate] = useLocation();
   const { pubkey, profile } = useNostrAuth();
   const widerNetworkOn = useWiderNetwork(pubkey);
-  const [naming, setNaming] = useState(false);
   useDocumentTitle("Welcome");
 
   // Seen: the next sign-in lands on Chats as usual.
@@ -76,20 +55,7 @@ export default function Welcome() {
       </div>
 
       <p className="mt-8 mb-2 px-1 text-[14px] font-medium text-muted-foreground">Make it yours</p>
-      <div className="rounded-[20px] border border-border/60 bg-card overflow-hidden divide-y divide-border/40">
-        <Start icon={<OttoMark size={22} face={false} />} title="Name your community"
-          desc="A private place for your people. You pick who's in it." onClick={() => setNaming(true)} testId="welcome-create-community" />
-        <Start icon={<UserPlus className="w-5 h-5" />} title="Invite a friend"
-          desc="Chats are better with people you know. Send them a link." onClick={go("/account?invite=1")} testId="welcome-invite" />
-        {widerNetworkOn && (
-          <>
-            <Start icon={<Compass className="w-5 h-5" />} title="Join a community"
-              desc="Public communities around shared interests. Drop in and say hello." onClick={go("/outposts")} testId="welcome-communities" />
-            <Start icon={<Users className="w-5 h-5" />} title="Follow a few people"
-              desc="Fill your feed with people worth hearing from." onClick={go("/discover")} testId="welcome-follow" />
-          </>
-        )}
-      </div>
+      <MakeItYours widerNetworkOn={widerNetworkOn} idPrefix="welcome" />
 
       {!widerNetworkOn && (
         <div className="mt-4">
@@ -106,8 +72,6 @@ export default function Welcome() {
         <MessagesSquare className="w-4 h-4" /> Take me to my chats
       </button>
 
-      {/* Lands in the new community with its invite open (CreateOutpostDialog's own default). */}
-      <CreateOutpostDialog open={naming} onOpenChange={setNaming} />
     </div>
   );
 }

@@ -3382,7 +3382,7 @@ export default function Home() {
                 <div className="w-full max-w-sm mt-6 space-y-2 text-left">
                   <Button
                     className="w-full min-h-11 rounded-full"
-                    onClick={() => navigate("/welcome")}
+                    onClick={() => navigate("/search?tab=people")}
                     data-testid="button-set-up-space"
                   >
                     Set up your space
