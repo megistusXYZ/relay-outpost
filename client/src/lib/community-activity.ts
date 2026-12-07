@@ -25,14 +25,22 @@ import { pool } from "@/lib/nostr";
 import { withReach, type Reached } from "@/lib/relay-reach";
 import { KIND_GROUP_CHAT, fetchLastActivityBatch } from "@/lib/nip29";
 import { normalizeUrl } from "@/lib/pinned-feeds";
+import { KIND_TOPIC } from "@/lib/nostr-helpers";
 
 /** Per-relay budget. The landing screen must not wait on a slow community. */
 const PER_RELAY_TIMEOUT_MS = 4000;
 
-async function newestActivity(relayUrl: string): Promise<number | undefined> {
+/** A date this far ahead is a wrong clock or bait, and must not set a community's time. */
+const FUTURE_SLACK_S = 10 * 60;
+
+/**
+ * The newest thing of these kinds on one relay: a time in ms, `null` when the
+ * relay answered and holds nothing, `undefined` when it could not be asked.
+ */
+async function newestOf(relayUrl: string, kinds: number[]): Promise<number | null | undefined> {
   const res = await withReach(relayUrl, [] as { created_at: number }[], async () => {
     const events = await Promise.race([
-      pool.querySync([relayUrl], { kinds: [KIND_GROUP_CHAT], limit: 1 }),
+      pool.querySync([relayUrl], { kinds, limit: 1, until: Math.floor(Date.now() / 1000) + FUTURE_SLACK_S }),
       new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error("timeout")), PER_RELAY_TIMEOUT_MS),
       ),
@@ -45,7 +53,32 @@ async function newestActivity(relayUrl: string): Promise<number | undefined> {
   // that answer is genuinely "nothing here" (which is also not a number).
   if (!res.reached || res.refusedReason) return undefined;
   const newest = res.data.reduce((max, e) => Math.max(max, e.created_at || 0), 0);
-  return newest > 0 ? newest * 1000 : undefined;
+  return newest > 0 ? newest * 1000 : null;
+}
+
+/** Chat only, for ordering the Chats list; "holds no chat" stays absent there. */
+async function newestActivity(relayUrl: string): Promise<number | undefined> {
+  return (await newestOf(relayUrl, [KIND_GROUP_CHAT])) ?? undefined;
+}
+
+/**
+ * "What is the newest thing in this community?" for a line that describes the
+ * place (Discover's "Your communities"): posts and topics count as much as
+ * chat, because many communities have no chat at all and were being described
+ * by a question about chat.
+ *
+ * Relay url → time in ms, or `null` when the relay answered with nothing. A
+ * relay that could not be asked is MISSING, as in fetchCommunityActivity.
+ */
+export async function fetchCommunityPulse(relayUrls: string[]): Promise<Map<string, number | null>> {
+  const out = new Map<string, number | null>();
+  await Promise.all(relayUrls.map(async (url) => {
+    try {
+      const at = await newestOf(url, [KIND_GROUP_CHAT, 1, KIND_TOPIC]);
+      if (at !== undefined) out.set(normalizeUrl(url), at);
+    } catch { /* absence, never a zero */ }
+  }));
+  return out;
 }
 
 /**
