@@ -11,6 +11,7 @@ import { putProfile, getAllProfiles, pruneOldProfiles } from "./indexeddb-cache"
 import { setPoolRef, createPoolAuthHandler, createTemplateScopedAuthHandler, setOutpostUrlsProvider } from "./nip42-auth";
 import { installRelayFrameGuard } from "./relay-frame-guard";
 import { recordNotice } from "./relay-probe";
+import { refusalNotice, refusalMemory } from "./relay-refusals";
 import { resolveSessionSigner } from "./session-signer";
 import { armPlaneAuth, planeAuthForSubscription } from "./concord/concord-plane-auth";
 import { getOutpostRelays } from "./outpost-relays";
@@ -1395,25 +1396,16 @@ export function wasAuthRequiredRecently(windowMs = 1500): boolean {
   return Date.now() - lastAuthRequiredAt < windowMs;
 }
 
-const recentAuthToasts = new Map<string, number>();
-function notifyAuthRequired(relays: string[]) {
-  if (relays.length === 0) return;
+let lastRefusalNoticeAt = 0;
+/** One calm line when relays wanted a sign-in and nothing took the post. */
+function notifyAuthRequired(relays: string[], landed: number): boolean {
+  const notice = refusalNotice({ landed, refused: relays });
+  if (!notice) return false;
   const now = Date.now();
-  const fresh = relays.filter((r) => {
-    const last = recentAuthToasts.get(r) ?? 0;
-    if (now - last < 8000) return false;
-    recentAuthToasts.set(r, now);
-    return true;
-  });
-  if (fresh.length === 0) return;
-  import("@/hooks/use-toast").then(({ toast }) => {
-    const list = fresh.map((r) => r.replace(/^wss?:\/\//, "")).join(", ");
-    toast({
-      title: `Couldn't sign in to ${list}`,
-      description: "Sent to your other relays, but this one needs authentication that didn't complete. If it's the recipient's only inbox, your message may not arrive.",
-      variant: "destructive",
-    });
-  }).catch(() => {});
+  if (now - lastRefusalNoticeAt < 8000) return true;
+  lastRefusalNoticeAt = now;
+  import("@/hooks/use-toast").then(({ toast }) => { toast(notice); }).catch(() => {});
+  return true;
 }
 
 /**
@@ -1455,10 +1447,15 @@ export async function publishEventDetailed(event: any, relays: string[] = DEFAUL
     ? filterBlockedRelays(relays)
     : filterBlockedRelays(getHealthyRelays(relays));
 
+  const relayKey = (u: string) => u.replace(/\/+$/, "").toLowerCase();
+  const othersRelays = new Set<string>();
   if (!userSelected && targetPubkey) {
     try {
       const { getReadRelays } = await import("./outbox");
-      const targetReadRelays = getReadRelays(targetPubkey, []);
+      // Someone else's relay that wanted a sign-in today is left out, not asked again.
+      const mine = new Set(relays.map(relayKey));
+      const targetReadRelays = refusalMemory().without(getReadRelays(targetPubkey, []));
+      for (const r of targetReadRelays.slice(0, 3)) if (!mine.has(relayKey(r))) othersRelays.add(relayKey(r));
       if (targetReadRelays.length > 0) {
         const merged = new Set([...publishRelays, ...targetReadRelays.slice(0, 3)]);
         publishRelays = filterBlockedRelays(getHealthyRelays(Array.from(merged)));
@@ -1535,11 +1532,11 @@ export async function publishEventDetailed(event: any, relays: string[] = DEFAUL
   }
 
   if (authRequiredRelays.length > 0) {
-    lastAuthRequiredAt = Date.now();
-    // DMs suppress this: deliverMessage already warns only when the recipient's inbox
-    // got nothing (it throws on total failure). An auth failure on a non-chosen relay
-    // while the real inbox succeeded is noise, not a delivery problem.
-    if (!suppressAuthToast) notifyAuthRequired(authRequiredRelays);
+    for (const r of authRequiredRelays) if (othersRelays.has(relayKey(r))) refusalMemory().remember(r);
+    // Delivered elsewhere: a refusal is not news. DMs suppress this as well:
+    // deliverMessage warns by itself when the recipient's inbox got nothing.
+    // The composer holds back its own "didn't reach any relays" when this spoke.
+    if (!suppressAuthToast && notifyAuthRequired(authRequiredRelays, successCount)) lastAuthRequiredAt = Date.now();
   }
 
   if (successCount === 0) {
