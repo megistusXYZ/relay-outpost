@@ -1286,6 +1286,11 @@ function AppLayout() {
   const iaCollapsedForLanding = useIaCollapsed();
   const prevPubkeyRef = useRef<string | null | undefined>(undefined);
   const [sidebarOpen, setSidebarOpen] = useState((!!pubkey && sidebarStartsOpen()) || location.startsWith("/help") || location.startsWith("/wtf"));
+  // Turned on in Settings: on screen now, not after a reload.
+  const classicChosen = useClassicSidebar();
+  useEffect(() => {
+    if (pubkey && classicChosen && sidebarStartsOpen()) setSidebarOpen(true);
+  }, [pubkey, classicChosen]);
   // Frictionless onboarding: there is no post-create flow anymore. Account
   // creation itself anchors the follow graph (jack + inviter), enables WoT,
   // and fires the first score calc — new users land straight in the app.

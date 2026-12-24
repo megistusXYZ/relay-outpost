@@ -28,7 +28,6 @@ import { setInviteConnect } from "@/lib/invite-connect";
 import { triggerGrapeRankCalculation } from "@/lib/graperank";
 import { useGrapeRankScores } from "@/contexts/GrapeRankScoresContext";
 import { markNewAccountPublicNostrOff } from "@/lib/public-nostr";
-import { setClassicSidebar } from "@/lib/desktop-chrome";
 import { startNewAccountTrust } from "@/lib/trust-choice";
 import { uploadToNostrBuild, setBlossomServers, publishBlossomServerList, DEFAULT_BLOSSOM_SERVERS } from "@/lib/media-upload";
 import { setLocalDMRelays, publishDMRelayList } from "@/lib/outbox";
@@ -628,12 +627,6 @@ export function CreateAccountFlow({ onBack, onComplete }: Props) {
       } catch (e) {
         console.warn("[CreateAccount] kind 0 publish failed:", e);
       }
-      // Labels for newcomers (owner, 2026-10-10): the desktop chrome a brand-new
-      // account meets is the labelled sidebar, not the icon rail. Per device,
-      // written here only, so an existing account keeps what it chose. Before
-      // sign-in: the shell decides whether the sidebar starts open as the
-      // account arrives, and it must already know which one this is.
-      setClassicSidebar(true);
       await loginWithLocalKey(account.secretKey, { isNewAccount: true });
       // The backup reminder waits a day from here (lib/key-backup.ts).
       markAccountCreated(account.pubkey, Date.now());
