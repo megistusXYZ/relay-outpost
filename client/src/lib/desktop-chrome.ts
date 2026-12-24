@@ -1,5 +1,5 @@
 /**
- * Desktop primary-chrome preference + the `ro_classic_sidebar` escape hatch.
+ * Desktop primary-chrome preference + the "Classic sidebar" escape hatch.
  *
  * The desktop Stories rail (a slim icon-only ring rail that brings the mobile
  * OrbitMenu language to desktop) is the DEFAULT desktop chrome. Users who prefer
@@ -11,7 +11,11 @@
  */
 import { useSyncExternalStore } from "react";
 
-const CLASSIC_KEY = "ro_classic_sidebar";
+// Not the first key this lived under. Sign-up used to turn "ro_classic_sidebar"
+// on by itself, for the whole browser, so other accounts there got the old menu
+// without asking. A value under that name says nothing about what anyone chose,
+// so it is no longer read.
+const CLASSIC_KEY = "ro_classic_sidebar_chosen";
 export const DESKTOP_CHROME_CHANGED = "desktop-chrome-changed";
 
 /** True when the user has opted back into the original labeled sidebar. */
@@ -27,6 +31,8 @@ export function setClassicSidebar(on: boolean): void {
   try {
     localStorage.setItem(CLASSIC_KEY, on ? "1" : "0");
   } catch {}
+  // Asking for it means wanting to see it, whatever was closed before.
+  if (on) rememberSidebarClosed(false);
   try {
     window.dispatchEvent(new Event(DESKTOP_CHROME_CHANGED));
   } catch {}
@@ -34,9 +40,7 @@ export function setClassicSidebar(on: boolean): void {
 
 /**
  * Does the labelled sidebar start open? It is the whole navigation for someone
- * who has it, so yes, unless they closed it themselves. It used to start
- * closed on every load: a new account, which gets the labelled sidebar, met a
- * desktop with nothing to move around by.
+ * who has it, so yes, unless they closed it themselves.
  */
 export function labelledSidebarOpens(s: { classic: boolean; closedByHand: boolean }): boolean {
   return s.classic && !s.closedByHand;
